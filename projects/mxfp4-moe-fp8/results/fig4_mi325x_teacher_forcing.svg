@@ -35,11 +35,11 @@
 <path d="M60.0,270.8 L71.0,252.1 L82.1,232.1 L93.1,217.8 L104.1,202.4 L115.1,192.3 L126.2,176.4 L137.2,172.3 L148.2,174.6 L159.2,166.8 L170.3,155.7 L181.3,145.7 L192.3,141.6 L203.3,143.4 L214.4,124.3 L225.4,127.7 L236.4,104.5 L247.4,90.3 L258.5,94.1 L269.5,106.8 L280.5,103.9 L291.5,107.5 L302.6,97.5 L313.6,78.4 L324.6,63.1 L335.6,50.8 L346.7,58.6 L357.7,48.0 L368.7,55.8 L379.7,52.7 L390.8,47.3 L401.8,52.2 L412.8,55.6 L423.8,69.2 L434.9,76.4 L445.9,84.1 L456.9,83.2 L467.9,76.9 L479.0,82.7 L490.0,114.8" fill="none" stroke="#d97706" stroke-width="2.2"/>
 <text x="486.0" y="106.8" text-anchor="end" class="val" fill="#d97706">17.6%</text>
 <line x1="60" y1="350" x2="78" y2="350" stroke="#2563eb" stroke-width="2.4"/>
-<text x="83" y="354" class="tick">Exact FP8 (per-token)</text>
+<text x="83" y="354" class="tick">MXFP4-W4A8 (token)</text>
 <line x1="210" y1="350" x2="228" y2="350" stroke="#0d9488" stroke-width="2.4" stroke-dasharray="5,3"/>
-<text x="233" y="354" class="tick">Exact FP8 (group128)</text>
+<text x="233" y="354" class="tick">MXFP4-W4A8 (G128)</text>
 <line x1="360" y1="350" x2="378" y2="350" stroke="#d97706" stroke-width="2.4"/>
-<text x="383" y="354" class="tick">Packed INT4 CK</text>
+<text x="383" y="354" class="tick">INT4-W4A8 (CK)</text>
 <text x="560" y="28" class="title">Top-6 Expert Route Overlap &amp; Final Logits KL</text>
 <text x="560" y="45" class="subtitle">Top: 40-layer mean top-6 overlap vs W4A16; Bottom: next-token KL &amp; top-1 match</text>
 <line x1="560" y1="208.0" x2="1020" y2="208.0" class="grid"/>
@@ -63,13 +63,13 @@
 <text x="684" y="263" text-anchor="end" class="tick" font-weight="600">W4A16 repeat</text>
 <rect x="692" y="250" width="2.0" height="18" fill="#64748b" rx="3"/>
 <text x="702.0" y="263" class="val">KL 0.0000 · top-1 16/16</text>
-<text x="684" y="295" text-anchor="end" class="tick" font-weight="600">Exact FP8 (G128)</text>
+<text x="684" y="295" text-anchor="end" class="tick" font-weight="600">MXFP4-W4A8 G128</text>
 <rect x="692" y="282" width="25.1" height="18" fill="#0d9488" rx="3"/>
 <text x="725.1" y="295" class="val">KL 0.0035 · top-1 16/16</text>
-<text x="684" y="327" text-anchor="end" class="tick" font-weight="600">Exact FP8 (token)</text>
+<text x="684" y="327" text-anchor="end" class="tick" font-weight="600">MXFP4-W4A8 tok</text>
 <rect x="692" y="314" width="31.5" height="18" fill="#2563eb" rx="3"/>
 <text x="731.5" y="327" class="val">KL 0.0044 · top-1 15/16</text>
-<text x="684" y="359" text-anchor="end" class="tick" font-weight="600">Packed INT4 CK</text>
+<text x="684" y="359" text-anchor="end" class="tick" font-weight="600">INT4-W4A8 (CK)</text>
 <rect x="692" y="346" width="183.7" height="18" fill="#d97706" rx="3"/>
 <text x="883.7" y="359" class="val">KL 0.0257 · top-1 15/16</text>
 </svg>

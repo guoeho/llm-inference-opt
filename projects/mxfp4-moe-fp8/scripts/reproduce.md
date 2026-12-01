@@ -20,13 +20,13 @@ patch -d "$SITE_PKGS" -p1 < projects/mxfp4-moe-fp8/patches/aiter-0.1.28-ck-swigl
 **启动任一路径（默认 TP2/EP2、`max-num-seqs=64`、`max-num-batched-tokens=8192`，客户端压测默认 `thinking=off`、`T=0`）**：
 
 ```bash
-# 1) 强 W4A16 基线（注入 src/mi325x_strong_a16/native_tune_adapter.py）
+# 1) MXFP4-W4A16 基线（注入 src/mi325x_strong_a16/native_tune_adapter.py）
 MOE_MODE=strong_a16 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models 8000
 
-# 2) 精确 MXFP4 -> 寄存器 FP8（注入 src/mi325x_exact_fp8/aiter_fp8_adapter.py）
+# 2) MXFP4-W4A8 零重量化（注入 src/mi325x_exact_fp8/aiter_fp8_adapter.py）
 MOE_MODE=exact_fp8 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models 8000
 
-# 3) Packed INT4 + CK A8W4（注入 src/mi325x_packed_int4/dsv41_packed_int4.py）
+# 3) INT4-W4A8 CK 重量化（注入 src/mi325x_packed_int4/dsv41_packed_int4.py）
 MOE_MODE=packed_int4 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models 8000
 
 # 预览完整命令而不启动

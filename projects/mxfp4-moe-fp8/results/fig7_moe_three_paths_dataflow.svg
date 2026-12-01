@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 446" width="1080" height="446">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 14px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .colhdr { font-size: 11px; font-weight: 700; fill: #334155; }
+  .lanehdr { font-size: 11px; font-weight: 700; fill: #ffffff; }
+  .boxtitle { font-size: 10.5px; font-weight: 700; fill: #1e293b; }
+  .boxsub { font-size: 9.8px; fill: #475569; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; fill: #0f172a; }
+  .note { font-size: 10px; fill: #334155; }
+</style>
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+  </marker>
+</defs>
+<rect width="1080" height="446" fill="#ffffff" rx="8"/>
+<text x="32" y="28" class="title">MI325X (gfx942) Three MXFP4 MoE GEMM Paths — Where Does the K32 Block Scale Go?</text>
+<text x="32" y="45" class="subtitle">All three start from identical MXFP4 checkpoints (E2M1 + K32 E8M0 scale); they differ in how block scales meet MFMA</text>
+<rect x="32" y="60" width="136" height="24" fill="#f1f5f9" rx="4"/>
+<text x="100.0" y="76" text-anchor="middle" class="colhdr">Path / Weight Error</text>
+<rect x="182" y="60" width="200" height="24" fill="#f1f5f9" rx="4"/>
+<text x="282.0" y="76" text-anchor="middle" class="colhdr">1. Load-Time Prep</text>
+<rect x="404" y="60" width="210" height="24" fill="#f1f5f9" rx="4"/>
+<text x="509.0" y="76" text-anchor="middle" class="colhdr">2. Runtime Storage (HBM)</text>
+<rect x="636" y="60" width="204" height="24" fill="#f1f5f9" rx="4"/>
+<text x="738.0" y="76" text-anchor="middle" class="colhdr">3. K-Loop Register Decode</text>
+<rect x="862" y="60" width="188" height="24" fill="#f1f5f9" rx="4"/>
+<text x="956.0" y="76" text-anchor="middle" class="colhdr">4. MFMA &amp; Epilogue Scale</text>
+<rect x="32" y="96" width="136" height="88" fill="#64748b" rx="6"/>
+<text x="100" y="136.0" text-anchor="middle" class="lanehdr">MXFP4-W4A16</text>
+<text x="100" y="154.0" text-anchor="middle" class="boxsub" style="fill:#e2e8f0">Baseline · 0 wt err</text>
+<rect x="182" y="96" width="200" height="88" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+<text x="192" y="120" class="boxtitle">Keep Raw MXFP4</text>
+<text x="192" y="142" class="boxsub">No requantization</text>
+<text x="192" y="163" class="boxsub">Tile-tuned AITER Triton</text>
+<line x1="384" y1="140.0" x2="400" y2="140.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="404" y="96" width="210" height="88" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+<text x="414" y="120" class="boxtitle">Raw E2M1 + K32 E8M0</text>
+<text x="414" y="142" class="boxsub">uint8 [E,N,K/2] + [E,N,K/32]</text>
+<text x="414" y="163" class="boxsub">Activation stays BF16</text>
+<line x1="616" y1="140.0" x2="632" y2="140.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="636" y="96" width="204" height="88" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+<text x="646" y="120" class="boxtitle">Unpack FP4 × s_b → BF16</text>
+<text x="646" y="142" class="boxsub">Block scale applied in K-loop</text>
+<text x="646" y="163" class="boxsub">High VALU (44.2% HBM @M16)</text>
+<line x1="842" y1="140.0" x2="858" y2="140.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="862" y="96" width="188" height="88" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" rx="6"/>
+<text x="872" y="120" class="boxtitle">BF16 MFMA (1× Peak)</text>
+<text x="872" y="142" class="boxsub">FP32 accumulate</text>
+<text x="872" y="163" class="boxsub">No extra epilogue scale</text>
+<rect x="32" y="196" width="136" height="92" fill="#0d9488" rx="6"/>
+<text x="100" y="238.0" text-anchor="middle" class="lanehdr">MXFP4-W4A8</text>
+<text x="100" y="256.0" text-anchor="middle" class="boxsub" style="fill:#e2e8f0">Triton · 0 wt err</text>
+<rect x="182" y="196" width="200" height="92" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2" rx="6"/>
+<text x="192" y="220" class="boxtitle">Row Exponent Folding</text>
+<text x="192" y="242" class="boxsub">Audit span ≤ 11 (max 7)</text>
+<text x="192" y="263" class="boxsub">Precompute base + 2^ref; free E8M0</text>
+<line x1="384" y1="242.0" x2="400" y2="242.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="404" y="196" width="210" height="92" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2" rx="6"/>
+<text x="414" y="220" class="boxtitle">Raw E2M1 + K32 Base</text>
+<text x="414" y="242" class="boxsub">uint8 [E,N,K/2] + base [E,N,K/32]</text>
+<text x="414" y="263" class="boxsub">Per-token FP8 activation (s_A)</text>
+<line x1="616" y1="242.0" x2="632" y2="242.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="636" y="196" width="204" height="92" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2" rx="6"/>
+<text x="646" y="220" class="boxtitle">SWAR v_perm + v_add</text>
+<text x="646" y="242" class="boxsub">Fold delta into E4M3 exponent</text>
+<text x="646" y="263" class="boxsub">16 inst / 8 FP8, 0 byte carry</text>
+<line x1="842" y1="242.0" x2="858" y2="242.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="862" y="196" width="188" height="92" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.2" rx="6"/>
+<text x="872" y="220" class="boxtitle">FP8 MFMA (2× Peak)</text>
+<text x="872" y="242" class="boxsub">FP32 accumulate</text>
+<text x="872" y="263" class="boxsub">× s_A[m] × 2^ref[n] once</text>
+<rect x="32" y="300" width="136" height="88" fill="#2563eb" rx="6"/>
+<text x="100" y="340.0" text-anchor="middle" class="lanehdr">INT4-W4A8</text>
+<text x="100" y="358.0" text-anchor="middle" class="boxsub" style="fill:#e2e8f0">CK · 12.9% W13 L2</text>
+<rect x="182" y="300" width="200" height="88" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" rx="6"/>
+<text x="192" y="324" class="boxtitle">MSE Clip → INT4 [-7,7]</text>
+<text x="192" y="346" class="boxsub">160 K32 scales → 1 row scale</text>
+<text x="192" y="367" class="boxsub">Tile [16,32] shuffle + word repack</text>
+<line x1="384" y1="344.0" x2="400" y2="344.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="404" y="300" width="210" height="88" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" rx="6"/>
+<text x="414" y="324" class="boxtitle">Packed INT4 + Row s_W</text>
+<text x="414" y="346" class="boxsub">uint32 [E,N,K/8] + FP32 [E,N,1]</text>
+<text x="414" y="367" class="boxsub">Per-token FP8 activation (s_A)</text>
+<line x1="616" y1="344.0" x2="632" y2="344.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="636" y="300" width="204" height="88" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" rx="6"/>
+<text x="646" y="324" class="boxtitle">CK ISA INT4 → FP8</text>
+<text x="646" y="346" class="boxsub">byte0+2 / byte1+3 paired unpack</text>
+<text x="646" y="367" class="boxsub">Lowest VALU/MFMA (3.78 @8K)</text>
+<line x1="842" y1="344.0" x2="858" y2="344.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="862" y="300" width="188" height="88" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2" rx="6"/>
+<text x="872" y="324" class="boxtitle">FP8 MFMA (2× Peak)</text>
+<text x="872" y="346" class="boxsub">FP32 acc + fused clamp10</text>
+<text x="872" y="367" class="boxsub">× s_A[m] × s_W[n] once</text>
+<rect x="32" y="400" width="1018" height="34" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="44" y="421" class="note">Core difference: MXFP4-W4A16 applies s_b in K-loop (BF16); MXFP4-W4A8 folds delta_b into E4M3 exponent bits; INT4-W4A8 collapses s_b into 1 row scale s_W.</text>
+</svg>

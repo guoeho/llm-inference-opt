@@ -45,9 +45,9 @@
 <rect x="437.8" y="100.5" width="42" height="161.0" fill="#16a34a" rx="3"/>
 <text x="458.8" y="94.5" text-anchor="middle" class="val">+25.77%</text>
 <rect x="62" y="338" width="11" height="11" fill="#d97706" rx="2"/>
-<text x="78" y="347" class="tick">CUTLASS Packed INT4 (A8W4)</text>
+<text x="78" y="347" class="tick">INT4-W4A8 (CUTLASS)</text>
 <rect x="272" y="338" width="11" height="11" fill="#16a34a" rx="2"/>
-<text x="288" y="347" class="tick">Humming Native MXFP4 (W4A8)</text>
+<text x="288" y="347" class="tick">MXFP4-W4A8 (Humming)</text>
 <rect x="62" y="362" width="445" height="42" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
 <text x="72" y="379" class="val">C16 Same-GPU Detail (GPUs 0–3):</text>
 <text x="72" y="395" class="note">p90 TPOT: Marlin 17.82 → CUTLASS 18.47 (+3.6%) | Humming 15.54 ms (−12.8%)</text>

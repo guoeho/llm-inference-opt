@@ -1,6 +1,6 @@
-# MI325X 精确 MXFP4 → 寄存器 FP8（零重量化）
+# MI325X `MXFP4-W4A8`（Triton SWAR，零重量化）
 
-核心源码：[mxfp4_fp8.py](../src/mi325x_exact_fp8/mxfp4_fp8.py)、[aiter_fp8_adapter.py](../src/mi325x_exact_fp8/aiter_fp8_adapter.py) · 启动入口：`MOE_MODE=exact_fp8`（见 [scripts/reproduce.md](../scripts/reproduce.md)）。
+核心源码：[mxfp4_fp8.py](../src/mi325x_exact_fp8/mxfp4_fp8.py)、[aiter_fp8_adapter.py](../src/mi325x_exact_fp8/aiter_fp8_adapter.py) · 启动入口：`MOE_MODE=exact_fp8`（见 [scripts/reproduce.md](../scripts/reproduce.md)）。逐位原理推导见 [moe-gemm-mechanisms.md](moe-gemm-mechanisms.md)。
 
 ---
 
@@ -56,21 +56,21 @@ v_perm_b32    $3, $10, $11, $3
 
 ---
 
-## 4. 后端选型：为什么选 Triton 而非精确 CK
+## 4. 后端选型：为什么 `MXFP4-W4A8` 选 Triton 而非 CK
 
-同步实现了同样保留 MXFP4 权重的 **CK 成对 nibble 解码后端**（将两 K-tile 非 MFMA VALU 从 1214 降至 734，单投影较上一版精确 CK 降 19.5%–22.7%）。但在包含排序、两次量化与归约的完整 local MoE（E384 TP1）同卡对照中，精确 CK 小 M 仍慢于选定 Triton，因此 E2E 选定 Triton：
+同步实现了同样保留 MXFP4 权重的 **`MXFP4-W4A8 (CK)` 成对 nibble 解码后端**（将两 K-tile 非 MFMA VALU 从 1214 降至 734，单投影较上一版 CK 降 19.5%–22.7%）。但在包含排序、两次量化与归约的完整 local MoE（E384 TP1）同卡对照中，CK 后端小 M 仍慢于选定 Triton，因此 E2E 选定 Triton：
 
 | 完整 local MoE（E384 TP1，μs） | M16 | M32 | M64 | M1024 |
 |---|---:|---:|---:|---:|
-| **选定精确 Triton**（NS1 fulltile + LUT + base） | **441.53** | **781.24** | **1178.45** | 2616.45 |
-| 精确 CK（成对 nibble 解码） | 460.34 (+4.26%) | 804.25 (+2.95%) | 1201.50 (+1.96%) | **2613.59** (−0.11%) |
-| 同轮原生 W4A16（BM16 路由） | 640.21 | 1143.14 | 1702.42 | 3793.75 |
+| **选定 `MXFP4-W4A8 (Triton)`**（NS1 fulltile + LUT + base） | **441.53** | **781.24** | **1178.45** | 2616.45 |
+| `MXFP4-W4A8 (CK)`（成对 nibble 解码） | 460.34 (+4.26%) | 804.25 (+2.95%) | 1201.50 (+1.96%) | **2613.59** (−0.11%) |
+| 同轮 `MXFP4-W4A16`（BM16 路由） | 640.21 | 1143.14 | 1702.42 | 3793.75 |
 
 ---
 
 ## 5. 六档单层 Roofline、显存优化与调优分析
 
-- **全形状性能与硬件计数器（单卡 E384，见 [mi325x_roofline_timing_6m.csv](../results/mi325x_roofline_timing_6m.csv)）**：在 `M = 16 / 64 / 256 / 1024 / 4096 / 8192` 全六档稳定加速 **1.44× / 1.45× / 1.43× / 1.43× / 1.46× / 1.73×**（零回退）。`M=16` 将有效 HBM 带宽从强 W4A16 的 2.65 TB/s（44.2%）推升至 **3.83 TB/s（63.9%）**；`M=8192` 达 **853.2 TFLOPS**（32.6% FP8 峰值），因 K-loop SWAR 解码使 `VALU/MFMA` 升至 **4.582**（对比 Packed INT4 的 3.779），对应大 M 落后 10% 的主要原因。
-- **两卡 EP2 服务差距定位与对称 Tile 调优**：纯净服务短 Trace（[mi325x_trace_per_step.csv](../results/mi325x_trace_per_step.csv)）显示，精确 FP8 在 8K Prefill / C32 Decode / C64 Decode 分别比 Packed INT4 慢 `+78.27 / +4.19 / +3.42 ms`，其中 `W13 + W2` 投影贡献了 `+90.84 / +4.24 / +3.58 ms`（激活量化仅差 `0.03 ms`）。按真实 EP2（E192）分投影独立搜索 tile 后（M16/32/64 将 BN 从 128 缩至 64，M4096 从 256 缩至 128；[tiles](../results/mi325x_bonus1_exact_fp8_tiles.csv)、[graph](../results/mi325x_bonus1_exact_fp8_graph.csv)、[e2e](../results/mi325x_bonus1_exact_fp8_e2e.csv)），双 rank 双 seed 逐元素一致，完整 MoE Graph 在 M16/32/64/4096 降延迟 **6.16%–8.97%**，2 卡 E2E（C16/C32/C64）输出吞吐再提 **+2.29% / +1.62% / +2.14%**（`530.61→542.75 / 698.97→710.28 / 853.57→871.80 tok/s`），平均 TPOT 降 2.09%–2.36%。
-- **激活组量化（`ACT_GROUP=128`）代价实测**：同卡对比 `ACT_GROUP=0`（逐 token）与 `ACT_GROUP=128`（[timing](../results/mi325x_group128_roofline_timing.csv)、[pmc](../results/mi325x_group128_roofline_pmc.csv)、[e2e](../results/mi325x_group128_e2e_8k1k.csv)）：单卡 6 档 Graph 延迟增加 **17.64%–66.40%**（M16 因 `BK=128` 与逐组 scale 读取使 `FETCH` 从 1.64 增至 3.02 GB；M8192 因 K-loop 逐组缩放使 `VALU/MFMA` 从 4.58 升至 **7.73**、有效算力从 850.4 降至 **511.1 TFLOPS**）；2 卡 E2E（C16/C32/C64）输出吞吐下降 **22.08% / 24.23% / 23.48%**（`531.1→413.8 / 700.7→531.0 / 861.4→659.2 tok/s`），平均 TPOT 增加 29.58%–33.03%。尽管 GPQA 五轮均值升至 77.68%（+1.72 pp），吞吐已低于强 W4A16，故默认主线保持 `ACT_GROUP=0`。
-- **释放原 E8M0 scale 消除显存冗余**：加载期预计算 K32 base 副表后释放原 E8M0 scale storage（不再双份常驻，已合入 [aiter_fp8_adapter.py](../src/mi325x_exact_fp8/aiter_fp8_adapter.py) 默认启用；[memory](../results/mi325x_bonus2_scale_release_memory.csv)、[e2e](../results/mi325x_bonus2_scale_release_e2e.csv)），双 EP2 rank 在 M16/64/4096/8192 的 eager 与 Graph 输出逐位一致，全 40 层释放 **7.91 GiB/卡**（weights + non-torch 从 157.10 降至 **148.66 GiB/卡**），可用 KV 预算由双份常驻的 71.41 恢复至 **79.87 GiB/卡**（16.60M tokens），与强 W4A16 基线（79.92 GiB/卡）基本持平；2 卡 8K/1K 高并发（C64 / C96，各 1 预热 + 2 正式零失败）输出吞吐变化 **−0.65% / +0.06%**（`866.72→861.08 / 947.48→948.09 tok/s`），无吞吐损失。
+- **全形状性能与硬件计数器（单卡 E384，见 [mi325x_roofline_timing_6m.csv](../results/mi325x_roofline_timing_6m.csv)）**：在 `M = 16 / 64 / 256 / 1024 / 4096 / 8192` 全六档稳定加速 **1.44× / 1.45× / 1.43× / 1.43× / 1.46× / 1.73×**（零回退）。`M=16` 将有效 HBM 带宽从 `MXFP4-W4A16` 的 2.65 TB/s（44.2%）推升至 **3.83 TB/s（63.9%）**；`M=8192` 达 **853.2 TFLOPS**（32.6% FP8 峰值），因 K-loop SWAR 解码使 `VALU/MFMA` 升至 **4.582**（对比 `INT4-W4A8` 的 3.779），对应大 M 落后 10% 的主要原因。
+- **两卡 EP2 服务差距定位与对称 Tile 调优**：纯净服务短 Trace（[mi325x_trace_per_step.csv](../results/mi325x_trace_per_step.csv)）显示，`MXFP4-W4A8` 在 8K Prefill / C32 Decode / C64 Decode 分别比 `INT4-W4A8` 慢 `+78.27 / +4.19 / +3.42 ms`，其中 `W13 + W2` 投影贡献了 `+90.84 / +4.24 / +3.58 ms`（激活量化仅差 `0.03 ms`）。按真实 EP2（E192）分投影独立搜索 tile 后（M16/32/64 将 BN 从 128 缩至 64，M4096 从 256 缩至 128；[tiles](../results/mi325x_bonus1_exact_fp8_tiles.csv)、[graph](../results/mi325x_bonus1_exact_fp8_graph.csv)、[e2e](../results/mi325x_bonus1_exact_fp8_e2e.csv)），双 rank 双 seed 逐元素一致，完整 MoE Graph 在 M16/32/64/4096 降延迟 **6.16%–8.97%**，2 卡 E2E（C16/C32/C64）输出吞吐再提 **+2.29% / +1.62% / +2.14%**（`530.61→542.75 / 698.97→710.28 / 853.57→871.80 tok/s`），平均 TPOT 降 2.09%–2.36%。
+- **激活组量化（`ACT_GROUP=128`）代价实测**：同卡对比 `ACT_GROUP=0`（逐 token）与 `ACT_GROUP=128`（[timing](../results/mi325x_group128_roofline_timing.csv)、[pmc](../results/mi325x_group128_roofline_pmc.csv)、[e2e](../results/mi325x_group128_e2e_8k1k.csv)）：单卡 6 档 Graph 延迟增加 **17.64%–66.40%**（M16 因 `BK=128` 与逐组 scale 读取使 `FETCH` 从 1.64 增至 3.02 GB；M8192 因 K-loop 逐组缩放使 `VALU/MFMA` 从 4.58 升至 **7.73**、有效算力从 850.4 降至 **511.1 TFLOPS**）；2 卡 E2E（C16/C32/C64）输出吞吐下降 **22.08% / 24.23% / 23.48%**（`531.1→413.8 / 700.7→531.0 / 861.4→659.2 tok/s`），平均 TPOT 增加 29.58%–33.03%。尽管 GPQA 五轮均值升至 77.68%（+1.72 pp），吞吐已低于 `MXFP4-W4A16`，故默认主线保持 `ACT_GROUP=0`。
+- **释放原 E8M0 scale 消除显存冗余**：加载期预计算 K32 base 副表后释放原 E8M0 scale storage（不再双份常驻，已合入 [aiter_fp8_adapter.py](../src/mi325x_exact_fp8/aiter_fp8_adapter.py) 默认启用；[memory](../results/mi325x_bonus2_scale_release_memory.csv)、[e2e](../results/mi325x_bonus2_scale_release_e2e.csv)），双 EP2 rank 在 M16/64/4096/8192 的 eager 与 Graph 输出逐位一致，全 40 层释放 **7.91 GiB/卡**（weights + non-torch 从 157.10 降至 **148.66 GiB/卡**），可用 KV 预算由双份常驻的 71.41 恢复至 **79.87 GiB/卡**（16.60M tokens），与 `MXFP4-W4A16` 基线（79.92 GiB/卡）基本持平；2 卡 8K/1K 高并发（C64 / C96，各 1 预热 + 2 正式零失败）输出吞吐变化 **−0.65% / +0.06%**（`866.72→861.08 / 947.48→948.09 tok/s`），无吞吐损失。

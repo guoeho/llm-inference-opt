@@ -34,7 +34,7 @@ def generate_mi325x_chart() -> None:
     ]
 
     colors = {"baseline": "#64748b", "candidate": "#2563eb", "int4": "#d97706"}
-    labels = {"baseline": "Strong W4A16", "candidate": "Exact MXFP4→FP8", "int4": "Packed INT4 CK"}
+    labels = {"baseline": "MXFP4-W4A16", "candidate": "MXFP4-W4A8", "int4": "INT4-W4A8 (CK)"}
     arms = ["baseline", "candidate", "int4"]
     cs = [16, 32, 64]
 
@@ -42,7 +42,7 @@ def generate_mi325x_chart() -> None:
     lx0, ly0, lw, lh = 64, 70, 415, 240
     ymax = 1180
     svg.append(f'<text x="{lx0}" y="28" class="title">MI325X TP2/EP2 Output Throughput (8K/1K)</text>')
-    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Same GPU/CPU/NUMA vs tuned Strong W4A16 baseline (tok/s, higher is better)</text>')
+    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Same GPU/CPU/NUMA vs tuned MXFP4-W4A16 baseline (tok/s, higher is better)</text>')
 
     for yv in (0, 250, 500, 750, 1000):
         yy = ly0 + lh - (yv / ymax) * lh
@@ -195,9 +195,9 @@ def generate_h200_chart() -> None:
             svg.append(f'<text x="{bx+bw/2:.1f}" y="{ty:.1f}" text-anchor="middle" class="val">{v:+.2f}%</text>')
 
     svg.append(f'<rect x="{lx0}" y="338" width="11" height="11" fill="#d97706" rx="2"/>')
-    svg.append(f'<text x="{lx0+16}" y="347" class="tick">CUTLASS Packed INT4 (A8W4)</text>')
+    svg.append(f'<text x="{lx0+16}" y="347" class="tick">INT4-W4A8 (CUTLASS)</text>')
     svg.append(f'<rect x="{lx0+210}" y="338" width="11" height="11" fill="#16a34a" rx="2"/>')
-    svg.append(f'<text x="{lx0+226}" y="347" class="tick">Humming Native MXFP4 (W4A8)</text>')
+    svg.append(f'<text x="{lx0+226}" y="347" class="tick">MXFP4-W4A8 (Humming)</text>')
     svg.append(f'<rect x="{lx0}" y="362" width="{lw}" height="42" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>')
     svg.append(f'<text x="{lx0+10}" y="379" class="val">C16 Same-GPU Detail (GPUs 0–3):</text>')
     svg.append(f'<text x="{lx0+10}" y="395" class="note">p90 TPOT: Marlin 17.82 → CUTLASS 18.47 (+3.6%) | Humming 15.54 ms (−12.8%)</text>')
@@ -305,7 +305,7 @@ def generate_roofline_and_trace_chart() -> None:
     def ly_of(v: float) -> float:
         return ly0 + (ymax - v) / (ymax - ymin) * lh
 
-    svg.append(f'<text x="{lx0}" y="28" class="title">Single-Layer E384 Speedup vs Strong W4A16 (1×MI325X)</text>')
+    svg.append(f'<text x="{lx0}" y="28" class="title">Single-Layer E384 Speedup vs MXFP4-W4A16 (1×MI325X)</text>')
     svg.append(f'<text x="{lx0}" y="45" class="subtitle">Real Layer-0 weights, Graph replay; rocprofv3 PMC at M=16 &amp; M=8192</text>')
 
     for yv in (0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0):
@@ -334,11 +334,11 @@ def generate_roofline_and_trace_chart() -> None:
 
     # Legend left
     svg.append(f'<line x1="{lx0}" y1="326" x2="{lx0+18}" y2="326" stroke="#2563eb" stroke-width="2.6"/>')
-    svg.append(f'<text x="{lx0+24}" y="330" class="tick">Exact MXFP4→FP8</text>')
-    svg.append(f'<line x1="{lx0+155}" y1="326" x2="{lx0+173}" y2="326" stroke="#d97706" stroke-width="2.6"/>')
-    svg.append(f'<text x="{lx0+179}" y="330" class="tick">Packed INT4 CK</text>')
+    svg.append(f'<text x="{lx0+24}" y="330" class="tick">MXFP4-W4A8</text>')
+    svg.append(f'<line x1="{lx0+145}" y1="326" x2="{lx0+163}" y2="326" stroke="#d97706" stroke-width="2.6"/>')
+    svg.append(f'<text x="{lx0+169}" y="330" class="tick">INT4-W4A8 (CK)</text>')
     svg.append(f'<line x1="{lx0+295}" y1="326" x2="{lx0+313}" y2="326" class="ref"/>')
-    svg.append(f'<text x="{lx0+319}" y="330" class="tick">Strong W4A16 (1.0×)</text>')
+    svg.append(f'<text x="{lx0+319}" y="330" class="tick">MXFP4-W4A16 (1.0×)</text>')
 
     # PMC summary box
     m16_a, m16_f, m16_i = pmc[(16, "a16w4")], pmc[(16, "mxfp4_fp8")], pmc[(16, "int4_a8w4")]
@@ -361,14 +361,14 @@ def generate_roofline_and_trace_chart() -> None:
     bar_x = rx0 + 108
     max_bw = 290
     svg.append(f'<text x="{rx0}" y="28" class="title">2×MI325X TP2/EP2 Serving Step Breakdown (Normalized)</text>')
-    svg.append(f'<text x="{rx0}" y="45" class="subtitle">Isolated Prefill 8K, Decode C32, Decode C64; each group scaled to Strong W4A16</text>')
+    svg.append(f'<text x="{rx0}" y="45" class="subtitle">Isolated Prefill 8K, Decode C32, Decode C64; each group scaled to MXFP4-W4A16</text>')
 
     windows = [
         ("prefill_8k", "Prefill 8K"),
         ("decode_c32", "Decode C32"),
         ("decode_c64", "Decode C64"),
     ]
-    arm_rows = [("strong_a16", "Strong W4A16"), ("exact_fp8", "Exact FP8"), ("packed_int4", "Packed INT4")]
+    arm_rows = [("strong_a16", "MXFP4-W4A16"), ("exact_fp8", "MXFP4-W4A8"), ("packed_int4", "INT4-W4A8")]
     seg_colors = [
         ("MoE W13+W2", "#dc2626"),
         ("MoE Quant+Route", "#f59e0b"),
@@ -453,9 +453,9 @@ def generate_teacher_forcing_chart() -> None:
     ]
 
     arms = [
-        ("exact-fp8-token", "Exact FP8 (per-token)", "#2563eb", ""),
-        ("exact-fp8-k128", "Exact FP8 (group128)", "#0d9488", "5,3"),
-        ("packed-int4", "Packed INT4 CK", "#d97706", ""),
+        ("exact-fp8-token", "MXFP4-W4A8 (token)", "#2563eb", ""),
+        ("exact-fp8-k128", "MXFP4-W4A8 (G128)", "#0d9488", "5,3"),
+        ("packed-int4", "INT4-W4A8 (CK)", "#d97706", ""),
     ]
 
     # --- Left panel: 40-layer mean hidden relative L2 ---
@@ -535,9 +535,9 @@ def generate_teacher_forcing_chart() -> None:
     kl_max = 0.028
     kl_rows = [
         ("w4a16-2", "W4A16 repeat", "#64748b"),
-        ("exact-fp8-k128", "Exact FP8 (G128)", "#0d9488"),
-        ("exact-fp8-token", "Exact FP8 (token)", "#2563eb"),
-        ("packed-int4", "Packed INT4 CK", "#d97706"),
+        ("exact-fp8-k128", "MXFP4-W4A8 G128", "#0d9488"),
+        ("exact-fp8-token", "MXFP4-W4A8 tok", "#2563eb"),
+        ("packed-int4", "INT4-W4A8 (CK)", "#d97706"),
     ]
     for i, (arm, lbl, col) in enumerate(kl_rows):
         r = summary[arm]
@@ -628,10 +628,10 @@ def generate_pareto_and_thinking_chart() -> None:
     svg.append(f'<text x="{lx0+lw/2:.1f}" y="{ly0+lh+38}" text-anchor="middle" class="tick">C64 Output Throughput (tok/s, 8K/1K)</text>')
 
     pts = [
-        ("Exact FP8 (G128)", float(g128_e2e["group128_output_tok_s"]), gpqa5["exact_fp8_group128"][0], gpqa5["exact_fp8_group128"][1], "#0d9488", 8, -12),
-        ("Strong W4A16", e2e_main["baseline"], gpqa5["strong_a16"][0], gpqa5["strong_a16"][1], "#64748b", 10, -10),
-        ("Exact FP8 (token)", e2e_main["candidate"], gpqa5["exact_fp8_token"][0], gpqa5["exact_fp8_token"][1], "#2563eb", 10, 4),
-        ("Packed INT4 CK", e2e_main["int4"], gpqa5["packed_int4"][0], gpqa5["packed_int4"][1], "#d97706", -10, -12),
+        ("MXFP4-W4A8 (G128)", float(g128_e2e["group128_output_tok_s"]), gpqa5["exact_fp8_group128"][0], gpqa5["exact_fp8_group128"][1], "#0d9488", 8, -12),
+        ("MXFP4-W4A16", e2e_main["baseline"], gpqa5["strong_a16"][0], gpqa5["strong_a16"][1], "#64748b", 10, -10),
+        ("MXFP4-W4A8 (tok)", e2e_main["candidate"], gpqa5["exact_fp8_token"][0], gpqa5["exact_fp8_token"][1], "#2563eb", 10, 4),
+        ("INT4-W4A8 (CK)", e2e_main["int4"], gpqa5["packed_int4"][0], gpqa5["packed_int4"][1], "#d97706", -10, -12),
     ]
     for lbl, x, y, sd, col, dx, dy in pts:
         px, py = lx_of(x), ly_of(y)
@@ -662,9 +662,9 @@ def generate_pareto_and_thinking_chart() -> None:
     svg.append(f'<line x1="{rx0}" y1="{ry0}" x2="{rx0}" y2="{ry0+rh}" class="axis"/>')
 
     t_routes = [
-        ("strong_a16", "Strong W4A16", "#64748b"),
-        ("exact_fp8", "Exact FP8", "#2563eb"),
-        ("packed_int4", "Packed INT4", "#d97706"),
+        ("strong_a16", "MXFP4-W4A16", "#64748b"),
+        ("exact_fp8", "MXFP4-W4A8", "#2563eb"),
+        ("packed_int4", "INT4-W4A8", "#d97706"),
     ]
     bw = 64
     step = rw / len(t_routes)
@@ -764,9 +764,9 @@ def generate_h200_ncu_breakdown_chart() -> None:
         ("Pre/Post &amp; Route", "#94a3b8"),
     ]
     arm_labels = [
-        ("marlin", "Marlin W4A16"),
-        ("cutlass", "CUTLASS INT4"),
-        ("humming", "Humming W4A8"),
+        ("marlin", "MXFP4-W4A16 (M)"),
+        ("cutlass", "INT4-W4A8 (C)"),
+        ("humming", "MXFP4-W4A8 (H)"),
     ]
 
     def draw_panel(x0: int, panel_w: int, m: int, xmax: float, ticks: tuple[int, ...], title: str, subtitle: str) -> None:
@@ -833,6 +833,101 @@ def generate_h200_ncu_breakdown_chart() -> None:
     (HERE / "fig6_h200_ncu_breakdown.svg").write_text("\n".join(svg))
 
 
+def generate_moe_three_paths_dataflow_chart() -> None:
+    W, H = 1080, 446
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+        "<style>",
+        '  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }',
+        "  .title { font-size: 14px; font-weight: 700; }",
+        "  .subtitle { font-size: 10.5px; fill: #6b7280; }",
+        "  .colhdr { font-size: 11px; font-weight: 700; fill: #334155; }",
+        "  .lanehdr { font-size: 11px; font-weight: 700; fill: #ffffff; }",
+        "  .boxtitle { font-size: 10.5px; font-weight: 700; fill: #1e293b; }",
+        "  .boxsub { font-size: 9.8px; fill: #475569; }",
+        "  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; fill: #0f172a; }",
+        "  .note { font-size: 10px; fill: #334155; }",
+        "</style>",
+        '<defs>',
+        '  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">',
+        '    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>',
+        '  </marker>',
+        '</defs>',
+        f'<rect width="{W}" height="{H}" fill="#ffffff" rx="8"/>',
+        '<text x="32" y="28" class="title">MI325X (gfx942) Three MXFP4 MoE GEMM Paths — Where Does the K32 Block Scale Go?</text>',
+        '<text x="32" y="45" class="subtitle">All three start from identical MXFP4 checkpoints (E2M1 + K32 E8M0 scale); they differ in how block scales meet MFMA</text>',
+    ]
+
+    # Column headers
+    cols = [
+        (32, 136, "Path / Weight Error"),
+        (182, 200, "1. Load-Time Prep"),
+        (404, 210, "2. Runtime Storage (HBM)"),
+        (636, 204, "3. K-Loop Register Decode"),
+        (862, 188, "4. MFMA &amp; Epilogue Scale"),
+    ]
+    for cx, cw, chdr in cols:
+        svg.append(f'<rect x="{cx}" y="60" width="{cw}" height="24" fill="#f1f5f9" rx="4"/>')
+        svg.append(f'<text x="{cx+cw/2:.1f}" y="76" text-anchor="middle" class="colhdr">{chdr}</text>')
+
+    lanes = [
+        {
+            "y": 96, "h": 88, "accent": "#64748b", "bg": "#f8fafc", "border": "#cbd5e1",
+            "name": "MXFP4-W4A16", "sub": "Baseline · 0 wt err",
+            "b1": ("Keep Raw MXFP4", "No requantization", "Tile-tuned AITER Triton"),
+            "b2": ("Raw E2M1 + K32 E8M0", "uint8 [E,N,K/2] + [E,N,K/32]", "Activation stays BF16"),
+            "b3": ("Unpack FP4 × s_b → BF16", "Block scale applied in K-loop", "High VALU (44.2% HBM @M16)"),
+            "b4": ("BF16 MFMA (1× Peak)", "FP32 accumulate", "No extra epilogue scale"),
+        },
+        {
+            "y": 196, "h": 92, "accent": "#0d9488", "bg": "#f0fdfa", "border": "#99f6e4",
+            "name": "MXFP4-W4A8", "sub": "Triton · 0 wt err",
+            "b1": ("Row Exponent Folding", "Audit span ≤ 11 (max 7)", "Precompute base + 2^ref; free E8M0"),
+            "b2": ("Raw E2M1 + K32 Base", "uint8 [E,N,K/2] + base [E,N,K/32]", "Per-token FP8 activation (s_A)"),
+            "b3": ("SWAR v_perm + v_add", "Fold delta into E4M3 exponent", "16 inst / 8 FP8, 0 byte carry"),
+            "b4": ("FP8 MFMA (2× Peak)", "FP32 accumulate", "× s_A[m] × 2^ref[n] once"),
+        },
+        {
+            "y": 300, "h": 88, "accent": "#2563eb", "bg": "#eff6ff", "border": "#bfdbfe",
+            "name": "INT4-W4A8", "sub": "CK · 12.9% W13 L2",
+            "b1": ("MSE Clip → INT4 [-7,7]", "160 K32 scales → 1 row scale", "Tile [16,32] shuffle + word repack"),
+            "b2": ("Packed INT4 + Row s_W", "uint32 [E,N,K/8] + FP32 [E,N,1]", "Per-token FP8 activation (s_A)"),
+            "b3": ("CK ISA INT4 → FP8", "byte0+2 / byte1+3 paired unpack", "Lowest VALU/MFMA (3.78 @8K)"),
+            "b4": ("FP8 MFMA (2× Peak)", "FP32 acc + fused clamp10", "× s_A[m] × s_W[n] once"),
+        },
+    ]
+
+    for ln in lanes:
+        y, h = ln["y"], ln["h"]
+        # Lane label pill
+        svg.append(f'<rect x="32" y="{y}" width="136" height="{h}" fill="{ln["accent"]}" rx="6"/>')
+        svg.append(f'<text x="100" y="{y+h/2-4:.1f}" text-anchor="middle" class="lanehdr">{ln["name"]}</text>')
+        svg.append(f'<text x="100" y="{y+h/2+14:.1f}" text-anchor="middle" class="boxsub" style="fill:#e2e8f0">{ln["sub"]}</text>')
+
+        boxes = [
+            (182, 200, ln["b1"]),
+            (404, 210, ln["b2"]),
+            (636, 204, ln["b3"]),
+            (862, 188, ln["b4"]),
+        ]
+        for idx, (bx, bw, (t, s1, s2)) in enumerate(boxes):
+            svg.append(f'<rect x="{bx}" y="{y}" width="{bw}" height="{h}" fill="{ln["bg"]}" stroke="{ln["border"]}" stroke-width="1.2" rx="6"/>')
+            svg.append(f'<text x="{bx+10}" y="{y+24}" class="boxtitle">{t}</text>')
+            svg.append(f'<text x="{bx+10}" y="{y+46}" class="boxsub">{s1}</text>')
+            svg.append(f'<text x="{bx+10}" y="{y+67}" class="boxsub">{s2}</text>')
+            if idx < len(boxes) - 1:
+                nx = boxes[idx + 1][0]
+                ay = y + h / 2
+                svg.append(f'<line x1="{bx+bw+2}" y1="{ay:.1f}" x2="{nx-4}" y2="{ay:.1f}" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>')
+
+    # Bottom math takeaway box
+    svg.append('<rect x="32" y="400" width="1018" height="34" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>')
+    svg.append('<text x="44" y="421" class="note">Core difference: MXFP4-W4A16 applies s_b in K-loop (BF16); MXFP4-W4A8 folds delta_b into E4M3 exponent bits; INT4-W4A8 collapses s_b into 1 row scale s_W.</text>')
+
+    svg.append("</svg>")
+    (HERE / "fig7_moe_three_paths_dataflow.svg").write_text("\n".join(svg))
+
+
 if __name__ == "__main__":
     generate_mi325x_chart()
     generate_h200_chart()
@@ -840,4 +935,5 @@ if __name__ == "__main__":
     generate_teacher_forcing_chart()
     generate_pareto_and_thinking_chart()
     generate_h200_ncu_breakdown_chart()
+    generate_moe_three_paths_dataflow_chart()
     print("Generated SVG charts.")

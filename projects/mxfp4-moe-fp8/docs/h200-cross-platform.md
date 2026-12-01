@@ -1,10 +1,10 @@
 # H200 跨平台对比（Hopper / SM90）
 
-本专题对比三种现成 MoE 后端在 NVIDIA H200（Hopper / SM90）上的实测表现，用于验证 MI325X 的 Packed INT4 思路迁移到 Hopper 生态后是否仍然划算。三组均用后端原生实现，未加自定义融合：
+本专题在 NVIDIA H200（Hopper / SM90）上对比与 MI325X 完全对应的三条格式路径，验证 MI325X 的 `INT4-W4A8` 重量化思路迁移到 Hopper 生态后是否仍然划算。三组均用后端原生实现，未加自定义融合：
 
-- **Marlin W4A16（基线）**：vLLM 内置后端，保留原始 MXFP4 专家权重 + BF16 激活。
-- **Humming MXFP4 W4A8**：vLLM 内置后端，保留原始 MXFP4 权重及 K32 scale + group-128 动态 FP8 激活（实测命中 `grouped_contiguous`）。
-- **CUTLASS Packed INT4 W4A8**：复用 vLLM 内置 `CutlassExpertsW4A8Fp8` GEMM，通过本人编写的加载插件 [dsv41_cutlass.py](../src/h200_packed_int4/dsv41_cutlass.py) 将 DeepSeek MXFP4 权重在加载期重量化为逐输出通道 INT4 并打包重排。
+- **`MXFP4-W4A16 (Marlin)`（基线）**：vLLM 内置后端，保留原始 MXFP4 专家权重 + BF16 激活。
+- **`MXFP4-W4A8 (Humming)`**：vLLM 内置后端，保留原始 MXFP4 权重及 K32 scale + group-128 动态 FP8 激活（实测命中 `grouped_contiguous`）。
+- **`INT4-W4A8 (CUTLASS)`**：复用 vLLM 内置 `CutlassExpertsW4A8Fp8` GEMM，通过本人编写的加载插件 [dsv41_cutlass.py](../src/h200_packed_int4/dsv41_cutlass.py) 将 DeepSeek MXFP4 权重在加载期重量化为逐输出通道 INT4 并打包重排。
 
 原始数据：[h200_e2e_rounds.csv](../results/h200_e2e_rounds.csv)、[h200_ep4_three_way_timing.csv](../results/h200_ep4_three_way_timing.csv)、[h200_ep4_three_way_ncu.csv](../results/h200_ep4_three_way_ncu.csv)。
 
@@ -16,7 +16,7 @@
 
 条件：4×H200，vLLM `0.34.0`（`62d4bc3c7`），TP4/DP1/EP4/PP1，专家权重常驻显存，仅 Engram CPU offload，`FULL_DECODE_ONLY`，每档 1 预热 + 3 正式零失败，吞吐与 p90 均为三轮算术均值。
 
-| 并发 | GPU 卡组 | Marlin A16W4 (tok/s) | CUTLASS Packed INT4 (tok/s) | Humming MXFP4 W4A8 (tok/s) |
+| 并发 | GPU 卡组 | `MXFP4-W4A16` (Marlin, tok/s) | `INT4-W4A8` (CUTLASS, tok/s) | `MXFP4-W4A8` (Humming, tok/s) |
 |---|---|---:|---:|---:|
 | **C16** | 0–3（同卡三组） | 852.20 | 833.44 (**−2.20%**) | **982.04 (+15.24%)** |
 | **C32** | 0–3 | 1164.52 | 1220.54 (**+4.81%**) | — |
@@ -25,7 +25,7 @@
 | **C64** | 4–7 | 1742.61 | — | 2191.62 (**+25.77%**) |
 
 - 每行均以同卡组 Marlin 为分母。C32/C64 的 CUTLASS 与 Humming 处于不同卡组，未做同卡直接对比；且 CUTLASS 所在的 GPU 0–3 中 GPU 2 降频至 1500 MHz（其余 1980 MHz），导致 GPU 4–7 的 Marlin 比 GPU 0–3 快 15.3%，因此不做跨卡组绝对值比较。
-- **C16 同卡明细（GPU 0–3 三轮均值）**：CUTLASS 比 Marlin 少占 **3.63 GiB/卡**（67.52 vs 71.15 GiB），mean TTFT 从 1,698 降至 **1,168 ms**（省 530 ms；p90 TTFT 3.04 → 2.17 s，−28.6%），但 mean TPOT 从 17.11 升至 **18.05 ms**（1,023 个 decode 步累计多花 **960 ms**；p90 TPOT 17.82 → 18.47 ms，+3.6%）；Humming 的 mean TTFT 为 1,292 ms（p90 2.22 s）、mean TPOT 低至 **15.02 ms**（p90 15.54 ms，−12.8%）。
+- **C16 同卡明细（GPU 0–3 三轮均值）**：`INT4-W4A8 (CUTLASS)` 比 Marlin 少占 **3.63 GiB/卡**（67.52 vs 71.15 GiB），mean TTFT 从 1,698 降至 **1,168 ms**（省 530 ms；p90 TTFT 3.04 → 2.17 s，−28.6%），但 mean TPOT 从 17.11 升至 **18.05 ms**（1,023 个 decode 步累计多花 **960 ms**；p90 TPOT 17.82 → 18.47 ms，+3.6%）；`MXFP4-W4A8 (Humming)` 的 mean TTFT 为 1,292 ms（p90 2.22 s）、mean TPOT 低至 **15.02 ms**（p90 15.54 ms，−12.8%）。
 
 ---
 
@@ -33,7 +33,7 @@
 
 在单张满频 H200（GPU 0，绑定本地 NUMA 0，空闲 1980 MHz）上使用真实 DeepSeek-V4.1-Flash 第 0 层专家 0–95（`H=5120, I=2304`）、相同 BF16 输入与 384 专家 top-6 路由（`M=8192` 含 12,320 条本地路由，均值 128.33 条/本地专家），三组均使用正式后端并保持 `swiglu_limit=10`。采用 21 轮循环轮换顺序的 CUDA Graph replay（每轮 8 次局部 MoE 调用），计时涵盖路由重排/对齐、所需激活量化、W13、SwiGLU、W2 与加权归约，排除全局 top-k、跨 rank 通信、共享专家及权重转换；允许自然 boost 调频（[h200_ep4_three_way_timing.csv](../results/h200_ep4_three_way_timing.csv)）：
 
-| 全局 M | Marlin (μs) | CUTLASS (μs / 加速) | Humming (μs / 加速) | 轮间 SM 频率中位 (MHz) |
+| 全局 M | `MXFP4-W4A16` Marlin (μs) | `INT4-W4A8` CUTLASS (μs / 加速) | `MXFP4-W4A8` Humming (μs / 加速) | 轮间 SM 频率中位 (MHz) |
 |---:|---:|---:|---:|---|
 | **16** | 169.59 | 211.66 (**0.80×**) | **142.47 (1.19×)** | 1980 / 1980 / 1980 |
 | **64** | 462.79 | 510.82 (**0.91×**) | **337.12 (1.37×)** | 1980 / 1980 / 1980 |
@@ -43,7 +43,7 @@
 | **8192** | 4,226.07 | 1,954.85 (**2.16×**) | **1,644.78 (2.57×)** | 1890 / 1935 / 1965 |
 
 - **数值门禁（前 8 行相对 FP32 参考，`M = 64`）**：相对原始 MXFP4 FP32 参考的相对 L2 依次为 **0.439%（Marlin）**、**20.342%（CUTLASS）**、**4.300%（Humming）**；CUTLASS 相对同一重构 INT4 权重的 FP32 参考为 **4.516%**（其余约 16% 来自逐通道 INT4 重量化误差，与 MI325X 侧测量完全吻合）。
-- **曲线规律**：Humming 在全部 6 档均最快（Graph **1.19× – 2.57×**，M=8192 比 CUTLASS 快 **310 μs**）；CUTLASS 在 `M = 16–192` 慢于 Marlin（0.80×–0.91×），直到 `M ≥ 1024` 才反超（1.27×–2.16×）。这与上节四卡 C16 实测吻合：CUTLASS 在 Prefill（大 M）省下 530 ms，但 1,023 个小 M decode 步累计多花 960 ms，总吞吐反降 2.20%。
+- **曲线规律**：`MXFP4-W4A8 (Humming)` 在全部 6 档均最快（Graph **1.19× – 2.57×**，M=8192 比 CUTLASS 快 **310 μs**）；`INT4-W4A8 (CUTLASS)` 在 `M = 16–192` 慢于 Marlin（0.80×–0.91×），直到 `M ≥ 1024` 才反超（1.27×–2.16×）。这与上节四卡 C16 实测吻合：CUTLASS 在 Prefill（大 M）省下 530 ms，但 1,023 个小 M decode 步累计多花 960 ms，总吞吐反降 2.20%。
 
 ---
 
@@ -51,14 +51,14 @@
 
 使用 NCU 2025.2.1（`--clock-control none --cache-control none`）在预热后对单次普通 MoE 调用采样（单次 profile 耗时与 CUDA Graph replay 口径不同，不直接混比；有效 HBM 带宽按实测 DRAM 总读写字节除以 kernel 总耗时，额定峰值取 H200 4.8 TB/s；有效 TFLOPS 按逻辑 GEMM FLOPs `6 × 5120 × 2304 × 本地路由数` 除以同一总耗时；[h200_ep4_three_way_ncu.csv](../results/h200_ep4_three_way_ncu.csv)）：
 
-| M / 后端 | Kernel 数 | W13 (μs) | W2 (μs) | 其余 Kernel 合计 (μs) | 总耗时 (μs) | 有效 HBM 带宽 (GB/s / 峰值) | Tensor 活跃度 / 有效算力 | 整段算术强度 (FLOPs/B) |
+| M / 路径（后端） | Kernel 数 | W13 (μs) | W2 (μs) | 其余 Kernel 合计 (μs) | 总耗时 (μs) | 有效 HBM 带宽 (GB/s / 峰值) | Tensor 活跃度 / 有效算力 | 整段算术强度 (FLOPs/B) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **16 · Marlin** | 7 | 104.00 | 56.77 | **17.44** | 178.21 | 2,276.6（47.4%） | 10.5% / 11.1 TF | 4.88 |
-| **16 · CUTLASS** | 19 | 104.90 | 66.02 | 58.43 | 229.34 | 1,876.5（39.1%） | 5.4% / 8.6 TF | 4.60 |
-| **16 · Humming** | 14 | **73.15** | **40.42** | 39.78 | **153.34** | **2,635.4（54.9%）** | 4.0% / 12.9 TF | 4.90 |
-| **8192 · Marlin** | 7 | 2,496.93 | 1,360.96 | **192.86** | 4,050.75 | 790.3（16.5%） | 40.7% / 215.3 TF | 272.4 |
-| **8192 · CUTLASS** | 22 | **782.24** | 449.09 | 800.29 | 2,031.62 | 1,831.6（38.2%） | **46.0%** / 429.2 TF | 234.3 |
-| **8192 · Humming** | 17 | 816.93 | **425.44** | 363.42 | **1,605.79** | 1,719.9（35.8%） | 34.9% / **543.0 TF** | **315.7** |
+| **16 · `MXFP4-W4A16` (Marlin)** | 7 | 104.00 | 56.77 | **17.44** | 178.21 | 2,276.6（47.4%） | 10.5% / 11.1 TF | 4.88 |
+| **16 · `INT4-W4A8` (CUTLASS)** | 19 | 104.90 | 66.02 | 58.43 | 229.34 | 1,876.5（39.1%） | 5.4% / 8.6 TF | 4.60 |
+| **16 · `MXFP4-W4A8` (Humming)** | 14 | **73.15** | **40.42** | 39.78 | **153.34** | **2,635.4（54.9%）** | 4.0% / 12.9 TF | 4.90 |
+| **8192 · `MXFP4-W4A16` (Marlin)** | 7 | 2,496.93 | 1,360.96 | **192.86** | 4,050.75 | 790.3（16.5%） | 40.7% / 215.3 TF | 272.4 |
+| **8192 · `INT4-W4A8` (CUTLASS)** | 22 | **782.24** | 449.09 | 800.29 | 2,031.62 | 1,831.6（38.2%） | **46.0%** / 429.2 TF | 234.3 |
+| **8192 · `MXFP4-W4A8` (Humming)** | 17 | 816.93 | **425.44** | 363.42 | **1,605.79** | 1,719.9（35.8%） | 34.9% / **543.0 TF** | **315.7** |
 
 ![H200 NCU Kernel Breakdown at M=16 and M=8192](../results/fig6_h200_ncu_breakdown.svg)
 
@@ -71,6 +71,6 @@
 
 ## 4. 跨平台工程结论
 
-Packed INT4 不是跨硬件通解，收益取决于目标平台的原生 W4A8 算子成熟度与周边融合质量：
-- **MI325X**：缺少成熟的高效原生 MXFP4 W4A8 算子，原生 Triton W4A16 在小 M 有效带宽仅 44.2%、大 M 算力 494 TFLOPS，因此 CK 融合了 `swiglu_limit=10` 的 Packed INT4 拿到 **+45.2%–52.8%** 全链路收益。
-- **H200**：Marlin W4A16 在小 M 已有 47.4% 有效带宽且非 GEMM 极轻量（17.44 μs）；而原生保留 MXFP4 K32 scale 的 **Humming W4A8** 在小 M（W13 达 77.3% HBM 峰值）和大 M（合并中间激活与量化，非 GEMM 仅 363 μs）同时占优，单层全档 **1.19×–2.57×**、四卡 E2E **+15.2%–25.8%**，Hopper 上应优先使用 Humming，无需做有损 INT4 重量化。
+`INT4-W4A8` 不是跨硬件通解，收益取决于目标平台的原生 `MXFP4-W4A8` 算子成熟度与周边融合质量：
+- **MI325X**：缺少成熟的高效原生 `MXFP4-W4A8` 算子，`MXFP4-W4A16 (AITER)` 在小 M 有效带宽仅 44.2%、大 M 算力 494 TFLOPS，因此 CK 融合了 `swiglu_limit=10` 的 `INT4-W4A8` 拿到 **+45.2%–52.8%** 全链路收益。
+- **H200**：`MXFP4-W4A16 (Marlin)` 在小 M 已有 47.4% 有效带宽且非 GEMM 极轻量（17.44 μs）；而原生保留 MXFP4 K32 scale 的 **`MXFP4-W4A8 (Humming)`** 在小 M（W13 达 77.3% HBM 峰值）和大 M（合并中间激活与量化，非 GEMM 仅 363 μs）同时占优，单层全档 **1.19×–2.57×**、四卡 E2E **+15.2%–25.8%**，Hopper 上应优先使用 `MXFP4-W4A8 (Humming)`，无需做有损 INT4 重量化。

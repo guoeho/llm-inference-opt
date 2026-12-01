@@ -151,7 +151,7 @@ C 组每卡释放 640 项原存储共 **93.23 GiB**（`routed_mxfp4 84.38` + `ro
 针对 M96 K2（304 CTA），我们在单层合成输入（TP4、`ratio=0`）上完成了全局时间戳分阶段拆分、编译资源账本、`rocprofv3` 硬件计数器、9,728 CTA MoE 子阶段诊断、热循环反汇编与四类优化杠杆消融（完整数据表与逐口径解释见 [TECHNICAL_REPORT.md §6.2–§6.5](TECHNICAL_REPORT.md#62-k2-与-ffn-时延口径对照)）。核心结论如下，均未合入线上主线 `SDL304`：
 
 - **硬件与编译定位**：M96 K2 实测 LDS 精确 **65,536 B**、**0 VGPR spill / 0 B scratch**；`rocprofv3` 测得有效带宽代理 **2,030.78 GB/s（33.85% 峰值）**、`VALU/MFMA = 23.66`、有效算力 133.14 TFLOPS。反汇编核验全部 **335 次 SGPR spill 均位于热 K32 循环之外**，真正耗时的子阶段是 `Routed UG`（CTA 中位/最慢 241.84 / 256.80 μs）与 `Routed Down` 跨轮路由拖尾（138.16 / 194.16 μs，**+40.5%**），静态额外 tile 重分配无法消除随机拖尾。
-- **E8M0 预折入存储拖慢（−15.56%）**：将 4-bit 权重预先折入 E8M0 并以 FP8 存储虽把 `VALU/MFMA` 从 24.73 砍半至 12.51，但权重读量激增 **+81.84%**，在访存受限的 persistent decode 中拖慢 **15.56%**（与[项目 1](../mxfp4-moe-fp8/README.md)淘汰常驻 W8A8 的内存带宽约束一致）。
+- **E8M0 预折入存储拖慢（−15.56%）**：将 4-bit 权重预先折入 E8M0 并以 FP8 存储虽把 `VALU/MFMA` 从 24.73 砍半至 12.51，但权重读量激增 **+81.84%**，在访存受限的 persistent decode 中拖慢 **15.56%**（与[项目 1](../mxfp4-moe-fp8/README.md)淘汰 `FP8-W8A8` 的内存带宽约束一致）。
 - **精度与结构边界**：改为逐 token FP8 激活以实现链式 `mfma_fp8(..., acc)`（A2）后，固定 prefill 首步 192 对 logits 平均 KL 达 **0.2826**（全链式）/ **0.0345 nat**（仅 UG），超过 0.001 nat 门槛，表明 Mono 保留 MXFP8 块级激活有精度必要。在保持当前 LDS 布局与四 rank 逐位一致约束下，最佳单点组合 **A1 位重排 + B Down-late** 在 M64/M80/M96 单层 FFN 分别提速 **+3.72% / +4.28% / +3.71%**（M96 616.69 → 594.64 μs、`VALU/MFMA −7.52%`），单点内核改动收益 ≤ 4%，主线因此维持简洁的 `SDL304`。
 
 ![Mono C96 Long-Context Scaling and K2 Optimization Ablation](results/fig4_mono_longctx_and_k2_optim.svg)

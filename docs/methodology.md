@@ -12,7 +12,7 @@
 
 ## 2. 基线与调优对称性
 
-- MoE 主表以同卡组、同 NUMA 的调优 W4A16（MI325X）或 Marlin A16W4（H200）作分母；Mono 聚合对照以同组四卡原版 mono（准入 M≤42）作分母，Decode-only 对照同时覆盖同 NUMA 原版 mono 与关闭 mono 的常规 TP4。
+- MoE 主表以同卡组、同 NUMA 的调优 `MXFP4-W4A16`（MI325X AITER 或 H200 Marlin）作分母；Mono 聚合对照以同组四卡原版 mono（准入 M≤42）作分母，Decode-only 对照同时覆盖同 NUMA 原版 mono 与关闭 mono 的常规 TP4。
 - **调优状态说明**：若候选与基线调优程度不同，必须在项目报告中单列调优状态对比，不将未对齐调优或弱基线的数字混入主表。
 
 ## 3. 服务测量（聚合与 PD 分离）

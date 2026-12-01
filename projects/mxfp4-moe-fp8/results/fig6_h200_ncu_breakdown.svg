@@ -28,7 +28,7 @@
 <line x1="136" y1="260" x2="476" y2="260" class="axis"/>
 <line x1="136" y1="72" x2="136" y2="260" class="axis"/>
 <text x="306.0" y="293" text-anchor="middle" class="subtitle">Kernel duration sum (μs, NCU single-call profile)</text>
-<text x="128" y="100" text-anchor="end" class="tick" font-weight="700">Marlin W4A16</text>
+<text x="128" y="100" text-anchor="end" class="tick" font-weight="700">MXFP4-W4A16 (M)</text>
 <rect x="136.0" y="82" width="141.4" height="28" fill="#2563eb" rx="2"/>
 <text x="206.7" y="99.5" text-anchor="middle" class="seg">104</text>
 <rect x="277.4" y="82" width="77.2" height="28" fill="#0d9488" rx="2"/>
@@ -37,7 +37,7 @@
 <rect x="359.4" y="82" width="19.0" height="28" fill="#94a3b8" rx="2"/>
 <text x="384.4" y="99.5" class="val">178 μs</text>
 <text x="136" y="124" class="subtitle">HBM BW 2277 GB/s (47.4%) · 7 kernels</text>
-<text x="128" y="166" text-anchor="end" class="tick" font-weight="700">CUTLASS INT4</text>
+<text x="128" y="166" text-anchor="end" class="tick" font-weight="700">INT4-W4A8 (C)</text>
 <rect x="136.0" y="148" width="142.7" height="28" fill="#2563eb" rx="2"/>
 <text x="207.3" y="165.5" text-anchor="middle" class="seg">105</text>
 <rect x="278.7" y="148" width="89.8" height="28" fill="#0d9488" rx="2"/>
@@ -47,7 +47,7 @@
 <text x="414.9" y="165.5" text-anchor="middle" class="seg">48</text>
 <text x="453.9" y="165.5" class="val">229 μs</text>
 <text x="136" y="190" class="subtitle">HBM BW 1876 GB/s (39.1%) · 19 kernels</text>
-<text x="128" y="232" text-anchor="end" class="tick" font-weight="700">Humming W4A8</text>
+<text x="128" y="232" text-anchor="end" class="tick" font-weight="700">MXFP4-W4A8 (H)</text>
 <rect x="136.0" y="214" width="99.5" height="28" fill="#2563eb" rx="2"/>
 <text x="185.7" y="231.5" text-anchor="middle" class="seg">73</text>
 <rect x="235.5" y="214" width="55.0" height="28" fill="#0d9488" rx="2"/>
@@ -72,7 +72,7 @@
 <line x1="658" y1="260" x2="998" y2="260" class="axis"/>
 <line x1="658" y1="72" x2="658" y2="260" class="axis"/>
 <text x="828.0" y="293" text-anchor="middle" class="subtitle">Kernel duration sum (μs, NCU single-call profile)</text>
-<text x="650" y="100" text-anchor="end" class="tick" font-weight="700">Marlin W4A16</text>
+<text x="650" y="100" text-anchor="end" class="tick" font-weight="700">MXFP4-W4A16 (M)</text>
 <rect x="658.0" y="82" width="197.4" height="28" fill="#2563eb" rx="2"/>
 <text x="756.7" y="99.5" text-anchor="middle" class="seg">2497</text>
 <rect x="855.4" y="82" width="107.6" height="28" fill="#0d9488" rx="2"/>
@@ -81,7 +81,7 @@
 <rect x="970.6" y="82" width="7.7" height="28" fill="#94a3b8" rx="2"/>
 <text x="984.3" y="99.5" class="val">4051 μs</text>
 <text x="658" y="124" class="subtitle">GEMM 3858 μs · Non-GEMM 193 μs · AI 272 FLOPs/B</text>
-<text x="650" y="166" text-anchor="end" class="tick" font-weight="700">CUTLASS INT4</text>
+<text x="650" y="166" text-anchor="end" class="tick" font-weight="700">INT4-W4A8 (C)</text>
 <rect x="658.0" y="148" width="61.9" height="28" fill="#2563eb" rx="2"/>
 <text x="688.9" y="165.5" text-anchor="middle" class="seg">782</text>
 <rect x="719.9" y="148" width="35.5" height="28" fill="#0d9488" rx="2"/>
@@ -91,7 +91,7 @@
 <rect x="801.3" y="148" width="17.4" height="28" fill="#94a3b8" rx="2"/>
 <text x="824.6" y="165.5" class="val">2032 μs</text>
 <text x="658" y="190" class="subtitle">GEMM 1231 μs · Non-GEMM 800 μs · AI 234 FLOPs/B</text>
-<text x="650" y="232" text-anchor="end" class="tick" font-weight="700">Humming W4A8</text>
+<text x="650" y="232" text-anchor="end" class="tick" font-weight="700">MXFP4-W4A8 (H)</text>
 <rect x="658.0" y="214" width="64.6" height="28" fill="#2563eb" rx="2"/>
 <text x="690.3" y="231.5" text-anchor="middle" class="seg">817</text>
 <rect x="722.6" y="214" width="33.6" height="28" fill="#0d9488" rx="2"/>
