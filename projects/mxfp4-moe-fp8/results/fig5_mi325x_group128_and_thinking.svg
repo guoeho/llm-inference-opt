@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" width="1040" height="390">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 10.5px; fill: #4b5563; }
+  .val { font-size: 10px; font-weight: 600; }
+</style>
+<rect width="1040" height="390" fill="#ffffff" rx="8"/>
+<text x="64" y="28" class="title">MI325X Precision-Throughput Pareto (C64 E2E vs GPQA 5-Round)</text>
+<text x="64" y="45" class="subtitle">group128 recovers +1.72 pp GPQA but cuts C64 throughput by 23.5% (below W4A16)</text>
+<line x1="64" y1="278.0" x2="494" y2="278.0" class="grid"/>
+<text x="56" y="281.5" text-anchor="end" class="tick">74%</text>
+<line x1="64" y1="218.0" x2="494" y2="218.0" class="grid"/>
+<text x="56" y="221.5" text-anchor="end" class="tick">76%</text>
+<line x1="64" y1="158.0" x2="494" y2="158.0" class="grid"/>
+<text x="56" y="161.5" text-anchor="end" class="tick">78%</text>
+<line x1="64" y1="98.0" x2="494" y2="98.0" class="grid"/>
+<text x="56" y="101.5" text-anchor="end" class="tick">80%</text>
+<line x1="107.0" y1="68" x2="107.0" y2="308" class="grid"/>
+<text x="107.0" y="326" text-anchor="middle" class="tick">650</text>
+<line x1="193.0" y1="68" x2="193.0" y2="308" class="grid"/>
+<text x="193.0" y="326" text-anchor="middle" class="tick">750</text>
+<line x1="279.0" y1="68" x2="279.0" y2="308" class="grid"/>
+<text x="279.0" y="326" text-anchor="middle" class="tick">850</text>
+<line x1="365.0" y1="68" x2="365.0" y2="308" class="grid"/>
+<text x="365.0" y="326" text-anchor="middle" class="tick">950</text>
+<line x1="451.0" y1="68" x2="451.0" y2="308" class="grid"/>
+<text x="451.0" y="326" text-anchor="middle" class="tick">1050</text>
+<line x1="64" y1="308" x2="494" y2="308" class="axis"/>
+<line x1="64" y1="68" x2="64" y2="308" class="axis"/>
+<text x="279.0" y="346" text-anchor="middle" class="tick">C64 Output Throughput (tok/s, 8K/1K)</text>
+<line x1="114.9" y1="104.0" x2="114.9" y2="231.4" stroke="#0d9488" stroke-width="1.6" stroke-opacity="0.65"/>
+<line x1="110.9" y1="104.0" x2="118.9" y2="104.0" stroke="#0d9488" stroke-width="1.4"/>
+<line x1="110.9" y1="231.4" x2="118.9" y2="231.4" stroke="#0d9488" stroke-width="1.4"/>
+<circle cx="114.9" cy="167.7" r="5.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/>
+<text x="122.9" y="155.7" text-anchor="start" class="val" fill="#0d9488">Exact FP8 (G128)</text>
+<text x="122.9" y="167.7" text-anchor="start" class="subtitle">659 tok/s · 77.68%</text>
+<line x1="149.3" y1="115.1" x2="149.3" y2="165.8" stroke="#64748b" stroke-width="1.6" stroke-opacity="0.65"/>
+<line x1="145.3" y1="115.1" x2="153.3" y2="115.1" stroke="#64748b" stroke-width="1.4"/>
+<line x1="145.3" y1="165.8" x2="153.3" y2="165.8" stroke="#64748b" stroke-width="1.4"/>
+<circle cx="149.3" cy="140.4" r="5.5" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+<text x="159.3" y="130.4" text-anchor="start" class="val" fill="#64748b">Strong W4A16</text>
+<text x="159.3" y="142.4" text-anchor="start" class="subtitle">699 tok/s · 78.59%</text>
+<line x1="288.6" y1="158.0" x2="288.6" y2="280.4" stroke="#2563eb" stroke-width="1.6" stroke-opacity="0.65"/>
+<line x1="284.6" y1="158.0" x2="292.6" y2="158.0" stroke="#2563eb" stroke-width="1.4"/>
+<line x1="284.6" y1="280.4" x2="292.6" y2="280.4" stroke="#2563eb" stroke-width="1.4"/>
+<circle cx="288.6" cy="219.2" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+<text x="298.6" y="223.2" text-anchor="start" class="val" fill="#2563eb">Exact FP8 (token)</text>
+<text x="298.6" y="235.2" text-anchor="start" class="subtitle">861 tok/s · 75.96%</text>
+<line x1="433.6" y1="136.1" x2="433.6" y2="253.7" stroke="#d97706" stroke-width="1.6" stroke-opacity="0.65"/>
+<line x1="429.6" y1="136.1" x2="437.6" y2="136.1" stroke="#d97706" stroke-width="1.4"/>
+<line x1="429.6" y1="253.7" x2="437.6" y2="253.7" stroke="#d97706" stroke-width="1.4"/>
+<circle cx="433.6" cy="194.9" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.5"/>
+<text x="423.6" y="182.9" text-anchor="end" class="val" fill="#d97706">Packed INT4 CK</text>
+<text x="423.6" y="194.9" text-anchor="end" class="subtitle">1030 tok/s · 76.77%</text>
+<text x="568" y="28" class="title">GPQA Diamond Thinking-On (3 Rounds × 198, T=1.0)</text>
+<text x="568" y="45" class="subtitle">1,782 responses total; 3-route means within 0.34 pp, 0 periodic loops</text>
+<line x1="568" y1="263.0" x2="998" y2="263.0" class="grid"/>
+<text x="560" y="266.5" text-anchor="end" class="tick">80%</text>
+<line x1="568" y1="207.3" x2="998" y2="207.3" class="grid"/>
+<text x="560" y="210.8" text-anchor="end" class="tick">84%</text>
+<line x1="568" y1="151.6" x2="998" y2="151.6" class="grid"/>
+<text x="560" y="155.1" text-anchor="end" class="tick">88%</text>
+<line x1="568" y1="95.9" x2="998" y2="95.9" class="grid"/>
+<text x="560" y="99.4" text-anchor="end" class="tick">92%</text>
+<line x1="568" y1="263" x2="998" y2="263" class="axis"/>
+<line x1="568" y1="68" x2="568" y2="263" class="axis"/>
+<rect x="607.7" y="136.8" width="64" height="126.2" fill="#64748b" rx="3"/>
+<line x1="639.7" y1="126.1" x2="639.7" y2="147.6" stroke="#111827" stroke-width="1.5"/>
+<line x1="634.7" y1="126.1" x2="644.7" y2="126.1" stroke="#111827" stroke-width="1.3"/>
+<line x1="634.7" y1="147.6" x2="644.7" y2="147.6" stroke="#111827" stroke-width="1.3"/>
+<text x="639.7" y="120.1" text-anchor="middle" class="val">89.06% ± 0.77</text>
+<text x="639.7" y="280" text-anchor="middle" class="tick" font-weight="600">Strong W4A16</text>
+<text x="639.7" y="294" text-anchor="middle" class="subtitle">32K cap: 33/594</text>
+<rect x="751.0" y="141.5" width="64" height="121.5" fill="#2563eb" rx="3"/>
+<line x1="783.0" y1="116.8" x2="783.0" y2="166.2" stroke="#111827" stroke-width="1.5"/>
+<line x1="778.0" y1="116.8" x2="788.0" y2="116.8" stroke="#111827" stroke-width="1.3"/>
+<line x1="778.0" y1="166.2" x2="788.0" y2="166.2" stroke="#111827" stroke-width="1.3"/>
+<text x="783.0" y="110.8" text-anchor="middle" class="val">88.72% ± 1.77</text>
+<text x="783.0" y="280" text-anchor="middle" class="tick" font-weight="600">Exact FP8</text>
+<text x="783.0" y="294" text-anchor="middle" class="subtitle">32K cap: 26/594</text>
+<rect x="894.3" y="136.8" width="64" height="126.2" fill="#d97706" rx="3"/>
+<line x1="926.3" y1="115.4" x2="926.3" y2="158.3" stroke="#111827" stroke-width="1.5"/>
+<line x1="921.3" y1="115.4" x2="931.3" y2="115.4" stroke="#111827" stroke-width="1.3"/>
+<line x1="921.3" y1="158.3" x2="931.3" y2="158.3" stroke="#111827" stroke-width="1.3"/>
+<text x="926.3" y="109.4" text-anchor="middle" class="val">89.06% ± 1.54</text>
+<text x="926.3" y="280" text-anchor="middle" class="tick" font-weight="600">Packed INT4</text>
+<text x="926.3" y="294" text-anchor="middle" class="subtitle">32K cap: 32/594</text>
+<rect x="568" y="316" width="430" height="52" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="580" y="336" class="val">3-Round Long-CoT Health (594/594 reasoning emitted per route):</text>
+<text x="580" y="355" class="tick">Mean completion: 6,175 / 6,136 / 6,157 tok · Exact loops: 0 / 0 / 0</text>
+</svg>

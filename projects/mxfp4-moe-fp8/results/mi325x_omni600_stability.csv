@@ -1,0 +1,4 @@
+comparison,label,total,verbatim_match,label_flips_4class,correct_to_incorrect,incorrect_to_correct,extreme_flips_total,index_delta
+strong_w4a16_repeat,Strong W4A16 Self-Repeat (T=0),600,311,33,5,0,5,-2.6667
+exact_mxfp4_fp8_vs_a16,Exact MXFP4->FP8 (T=0),600,157,54,5,4,9,-1.0
+packed_int4_vs_a16,Packed INT4 CK (T=0),600,106,85,15,13,28,-1.0

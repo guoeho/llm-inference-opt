@@ -1,0 +1,37 @@
+{
+  "record_kind": "Selected fields from the historical path audit; full trace not included",
+  "original_audit_sha256": "18a61d73abf46eadd61fcf0bbfb47bae9c1eeb94c31b6311c69927277ad37fe5",
+  "status": "complete_independent_actual_model_b304_profile_audit",
+  "job_id": "3878",
+  "parent_job_id": "3877",
+  "source_digest": "42e0703e4f6d8f1c3fab917e9412894fa108ebc7bdf0f5de89e3d80abb22f62b",
+  "image_id": "sha256:fdd4e1041ad3f3a9c5bf61f291f934405d7b22bcb841c380dc72235411f4f0c0",
+  "actual_C96_steps_each_rank": 32,
+  "actual_C96_K1_and_K2_each_rank": 1280,
+  "actual_C96_K2_grid": 304,
+  "actual_smoke_steps_each_rank": 4,
+  "actual_smoke_K1_and_K2_each_rank": 160,
+  "summary_M96_per_observed_step_ms": {
+    "k1_duration_sum": 4.0766312421875055,
+    "k2_duration_sum": 19.72914231250001,
+    "other_duration_sum": 1.8741017265624855,
+    "kernel_span": 25.73448063278198,
+    "active_union": 25.653518230438234,
+    "no_kernel_in_span": 0.08096240234375
+  },
+  "single_K2_rank_mean_us": [
+    492.8027515625005,
+    493.7717687499994,
+    493.3404070312507,
+    492.9993039062506
+  ],
+  "interpretation_limits": [
+    "K2 includes attention back, FFN seam, MoE and TP peer waits; no internal stage attribution.",
+    "The two batches retain C96seeds1004/1005,N96,input8192/output256,delay64/32steps but run at different times.",
+    "Changing default K2grid also changes fullattentionback plan; do not infer GEMM-only gains.",
+    "Instrumented GPUwindow averages are neither formal E2E throughput nor service TPOT.",
+    "ratio2 fold variants share GPU symbol; validated paired K1 flags and frozen40layer/ABI map recover fold."
+  ],
+  "GPU_executed_by_reviewer": false,
+  "GPU_job_submitted_by_reviewer": false
+}

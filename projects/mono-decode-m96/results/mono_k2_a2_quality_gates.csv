@@ -1,0 +1,12 @@
+candidate,numa,m,check,status,exit_code,lds_bytes,vgpr,vgpr_spill,sgpr,sgpr_spill,scratch_bytes,ranks_passed,max_relative_l2,relative_l2_limit,max_abs_error,pairs,prefill_bitwise,mean_kl_nat,max_kl_nat,mean_kl_limit_nat,top1_matches
+a2-tokenwise,0,64,compile_resources,passed,0,65376,188,0,104,257,0,,,,,,,,,,
+a2-tokenwise,0,80,compile_resources,passed,0,64256,192,0,104,307,0,,,,,,,,,,
+a2-tokenwise,0,96,compile_resources,passed,0,65536,192,0,104,331,0,,,,,,,,,,
+a2-tokenwise,0,42,independent_fp32_relative_l2,passed,0,,,,,,,4,0.0458519421517849,0.08,0.40416449308395386,,,,,,
+a2-tokenwise,0,64,independent_fp32_relative_l2,passed,0,,,,,,,4,0.04580230265855789,0.08,0.40397024154663086,,,,,,
+a2-tokenwise,0,80,independent_fp32_relative_l2,passed,0,,,,,,,4,0.045932602137327194,0.08,0.48890209197998047,,,,,,
+a2-tokenwise,0,96,independent_fp32_relative_l2,passed,0,,,,,,,4,0.045802436769008636,0.08,0.4607205390930176,,,,,,
+a2-ug-only,1,96,compile_resources,passed,0,65536,213,0,104,123,0,,,,,,,,,,
+a2-ug-only,1,96,independent_fp32_relative_l2,passed,0,,,,,,,4,0.04663070663809776,0.08,0.45001351833343506,,,,,,
+a2-tokenwise,0,96,fixed_prefill_first_decode_kl,rejected,1,,,,,,,,,,,192,True,0.2826354671789812,5.423677699482071,0.001,150
+a2-ug-only,1,96,fixed_prefill_first_decode_kl,rejected,1,,,,,,,,,,,192,True,0.034538973212753746,0.2844078323335755,0.001,172

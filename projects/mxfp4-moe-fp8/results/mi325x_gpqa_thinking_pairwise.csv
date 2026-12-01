@@ -1,0 +1,4 @@
+left_route,right_route,rounds_measured,questions,both_correct,both_wrong,left_only,right_only,correctness_flips,answer_changed
+strong_a16,exact_fp8,3,594,510,48,19,17,36,46
+strong_a16,packed_int4,3,594,515,51,14,14,28,38
+exact_fp8,packed_int4,3,594,513,51,14,16,30,35

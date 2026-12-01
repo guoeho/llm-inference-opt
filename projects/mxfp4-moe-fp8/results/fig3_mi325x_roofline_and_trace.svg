@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 440" width="1080" height="440">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .ref { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,4; }
+  .tick { font-size: 10.5px; fill: #4b5563; }
+  .val { font-size: 10px; font-weight: 600; }
+</style>
+<rect width="1080" height="440" fill="#ffffff" rx="8"/>
+<text x="60" y="28" class="title">Single-Layer E384 Speedup vs Strong W4A16 (1×MI325X)</text>
+<text x="60" y="45" class="subtitle">Real Layer-0 weights, Graph replay; rocprofv3 PMC at M=16 &amp; M=8192</text>
+<line x1="60" y1="261.1" x2="490" y2="261.1" class="grid"/>
+<text x="52" y="264.6" text-anchor="end" class="tick">0.8×</text>
+<line x1="60" y1="230.2" x2="490" y2="230.2" class="ref"/>
+<text x="52" y="233.7" text-anchor="end" class="tick">1.0×</text>
+<line x1="60" y1="199.3" x2="490" y2="199.3" class="grid"/>
+<text x="52" y="202.8" text-anchor="end" class="tick">1.2×</text>
+<line x1="60" y1="168.4" x2="490" y2="168.4" class="grid"/>
+<text x="52" y="171.9" text-anchor="end" class="tick">1.4×</text>
+<line x1="60" y1="137.5" x2="490" y2="137.5" class="grid"/>
+<text x="52" y="141.0" text-anchor="end" class="tick">1.6×</text>
+<line x1="60" y1="106.6" x2="490" y2="106.6" class="grid"/>
+<text x="52" y="110.1" text-anchor="end" class="tick">1.8×</text>
+<line x1="60" y1="75.7" x2="490" y2="75.7" class="grid"/>
+<text x="52" y="79.2" text-anchor="end" class="tick">2.0×</text>
+<line x1="60" y1="292" x2="490" y2="292" class="axis"/>
+<line x1="60" y1="68" x2="60" y2="292" class="axis"/>
+<text x="88.0" y="310" text-anchor="middle" class="tick" font-weight="600">M16</text>
+<text x="162.8" y="310" text-anchor="middle" class="tick" font-weight="600">M64</text>
+<text x="237.6" y="310" text-anchor="middle" class="tick" font-weight="600">M256</text>
+<text x="312.4" y="310" text-anchor="middle" class="tick" font-weight="600">M1024</text>
+<text x="387.2" y="310" text-anchor="middle" class="tick" font-weight="600">M4096</text>
+<text x="462.0" y="310" text-anchor="middle" class="tick" font-weight="600">M8192</text>
+<path d="M88.0,161.9 L162.8,160.4 L237.6,164.4 L312.4,163.2 L387.2,158.6 L462.0,118.1" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+<circle cx="88.0" cy="161.9" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>
+<text x="88.0" y="151.9" text-anchor="middle" class="val" fill="#2563eb">1.44×</text>
+<circle cx="162.8" cy="160.4" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>
+<text x="162.8" y="150.4" text-anchor="middle" class="val" fill="#2563eb">1.45×</text>
+<circle cx="237.6" cy="164.4" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>
+<text x="237.6" y="154.4" text-anchor="middle" class="val" fill="#2563eb">1.43×</text>
+<circle cx="312.4" cy="163.2" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>
+<text x="312.4" y="153.2" text-anchor="middle" class="val" fill="#2563eb">1.43×</text>
+<circle cx="387.2" cy="158.6" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>
+<text x="387.2" y="174.6" text-anchor="middle" class="val" fill="#2563eb">1.46×</text>
+<circle cx="462.0" cy="118.1" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>
+<text x="462.0" y="134.1" text-anchor="middle" class="val" fill="#2563eb">1.73×</text>
+<path d="M88.0,166.3 L162.8,251.3 L237.6,252.1 L312.4,202.0 L387.2,124.7 L462.0,90.8" fill="none" stroke="#d97706" stroke-width="2.4"/>
+<circle cx="88.0" cy="166.3" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+<text x="88.0" y="182.3" text-anchor="middle" class="val" fill="#d97706">1.41×</text>
+<circle cx="162.8" cy="251.3" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+<text x="162.8" y="267.3" text-anchor="middle" class="val" fill="#d97706">0.86×</text>
+<circle cx="237.6" cy="252.1" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+<text x="237.6" y="268.1" text-anchor="middle" class="val" fill="#d97706">0.86×</text>
+<circle cx="312.4" cy="202.0" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+<text x="312.4" y="218.0" text-anchor="middle" class="val" fill="#d97706">1.18×</text>
+<circle cx="387.2" cy="124.7" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+<text x="387.2" y="114.7" text-anchor="middle" class="val" fill="#d97706">1.68×</text>
+<circle cx="462.0" cy="90.8" r="4" fill="#d97706" stroke="#ffffff" stroke-width="1.2"/>
+<text x="462.0" y="80.8" text-anchor="middle" class="val" fill="#d97706">1.90×</text>
+<line x1="60" y1="326" x2="78" y2="326" stroke="#2563eb" stroke-width="2.6"/>
+<text x="84" y="330" class="tick">Exact MXFP4→FP8</text>
+<line x1="215" y1="326" x2="233" y2="326" stroke="#d97706" stroke-width="2.6"/>
+<text x="239" y="330" class="tick">Packed INT4 CK</text>
+<line x1="355" y1="326" x2="373" y2="326" class="ref"/>
+<text x="379" y="330" class="tick">Strong W4A16 (1.0×)</text>
+<rect x="60" y="346" width="430" height="74" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="70" y="365" class="val">rocprofv3 Hardware Counters (same GPU, 4-pass PMC):</text>
+<text x="70" y="384" class="subtitle">• M16 BW: A16 2.65 TB/s (44.2%) → FP8 3.83 (63.9%) | INT4 3.57 (59.5%)</text>
+<text x="70" y="403" class="subtitle">• M8192: A16 494 TF → FP8 853 TF (VALU/MFMA 4.58) | INT4 940 TF (3.78)</text>
+<text x="545" y="28" class="title">2×MI325X TP2/EP2 Serving Step Breakdown (Normalized)</text>
+<text x="545" y="45" class="subtitle">Isolated Prefill 8K, Decode C32, Decode C64; each group scaled to Strong W4A16</text>
+<text x="545" y="84" class="tick" font-weight="700">Prefill 8K</text>
+<text x="645" y="105" text-anchor="end" class="tick">Strong W4A16</text>
+<rect x="653.0" y="92" width="131.7" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="784.7" y="92" width="2.3" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="787.1" y="92" width="39.0" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="826.1" y="92" width="116.9" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="949.0" y="104.5" class="val">626.0 ms</text>
+<text x="645" y="127" text-anchor="end" class="tick">Exact FP8</text>
+<rect x="653.0" y="114" width="85.0" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="738.0" y="114" width="5.6" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="743.6" y="114" width="37.6" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="781.2" y="114" width="117.7" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="904.9" y="126.5" class="val">530.9 ms (1.18×)</text>
+<text x="645" y="149" text-anchor="end" class="tick">Packed INT4</text>
+<rect x="653.0" y="136" width="41.5" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="694.5" y="136" width="3.6" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="698.2" y="136" width="46.8" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="745.0" y="136" width="117.7" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="868.7" y="148.5" class="val">452.6 ms (1.38×)</text>
+<line x1="545" y1="162" x2="1056" y2="162" class="grid"/>
+<text x="545" y="182" class="tick" font-weight="700">Decode C32</text>
+<text x="645" y="203" text-anchor="end" class="tick">Strong W4A16</text>
+<rect x="653.0" y="190" width="148.1" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="801.1" y="190" width="7.8" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="808.9" y="190" width="11.5" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="820.4" y="190" width="122.6" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="949.0" y="202.5" class="val">31.52 ms</text>
+<text x="645" y="225" text-anchor="end" class="tick">Exact FP8</text>
+<rect x="653.0" y="212" width="104.8" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="757.8" y="212" width="11.2" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="769.0" y="212" width="11.7" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="780.6" y="212" width="122.3" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="908.9" y="224.5" class="val">27.16 ms (1.16×)</text>
+<text x="645" y="247" text-anchor="end" class="tick">Packed INT4</text>
+<rect x="653.0" y="234" width="66.0" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="719.0" y="234" width="12.0" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="731.0" y="234" width="16.3" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="747.3" y="234" width="117.1" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="870.4" y="246.5" class="val">22.97 ms (1.37×)</text>
+<line x1="545" y1="260" x2="1056" y2="260" class="grid"/>
+<text x="545" y="280" class="tick" font-weight="700">Decode C64</text>
+<text x="645" y="301" text-anchor="end" class="tick">Strong W4A16</text>
+<rect x="653.0" y="288" width="151.7" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="804.7" y="288" width="6.0" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="810.7" y="288" width="13.5" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="824.2" y="288" width="118.8" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="949.0" y="300.5" class="val">43.41 ms</text>
+<text x="645" y="323" text-anchor="end" class="tick">Exact FP8</text>
+<rect x="653.0" y="310" width="104.8" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="757.8" y="310" width="8.5" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="766.3" y="310" width="13.4" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="779.8" y="310" width="118.4" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="904.2" y="322.5" class="val">36.70 ms (1.18×)</text>
+<text x="645" y="345" text-anchor="end" class="tick">Packed INT4</text>
+<rect x="653.0" y="332" width="81.0" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="734.0" y="332" width="8.7" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="742.8" y="332" width="18.4" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="761.2" y="332" width="114.2" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="881.4" y="344.5" class="val">33.29 ms (1.30×)</text>
+<rect x="545" y="389" width="11" height="11" fill="#dc2626" rx="2"/>
+<text x="560" y="398" class="tick">MoE W13+W2</text>
+<rect x="640" y="389" width="11" height="11" fill="#f59e0b" rx="2"/>
+<text x="655" y="398" class="tick">MoE Quant+Route</text>
+<rect x="766" y="389" width="11" height="11" fill="#8b5cf6" rx="2"/>
+<text x="781" y="398" class="tick">Comm</text>
+<rect x="861" y="389" width="11" height="11" fill="#94a3b8" rx="2"/>
+<text x="876" y="398" class="tick">Attn+Dense+Other</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 410" width="1040" height="410">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 10.5px; fill: #4b5563; }
+  .val { font-size: 10px; font-weight: 600; }
+  .gain { font-size: 9.5px; fill: #065f46; font-weight: 700; }
+</style>
+<rect width="1040" height="410" fill="#ffffff" rx="8"/>
+<text x="64" y="28" class="title">4×MI325X TP4 Threshold Sweep · Output Throughput (8K/512)</text>
+<text x="64" y="45" class="subtitle">Stock falls off the M42 cliff at C48 (1.3% mono hit); SDL304 sustains 100% hit</text>
+<line x1="64" y1="302.0" x2="494" y2="302.0" class="grid"/>
+<text x="56" y="305.5" text-anchor="end" class="tick">800</text>
+<line x1="64" y1="257.4" x2="494" y2="257.4" class="grid"/>
+<text x="56" y="260.9" text-anchor="end" class="tick">900</text>
+<line x1="64" y1="212.8" x2="494" y2="212.8" class="grid"/>
+<text x="56" y="216.3" text-anchor="end" class="tick">1000</text>
+<line x1="64" y1="168.2" x2="494" y2="168.2" class="grid"/>
+<text x="56" y="171.7" text-anchor="end" class="tick">1100</text>
+<line x1="64" y1="123.5" x2="494" y2="123.5" class="grid"/>
+<text x="56" y="127.0" text-anchor="end" class="tick">1200</text>
+<line x1="64" y1="78.9" x2="494" y2="78.9" class="grid"/>
+<text x="56" y="82.4" text-anchor="end" class="tick">1300</text>
+<line x1="64" y1="302" x2="494" y2="302" class="axis"/>
+<line x1="64" y1="70" x2="64" y2="302" class="axis"/>
+<text x="117.8" y="320" text-anchor="middle" class="tick" font-weight="700">C42</text>
+<text x="117.8" y="335" text-anchor="middle" class="subtitle">31.6→31.6 ms</text>
+<rect x="80.8" y="169.7" width="34" height="132.3" fill="#64748b" rx="3"/>
+<text x="97.8" y="164.7" text-anchor="middle" class="val">1097</text>
+<rect x="120.8" y="167.0" width="34" height="135.0" fill="#0d9488" rx="3"/>
+<text x="137.8" y="162.0" text-anchor="middle" class="val">1103</text>
+<text x="137.8" y="150.0" text-anchor="middle" class="gain">+0.5%</text>
+<text x="225.2" y="320" text-anchor="middle" class="tick" font-weight="700">C48</text>
+<text x="225.2" y="335" text-anchor="middle" class="subtitle">45.7→36.8 ms</text>
+<rect x="188.2" y="234.3" width="34" height="67.7" fill="#64748b" rx="3"/>
+<text x="205.2" y="229.3" text-anchor="middle" class="val">952</text>
+<rect x="228.2" y="157.9" width="34" height="144.1" fill="#0d9488" rx="3"/>
+<text x="245.2" y="152.9" text-anchor="middle" class="val">1123</text>
+<text x="245.2" y="140.9" text-anchor="middle" class="gain">+18.0%</text>
+<text x="332.8" y="320" text-anchor="middle" class="tick" font-weight="700">C80</text>
+<text x="332.8" y="335" text-anchor="middle" class="subtitle">71.7→62.7 ms</text>
+<rect x="295.8" y="192.4" width="34" height="109.6" fill="#64748b" rx="3"/>
+<text x="312.8" y="187.4" text-anchor="middle" class="val">1046</text>
+<rect x="335.8" y="135.8" width="34" height="166.2" fill="#0d9488" rx="3"/>
+<text x="352.8" y="130.8" text-anchor="middle" class="val">1173</text>
+<text x="352.8" y="118.8" text-anchor="middle" class="gain">+12.1%</text>
+<text x="440.2" y="320" text-anchor="middle" class="tick" font-weight="700">C96</text>
+<text x="440.2" y="335" text-anchor="middle" class="subtitle">79.1→72.1 ms</text>
+<rect x="403.2" y="147.8" width="34" height="154.2" fill="#64748b" rx="3"/>
+<text x="420.2" y="142.8" text-anchor="middle" class="val">1146</text>
+<rect x="443.2" y="104.3" width="34" height="197.7" fill="#0d9488" rx="3"/>
+<text x="460.2" y="99.3" text-anchor="middle" class="val">1243</text>
+<text x="460.2" y="87.3" text-anchor="middle" class="gain">+8.5%</text>
+<rect x="64" y="362" width="11" height="11" fill="#64748b" rx="2"/>
+<text x="80" y="371" class="tick">Stock mono (M≤42)</text>
+<rect x="219" y="362" width="11" height="11" fill="#0d9488" rx="2"/>
+<text x="235" y="371" class="tick">SDL304 (M≤96, 100% hit)</text>
+<text x="394" y="371" class="subtitle">Labels under C: median TPOT</text>
+<text x="558" y="28" class="title">K2 Internal Stage Breakdown (CTA Median μs, Ratio=0)</text>
+<text x="558" y="45" class="subtitle">CTAs run concurrently (bars are non-additive); calibrated vs uninstrumented K2</text>
+<text x="662" y="99" text-anchor="end" class="tick" font-weight="600">Attention back</text>
+<rect x="670" y="80" width="34.2" height="14" fill="#3b82f6" fill-opacity="0.55" rx="2"/>
+<text x="710.2" y="91" class="val">M64: 73.8 μs</text>
+<rect x="670" y="97" width="46.6" height="14" fill="#3b82f6" fill-opacity="1.0" rx="2"/>
+<text x="722.6" y="108" class="val">M96: 100.8 μs</text>
+<text x="662" y="145" text-anchor="end" class="tick" font-weight="600">FFN seam</text>
+<rect x="670" y="126" width="21.8" height="14" fill="#f59e0b" fill-opacity="0.55" rx="2"/>
+<text x="697.8" y="137" class="val">M64: 47.2 μs</text>
+<rect x="670" y="143" width="31.3" height="14" fill="#f59e0b" fill-opacity="1.0" rx="2"/>
+<text x="707.3" y="154" class="val">M96: 67.7 μs</text>
+<text x="662" y="191" text-anchor="end" class="tick" font-weight="600">MoE (inclusive)</text>
+<rect x="670" y="172" width="193.6" height="14" fill="#dc2626" fill-opacity="0.55" rx="2"/>
+<text x="869.6" y="183" class="val">M64: 418.1 μs</text>
+<rect x="670" y="189" width="228.0" height="14" fill="#dc2626" fill-opacity="1.0" rx="2"/>
+<text x="904.0" y="200" class="val">M96: 492.4 μs</text>
+<text x="662" y="237" text-anchor="end" class="tick" font-weight="600">Attn peer poll*</text>
+<rect x="670" y="218" width="4.2" height="14" fill="#8b5cf6" fill-opacity="0.55" rx="2"/>
+<text x="680.2" y="229" class="val">M64: 9.0 μs</text>
+<rect x="670" y="235" width="8.6" height="14" fill="#8b5cf6" fill-opacity="1.0" rx="2"/>
+<text x="684.6" y="246" class="val">M96: 18.6 μs</text>
+<text x="662" y="283" text-anchor="end" class="tick" font-weight="600">MoE peer poll*</text>
+<rect x="670" y="264" width="19.2" height="14" fill="#ec4899" fill-opacity="0.55" rx="2"/>
+<text x="695.2" y="275" class="val">M64: 41.4 μs</text>
+<rect x="670" y="281" width="12.4" height="14" fill="#ec4899" fill-opacity="1.0" rx="2"/>
+<text x="688.4" y="292" class="val">M96: 26.7 μs</text>
+<rect x="558" y="308" width="458" height="74" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="568" y="328" class="val">Formal vs Instrumented K2 Calibration (4-rank max median):</text>
+<text x="568" y="348" class="subtitle">• M64 (256 CTA): formal 614.8 vs inst 608.8 μs (-0.98%, within noise)</text>
+<text x="568" y="368" class="subtitle">• M96 (304 CTA): formal 765.0 vs inst 773.1 μs (+1.05%) · *poll subset</text>
+</svg>

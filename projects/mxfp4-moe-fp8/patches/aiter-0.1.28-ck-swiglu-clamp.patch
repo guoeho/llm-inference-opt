@@ -1,0 +1,295 @@
+--- a/aiter/fused_moe.py
++++ b/aiter/fused_moe.py
+@@ -4306,6 +4306,31 @@
+     is_opus_cfg = cfg is not None and _opus_a8w4.is_opus_a8w4_stage2_kernel(
+         cfg.get("kernelName2", "")
+     )
++    # DSV41_CK_INT4_CLAMP_V034
++    # The stock CK A8W4 stage1 does not consume swiglu_limit.
++    ck_silu_clamp = (
++        os.environ.get("AITER_MOE_CK_SILU_CLAMP", "0") == "1"
++        and q_dtype_w == torch.uint32
++        and q_dtype_a == dtypes.fp8
++        and q_type == QuantType.per_Token
++        and activation == ActivationType.Silu
++        and bool(swiglu_limit)
++    )
++    if ck_silu_clamp:
++        if get_gfx() != "gfx942" or float(swiglu_limit) != 10.0:
++            raise ValueError("DSV41 CK INT4 clamp requires gfx942 and swiglu_limit=10")
++        if not bypass_tuned_config:
++            raise ValueError("This untuned comparison requires AITER_BYPASS_TUNE_CONFIG=1")
++        # Keep stock CK heuristic block sizes; asm/one-stage cannot apply clamp.
++        if run_1stage:
++            block_m = get_block_size_M(token, topk, expert, inter_dim)
++        run_1stage = run_1stage_xbf16 = False
++        cfg_flat = AsmMoeMode.SORTED
++        kernelName1 = kernelName2 = ""
++        ksplit = 0
++        cfg = None
++        is_opus_cfg = False
++
+     route_bucket_metadata = _opus_a8w4.route_bucket_metadata(cfg) if is_opus_cfg else {}
+     opus_stage2_launch = (
+         _opus_a8w4.parse_stage2_config(cfg, block_m) if is_opus_cfg else None
+@@ -4476,6 +4501,7 @@
+                 dtype=dtype,
+                 splitk=ksplit,
+                 use_non_temporal_load=use_non_temporal_load,
++                silu_clamp=ck_silu_clamp,
+             )
+ 
+         flydsl_v2_stage2_cfg = None
+@@ -4953,6 +4979,7 @@
+                 dtype=dtype,
+                 splitk=int(ksplit),
+                 use_non_temporal_load=use_non_temporal_load,
++                silu_clamp=ck_silu_clamp,
+             ),
+             stage2_func,
+             block_m,
+@@ -5970,6 +5997,7 @@
+     splitk=1,
+     use_non_temporal_load=False,
+     dtype=None,
++    silu_clamp=False,
+ ):
+     token_num = hidden_states.shape[0]
+     is_splitk = quant_type == QuantType.per_1x128 and splitk > 1
+@@ -6000,6 +6028,7 @@
+         splitk if is_splitk else 0,
+         use_non_temporal_load,
+         out.dtype,
++        silu_clamp=silu_clamp,
+     )
+     if is_splitk:
+         valid_out = tmp_out[: token_num * topk, :]
+--- a/aiter/ops/moe_op.py
++++ b/aiter/ops/moe_op.py
+@@ -595,6 +595,9 @@
+     torch.int4: "i4",
+ }
+ 
++# DSV41 fixed-limit CK activation; separate JIT module from ordinary SiLU.
++ACT_SILU_CLAMP = 100
++
+ str2dtype_dict = {
+     "f16": dtypes.fp16,
+     "b16": dtypes.bf16,
+@@ -612,7 +615,8 @@
+     preshuffle_mode=False,
+     is_splitk=False,
+ ):
+-    if isinstance(activation, int):
++    silu_clamp = isinstance(activation, int) and activation == ACT_SILU_CLAMP
++    if isinstance(activation, int) and not silu_clamp:
+         activation = ActivationType(activation)
+     if isinstance(quant_type, int):
+         quant_type = QuantType(quant_type)
+@@ -629,7 +633,7 @@
+     quant_type = (
+         QuantType.per_1x128 if quant_type == QuantType.per_128x128 else quant_type
+     )
+-    act = str(activation).split(".")[-1].lower()
++    act = "siluclamp" if silu_clamp else str(activation).split(".")[-1].lower()
+     quant_type = str(quant_type).split(".")[-1].lower()
+ 
+     parts = [
+@@ -671,6 +675,7 @@
+     splitk: int | None = 1,
+     use_non_temporal_load: bool | None = False,
+     dst_type: torch.dtype | None = None,
++    silu_clamp: bool = False,
+ ):
+     ck_moe_stage1(
+         hidden_states,
+@@ -687,7 +692,7 @@
+         block_m,
+         sorted_weights,
+         quant_type.value,
+-        activation.value,
++        ACT_SILU_CLAMP if silu_clamp else activation.value,
+         int(splitk) if splitk is not None else splitk,
+         use_non_temporal_load,
+         None if dst_type is None else dtype2str_dict[dst_type],
+--- a/aiter_meta/csrc/ck_gemm_moe_2stages_codegen/gemm_moe_ck2stages.cu
++++ b/aiter_meta/csrc/ck_gemm_moe_2stages_codegen/gemm_moe_ck2stages.cu
+@@ -18,6 +18,8 @@
+ // Value 2 is reserved.
+ static inline int map_activation_to_ck_stage1(int activation)
+ {
++    if (activation == 100)
++        return 5;
+     switch (static_cast<ActivationType>(activation))
+     {
+     case ActivationType::Silu:
+--- a/aiter_meta/csrc/ck_gemm_moe_2stages_codegen/gemm_moe_ck2stages_common.py
++++ b/aiter_meta/csrc/ck_gemm_moe_2stages_codegen/gemm_moe_ck2stages_common.py
+@@ -20,7 +20,7 @@
+ # CK stage1 activation op values. swiglu (OAI swiglu_oai) maps to CK act value 3;
+ # gelutanh (gelu_tanh_and_mul) maps to CK act value 4; value 2 is intentionally
+ # skipped (reserved for a future activation variant).
+-ACT_OP_MAP = {"gelu": 0, "silu": 1, "swiglu": 3, "gelutanh": 4}
++ACT_OP_MAP = {"gelu": 0, "silu": 1, "swiglu": 3, "gelutanh": 4, "siluclamp": 5}
+ ACT_OP_NAME = {v: k for k, v in ACT_OP_MAP.items()}
+ 
+ 
+--- a/aiter_meta/csrc/ck_gemm_moe_2stages_codegen/gen_instances.py
++++ b/aiter_meta/csrc/ck_gemm_moe_2stages_codegen/gen_instances.py
+@@ -1099,7 +1099,7 @@
+         default="silu",
+         required=False,
+         type=str,
+-        choices=["silu", "gelu", "swiglu", "gelutanh"],
++        choices=["silu", "gelu", "swiglu", "gelutanh", "siluclamp"],
+         help="select activation",
+     )
+ 
+--- a/aiter_meta/3rdparty/composable_kernel/include/ck/tensor_operation/gpu/grid/gridwise_gemm_xdl_cshuffle_common.hpp
++++ b/aiter_meta/3rdparty/composable_kernel/include/ck/tensor_operation/gpu/grid/gridwise_gemm_xdl_cshuffle_common.hpp
+@@ -32,7 +32,8 @@
+     silu_and_mul       = 1,
+     swiglustep_and_mul = 2,
+     swiglu_oai_and_mul = 3,
+-    gelu_tanh_and_mul  = 4
++    gelu_tanh_and_mul  = 4,
++    silu_clamp_and_mul = 5
+ };
+ 
+ // OAI / gpt-oss SwiGLU activation: gate * sigmoid(alpha * gate) * (up + 1), with a
+--- a/aiter_meta/3rdparty/composable_kernel/include/ck/tensor_operation/gpu/grid/gridwise_moe_gemm.hpp
++++ b/aiter_meta/3rdparty/composable_kernel/include/ck/tensor_operation/gpu/grid/gridwise_moe_gemm.hpp
+@@ -298,6 +298,15 @@
+         return gate * up;
+     }
+ 
++    // DSV41: clamp gate before SiLU; clamp up symmetrically.
++    __host__ __device__ static constexpr float apply_silu_clamp_activation(float gate, float up)
++    {
++        gate = math::min(gate, 10.0f);
++        up = math::min(math::max(up, -10.0f), 10.0f);
++        tensor_operation::element_wise::Silu{}(gate, gate);
++        return gate * up;
++    }
++
+     // Clamp limit for swiglu_oai_and_mul (gpt-oss / OAI form): gate clamped to <= L,
+     // up clamped to [-L, L]; L hardcoded to 7.0. alpha = 1.702 per gpt-oss default.
+     static constexpr float kSwiGluOaiLimit = 7.0f;
+@@ -1160,9 +1169,10 @@
+                           ActivationOperation == Activation::silu_and_mul ||
+                           ActivationOperation == Activation::swiglustep_and_mul ||
+                           ActivationOperation == Activation::swiglu_oai_and_mul ||
+-                          ActivationOperation == Activation::gelu_tanh_and_mul,
++                          ActivationOperation == Activation::gelu_tanh_and_mul ||
++                          ActivationOperation == Activation::silu_clamp_and_mul,
+                       "gridwise_moe_gemm only supports gelu_and_mul, silu_and_mul, "
+-                      "swiglustep_and_mul, swiglu_oai_and_mul and gelu_tanh_and_mul.");
++                      "swiglustep_and_mul, swiglu_oai_and_mul, gelu_tanh_and_mul and silu_clamp_and_mul.");
+         ignore                           = b_element_op;
+         index_t BN0Shuffled              = CalculateBN0Shuffled(problem.N);
+         index_t BK0Shuffled              = CalculateBK0Shuffled(problem.K);
+@@ -1533,7 +1543,9 @@
+                                     c_thread_buf_fp32(cidx) = gate * up;
+                                 }
+                                 else if constexpr(ActivationOperation ==
+-                                                  Activation::swiglustep_and_mul)
++                                                  Activation::swiglustep_and_mul ||
++                                                  ActivationOperation ==
++                                                      Activation::silu_clamp_and_mul)
+                                 {
+                                     const float scale_up =
+                                         p_scale_b[(n0 * NWave * NPerXdl + problem.N) *
+@@ -1550,7 +1562,10 @@
+                                         gate *= 16;
+                                         up *= 16;
+                                     }
+-                                    c_thread_buf_fp32(cidx) = apply_swiglustep_activation(gate, up);
++                                    c_thread_buf_fp32(cidx) =
++                                        ActivationOperation == Activation::silu_clamp_and_mul
++                                            ? apply_silu_clamp_activation(gate, up)
++                                            : apply_swiglustep_activation(gate, up);
+                                 }
+                                 else if constexpr(ActivationOperation ==
+                                                   Activation::swiglu_oai_and_mul)
+@@ -1646,7 +1661,9 @@
+                                     c_thread_buf_fp32(cidx) = gate * up;
+                                 }
+                                 else if constexpr(ActivationOperation ==
+-                                                  Activation::swiglustep_and_mul)
++                                                  Activation::swiglustep_and_mul ||
++                                                  ActivationOperation ==
++                                                      Activation::silu_clamp_and_mul)
+                                 {
+                                     float gate = c_thread_buf[cidx];
+                                     float up   = c_thread_buf_up[cidx];
+@@ -1655,7 +1672,10 @@
+                                         gate = gate * topk_weights.template AsType<float>()[m4];
+                                         up   = up * topk_weights.template AsType<float>()[m4];
+                                     }
+-                                    c_thread_buf_fp32(cidx) = apply_swiglustep_activation(gate, up);
++                                    c_thread_buf_fp32(cidx) =
++                                        ActivationOperation == Activation::silu_clamp_and_mul
++                                            ? apply_silu_clamp_activation(gate, up)
++                                            : apply_swiglustep_activation(gate, up);
+                                 }
+                                 else if constexpr(ActivationOperation ==
+                                                   Activation::swiglu_oai_and_mul)
+@@ -1729,9 +1749,10 @@
+                           ActivationOperation == Activation::silu_and_mul ||
+                           ActivationOperation == Activation::swiglustep_and_mul ||
+                           ActivationOperation == Activation::swiglu_oai_and_mul ||
+-                          ActivationOperation == Activation::gelu_tanh_and_mul,
++                          ActivationOperation == Activation::gelu_tanh_and_mul ||
++                          ActivationOperation == Activation::silu_clamp_and_mul,
+                       "gridwise_moe_gemm only supports gelu_and_mul, silu_and_mul, "
+-                      "swiglustep_and_mul, swiglu_oai_and_mul and gelu_tanh_and_mul.");
++                      "swiglustep_and_mul, swiglu_oai_and_mul, gelu_tanh_and_mul and silu_clamp_and_mul.");
+         ignore                           = b_element_op;
+         index_t BN0Shuffled              = CalculateBN0Shuffled(problem.N);
+         index_t BK0Shuffled              = CalculateBK0Shuffled(problem.K);
+@@ -2109,7 +2130,9 @@
+                                     c_thread_buf_fp32(cidx) = gate * up;
+                                 }
+                                 else if constexpr(ActivationOperation ==
+-                                                  Activation::swiglustep_and_mul)
++                                                  Activation::swiglustep_and_mul ||
++                                                  ActivationOperation ==
++                                                      Activation::silu_clamp_and_mul)
+                                 {
+                                     const float scale_up =
+                                         p_scale_b[(n0 * NWave * NPerXdl + problem.N) *
+@@ -2126,7 +2149,10 @@
+                                         gate *= 16;
+                                         up *= 16;
+                                     }
+-                                    c_thread_buf_fp32(cidx) = apply_swiglustep_activation(gate, up);
++                                    c_thread_buf_fp32(cidx) =
++                                        ActivationOperation == Activation::silu_clamp_and_mul
++                                            ? apply_silu_clamp_activation(gate, up)
++                                            : apply_swiglustep_activation(gate, up);
+                                 }
+                                 else if constexpr(ActivationOperation ==
+                                                   Activation::swiglu_oai_and_mul)
+@@ -2222,7 +2248,9 @@
+                                     c_thread_buf_fp32(cidx) = gate * up;
+                                 }
+                                 else if constexpr(ActivationOperation ==
+-                                                  Activation::swiglustep_and_mul)
++                                                  Activation::swiglustep_and_mul ||
++                                                  ActivationOperation ==
++                                                      Activation::silu_clamp_and_mul)
+                                 {
+                                     float gate = c_thread_buf[cidx];
+                                     float up   = c_thread_buf_up[cidx];
+@@ -2231,7 +2259,10 @@
+                                         gate = gate * topk_weights.template AsType<float>()[m4];
+                                         up   = up * topk_weights.template AsType<float>()[m4];
+                                     }
+-                                    c_thread_buf_fp32(cidx) = apply_swiglustep_activation(gate, up);
++                                    c_thread_buf_fp32(cidx) =
++                                        ActivationOperation == Activation::silu_clamp_and_mul
++                                            ? apply_silu_clamp_activation(gate, up)
++                                            : apply_swiglustep_activation(gate, up);
+                                 }
+                                 else if constexpr(ActivationOperation ==
+                                                   Activation::swiglu_oai_and_mul)

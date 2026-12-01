@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 420" width="1060" height="420">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 10.5px; fill: #4b5563; }
+  .val { font-size: 10px; font-weight: 600; }
+  .gain { font-size: 9.5px; fill: #065f46; font-weight: 700; }
+  .seg { font-size: 9.5px; fill: #ffffff; font-weight: 600; }
+</style>
+<rect width="1060" height="420" fill="#ffffff" rx="8"/>
+<text x="48" y="28" class="title">Decode-Only Weight Deduplication: VRAM &amp; KV Budget (TP4)</text>
+<text x="48" y="45" class="subtitle">Same 0.32 image (GiB/GPU, TP0); C frees 93.23 GiB/GPU and beats No-Mono by +22.8 GiB KV</text>
+<text x="150" y="98" text-anchor="end" class="tick" font-weight="700">A · No Mono</text>
+<rect x="158" y="80" width="144.8" height="28" fill="#475569" rx="2"/>
+<rect x="304.8" y="80" width="172.7" height="28" fill="#64748b" rx="2"/>
+<text x="230.4" y="97.5" text-anchor="middle" class="seg">102.8 GiB</text>
+<text x="391.2" y="97.5" text-anchor="middle" class="seg">122.5 GiB KV</text>
+<text x="158" y="122" class="subtitle">KV capacity: 50.01M tokens</text>
+<text x="150" y="160" text-anchor="end" class="tick" font-weight="700">B · SDL304 Kept</text>
+<rect x="158" y="142" width="242.5" height="28" fill="#475569" rx="2"/>
+<rect x="402.5" y="142" width="75.0" height="28" fill="#dc2626" rx="2"/>
+<text x="279.3" y="159.5" text-anchor="middle" class="seg">172.1 GiB</text>
+<text x="440.1" y="159.5" text-anchor="middle" class="seg">53.2 GiB KV</text>
+<text x="158" y="184" class="subtitle">KV capacity: 21.73M tokens</text>
+<text x="150" y="222" text-anchor="end" class="tick" font-weight="700">C · SDL304 Dedup</text>
+<rect x="158" y="204" width="112.8" height="28" fill="#475569" rx="2"/>
+<rect x="272.8" y="204" width="204.8" height="28" fill="#0d9488" rx="2"/>
+<text x="214.4" y="221.5" text-anchor="middle" class="seg">80.0 GiB</text>
+<text x="375.2" y="221.5" text-anchor="middle" class="seg">145.3 GiB KV</text>
+<text x="158" y="246" class="subtitle">KV capacity: 59.31M tokens (+172.9% vs B, +18.6% vs A)</text>
+<rect x="48" y="274" width="11" height="11" fill="#475569" rx="2"/>
+<text x="64" y="283" class="tick">Weights + Non-Torch</text>
+<rect x="208" y="274" width="11" height="11" fill="#0d9488" rx="2"/>
+<text x="224" y="283" class="tick">Available KV Budget (Dedup C)</text>
+<rect x="48" y="302" width="445" height="98" fill="#ecfdf5" stroke="#6ee7b7" rx="6"/>
+<text x="60" y="321" class="val" fill="#065f46">1P1D (TP4+TP4) Real PD 3-Way Pressure (320 Ki/8 Ki, C96, 96/96):</text>
+<text x="60" y="340" class="tick">• Peak KV: A 44.8% (0) · Stock B 100.00% (1 preempt) → C 37.5% (0)</text>
+<text x="60" y="359" class="tick">• D tok/s: A 1515 · B 1586 → C 1864 (+23.0% vs A, +17.5% vs B)</text>
+<text x="60" y="378" class="tick">• D TPOT: A 49.7 · B 43.8 → C 31.1 ms (-37.3% vs A, -28.8% vs B)</text>
+<text x="60" y="393" class="subtitle">100% remote KV hit across all 3 arms; C hits 1,286 M96 304-CTA steps</text>
+<text x="562" y="28" class="title">Pure Decode-Only Throughput (DecodeBenchConnector, 8K/512)</text>
+<text x="562" y="45" class="subtitle">Same-NUMA crossover (48 rounds, 12,768 reqs, 0 failures); C80/C96 hit 100% 304-CTA</text>
+<line x1="562" y1="301.5" x2="1026" y2="301.5" class="grid"/>
+<text x="554" y="305.0" text-anchor="end" class="tick">1200</text>
+<line x1="562" y1="257.8" x2="1026" y2="257.8" class="grid"/>
+<text x="554" y="261.3" text-anchor="end" class="tick">1500</text>
+<line x1="562" y1="214.2" x2="1026" y2="214.2" class="grid"/>
+<text x="554" y="217.7" text-anchor="end" class="tick">1800</text>
+<line x1="562" y1="170.5" x2="1026" y2="170.5" class="grid"/>
+<text x="554" y="174.0" text-anchor="end" class="tick">2100</text>
+<line x1="562" y1="126.9" x2="1026" y2="126.9" class="grid"/>
+<text x="554" y="130.4" text-anchor="end" class="tick">2400</text>
+<line x1="562" y1="83.3" x2="1026" y2="83.3" class="grid"/>
+<text x="554" y="86.8" text-anchor="end" class="tick">2700</text>
+<line x1="562" y1="316" x2="1026" y2="316" class="axis"/>
+<line x1="562" y1="76" x2="562" y2="316" class="axis"/>
+<text x="620.0" y="334" text-anchor="middle" class="tick" font-weight="700">C42</text>
+<text x="620.0" y="348" text-anchor="middle" class="subtitle">vsA +43.1%</text>
+<rect x="577.0" y="285.8" width="26" height="30.2" fill="#94a3b8" rx="2.5"/>
+<text x="590.0" y="280.8" text-anchor="middle" class="val">1308</text>
+<rect x="607.0" y="200.9" width="26" height="115.1" fill="#475569" rx="2.5"/>
+<text x="620.0" y="195.9" text-anchor="middle" class="val">1891</text>
+<rect x="637.0" y="200.2" width="26" height="115.8" fill="#0d9488" rx="2.5"/>
+<text x="650.0" y="195.2" text-anchor="middle" class="val">1896</text>
+<text x="650.0" y="183.2" text-anchor="middle" class="gain">+0.3%</text>
+<text x="736.0" y="334" text-anchor="middle" class="tick" font-weight="700">C48</text>
+<text x="736.0" y="348" text-anchor="middle" class="subtitle">vsA +39.5%</text>
+<rect x="693.0" y="268.2" width="26" height="47.8" fill="#94a3b8" rx="2.5"/>
+<text x="706.0" y="263.2" text-anchor="middle" class="val">1429</text>
+<rect x="723.0" y="257.0" width="26" height="59.0" fill="#475569" rx="2.5"/>
+<text x="736.0" y="252.0" text-anchor="middle" class="val">1506</text>
+<rect x="753.0" y="182.0" width="26" height="134.0" fill="#0d9488" rx="2.5"/>
+<text x="766.0" y="177.0" text-anchor="middle" class="val">2021</text>
+<text x="766.0" y="165.0" text-anchor="middle" class="gain">+34.2%</text>
+<text x="852.0" y="334" text-anchor="middle" class="tick" font-weight="700">C80</text>
+<text x="852.0" y="348" text-anchor="middle" class="subtitle">vsA +29.3%</text>
+<rect x="809.0" y="212.5" width="26" height="103.5" fill="#94a3b8" rx="2.5"/>
+<text x="822.0" y="207.5" text-anchor="middle" class="val">1812</text>
+<rect x="839.0" y="198.7" width="26" height="117.3" fill="#475569" rx="2.5"/>
+<text x="852.0" y="193.7" text-anchor="middle" class="val">1906</text>
+<rect x="869.0" y="130.6" width="26" height="185.4" fill="#0d9488" rx="2.5"/>
+<text x="882.0" y="125.6" text-anchor="middle" class="val">2375</text>
+<text x="882.0" y="113.6" text-anchor="middle" class="gain">+24.6%</text>
+<text x="968.0" y="334" text-anchor="middle" class="tick" font-weight="700">C96</text>
+<text x="968.0" y="348" text-anchor="middle" class="subtitle">vsA +22.7%</text>
+<rect x="925.0" y="176.1" width="26" height="139.9" fill="#94a3b8" rx="2.5"/>
+<text x="938.0" y="171.1" text-anchor="middle" class="val">2062</text>
+<rect x="955.0" y="160.3" width="26" height="155.7" fill="#475569" rx="2.5"/>
+<text x="968.0" y="155.3" text-anchor="middle" class="val">2170</text>
+<rect x="985.0" y="103.2" width="26" height="212.8" fill="#0d9488" rx="2.5"/>
+<text x="998.0" y="98.2" text-anchor="middle" class="val">2563</text>
+<text x="998.0" y="86.2" text-anchor="middle" class="gain">+18.1%</text>
+<rect x="562" y="372" width="11" height="11" fill="#94a3b8" rx="2"/>
+<text x="577" y="381" class="tick">A · No Mono (NUMA1)</text>
+<rect x="712" y="372" width="11" height="11" fill="#475569" rx="2"/>
+<text x="727" y="381" class="tick">B · Stock M42 (NUMA0)</text>
+<rect x="874" y="372" width="11" height="11" fill="#0d9488" rx="2"/>
+<text x="889" y="381" class="tick">C · SDL304 Dedup</text>
+<text x="562" y="398" class="subtitle">Top green = same-NUMA0 gain vs Stock B; bottom = same-NUMA1 gain vs No-Mono A</text>
+</svg>

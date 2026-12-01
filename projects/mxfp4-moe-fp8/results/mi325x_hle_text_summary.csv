@@ -1,0 +1,4 @@
+benchmark,arm,correct,scored,accuracy_pct,generation_concurrency,source
+hle,a16w4,259,2158,12.001854,16,r17
+hle,exact_fp8,257,2158,11.909175,64,MI325X final evaluation
+hle,packed_int4,261,2158,12.094532,16,r17

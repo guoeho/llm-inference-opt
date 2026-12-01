@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390" width="1040" height="390">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 14px; font-weight: 700; }
+  .subtitle { font-size: 11px; fill: #6b7280; }
+  .axis { stroke: #9ca3af; stroke-width: 1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 11px; fill: #4b5563; }
+  .val { font-size: 10.5px; font-weight: 600; }
+  .gain { font-size: 9.5px; fill: #065f46; font-weight: 700; }
+</style>
+<rect width="1040" height="390" fill="#ffffff" rx="8"/>
+<text x="64" y="28" class="title">MI325X TP2/EP2 Output Throughput (8K/1K)</text>
+<text x="64" y="45" class="subtitle">Same GPU/CPU/NUMA vs tuned Strong W4A16 baseline (tok/s, higher is better)</text>
+<line x1="64" y1="310.0" x2="479" y2="310.0" class="grid"/>
+<text x="56" y="314.0" text-anchor="end" class="tick">0</text>
+<line x1="64" y1="259.2" x2="479" y2="259.2" class="grid"/>
+<text x="56" y="263.2" text-anchor="end" class="tick">250</text>
+<line x1="64" y1="208.3" x2="479" y2="208.3" class="grid"/>
+<text x="56" y="212.3" text-anchor="end" class="tick">500</text>
+<line x1="64" y1="157.5" x2="479" y2="157.5" class="grid"/>
+<text x="56" y="161.5" text-anchor="end" class="tick">750</text>
+<line x1="64" y1="106.6" x2="479" y2="106.6" class="grid"/>
+<text x="56" y="110.6" text-anchor="end" class="tick">1000</text>
+<line x1="64" y1="310" x2="479" y2="310" class="axis"/>
+<line x1="64" y1="70" x2="64" y2="310" class="axis"/>
+<text x="133.2" y="330" text-anchor="middle" class="tick" font-weight="700">C16</text>
+<rect x="80.2" y="220.2" width="32" height="89.8" fill="#64748b" rx="3"/>
+<text x="96.2" y="215.2" text-anchor="middle" class="val">442</text>
+<rect x="117.2" y="202.5" width="32" height="107.5" fill="#2563eb" rx="3"/>
+<text x="133.2" y="197.5" text-anchor="middle" class="val">528</text>
+<text x="133.2" y="185.5" text-anchor="middle" class="gain">+19.7%</text>
+<rect x="154.2" y="179.6" width="32" height="130.4" fill="#d97706" rx="3"/>
+<text x="170.2" y="174.6" text-anchor="middle" class="val">641</text>
+<text x="170.2" y="162.6" text-anchor="middle" class="gain">+45.2%</text>
+<text x="271.5" y="330" text-anchor="middle" class="tick" font-weight="700">C32</text>
+<rect x="218.5" y="193.3" width="32" height="116.7" fill="#64748b" rx="3"/>
+<text x="234.5" y="188.3" text-anchor="middle" class="val">574</text>
+<rect x="255.5" y="168.0" width="32" height="142.0" fill="#2563eb" rx="3"/>
+<text x="271.5" y="163.0" text-anchor="middle" class="val">698</text>
+<text x="271.5" y="151.0" text-anchor="middle" class="gain">+21.7%</text>
+<rect x="292.5" y="131.7" width="32" height="178.3" fill="#d97706" rx="3"/>
+<text x="308.5" y="126.7" text-anchor="middle" class="val">877</text>
+<text x="308.5" y="114.7" text-anchor="middle" class="gain">+52.8%</text>
+<text x="409.8" y="330" text-anchor="middle" class="tick" font-weight="700">C64</text>
+<rect x="356.8" y="167.8" width="32" height="142.2" fill="#64748b" rx="3"/>
+<text x="372.8" y="162.8" text-anchor="middle" class="val">699</text>
+<rect x="393.8" y="134.8" width="32" height="175.2" fill="#2563eb" rx="3"/>
+<text x="409.8" y="129.8" text-anchor="middle" class="val">861</text>
+<text x="409.8" y="117.8" text-anchor="middle" class="gain">+23.2%</text>
+<rect x="430.8" y="100.6" width="32" height="209.4" fill="#d97706" rx="3"/>
+<text x="446.8" y="95.6" text-anchor="middle" class="val">1030</text>
+<text x="446.8" y="83.6" text-anchor="middle" class="gain">+47.3%</text>
+<text x="564" y="28" class="title">MI325X TP2/EP2 Mean TPOT (8K/1K)</text>
+<text x="564" y="45" class="subtitle">Same 27 formal rounds, 4,032 reqs, 0 fail (ms/tok, lower is better)</text>
+<line x1="564" y1="310.0" x2="979" y2="310.0" class="grid"/>
+<text x="556" y="314.0" text-anchor="end" class="tick">0</text>
+<line x1="564" y1="260.0" x2="979" y2="260.0" class="grid"/>
+<text x="556" y="264.0" text-anchor="end" class="tick">20</text>
+<line x1="564" y1="210.0" x2="979" y2="210.0" class="grid"/>
+<text x="556" y="214.0" text-anchor="end" class="tick">40</text>
+<line x1="564" y1="160.0" x2="979" y2="160.0" class="grid"/>
+<text x="556" y="164.0" text-anchor="end" class="tick">60</text>
+<line x1="564" y1="110.0" x2="979" y2="110.0" class="grid"/>
+<text x="556" y="114.0" text-anchor="end" class="tick">80</text>
+<line x1="564" y1="310" x2="979" y2="310" class="axis"/>
+<line x1="564" y1="70" x2="564" y2="310" class="axis"/>
+<text x="633.2" y="330" text-anchor="middle" class="tick" font-weight="700">C16</text>
+<rect x="580.2" y="230.0" width="32" height="80.0" fill="#64748b" rx="3"/>
+<text x="596.2" y="225.0" text-anchor="middle" class="val">32.0</text>
+<rect x="617.2" y="243.0" width="32" height="67.0" fill="#2563eb" rx="3"/>
+<text x="633.2" y="238.0" text-anchor="middle" class="val">26.8</text>
+<text x="633.2" y="226.0" text-anchor="middle" class="gain">-16.3%</text>
+<rect x="654.2" y="255.2" width="32" height="54.8" fill="#d97706" rx="3"/>
+<text x="670.2" y="250.2" text-anchor="middle" class="val">21.9</text>
+<text x="670.2" y="238.2" text-anchor="middle" class="gain">-31.5%</text>
+<text x="771.5" y="330" text-anchor="middle" class="tick" font-weight="700">C32</text>
+<rect x="718.5" y="184.4" width="32" height="125.6" fill="#64748b" rx="3"/>
+<text x="734.5" y="179.4" text-anchor="middle" class="val">50.3</text>
+<rect x="755.5" y="207.4" width="32" height="102.6" fill="#2563eb" rx="3"/>
+<text x="771.5" y="202.4" text-anchor="middle" class="val">41.0</text>
+<text x="771.5" y="190.4" text-anchor="middle" class="gain">-18.3%</text>
+<rect x="792.5" y="228.3" width="32" height="81.7" fill="#d97706" rx="3"/>
+<text x="808.5" y="223.3" text-anchor="middle" class="val">32.7</text>
+<text x="808.5" y="211.3" text-anchor="middle" class="gain">-35.0%</text>
+<text x="909.8" y="330" text-anchor="middle" class="tick" font-weight="700">C64</text>
+<rect x="856.8" y="102.6" width="32" height="207.4" fill="#64748b" rx="3"/>
+<text x="872.8" y="97.6" text-anchor="middle" class="val">83.0</text>
+<rect x="893.8" y="142.1" width="32" height="167.9" fill="#2563eb" rx="3"/>
+<text x="909.8" y="137.1" text-anchor="middle" class="val">67.2</text>
+<text x="909.8" y="125.1" text-anchor="middle" class="gain">-19.1%</text>
+<rect x="930.8" y="169.1" width="32" height="140.9" fill="#d97706" rx="3"/>
+<text x="946.8" y="164.1" text-anchor="middle" class="val">56.4</text>
+<text x="946.8" y="152.1" text-anchor="middle" class="gain">-32.1%</text>
+<rect x="290" y="351" width="11" height="11" fill="#64748b" rx="2"/>
+<text x="306" y="360" class="tick">Strong W4A16</text>
+<rect x="455" y="351" width="11" height="11" fill="#2563eb" rx="2"/>
+<text x="471" y="360" class="tick">Exact MXFP4→FP8</text>
+<rect x="620" y="351" width="11" height="11" fill="#d97706" rx="2"/>
+<text x="636" y="360" class="tick">Packed INT4 CK</text>
+</svg>

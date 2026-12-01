@@ -1,0 +1,3 @@
+benchmark,reference,candidate,pairs,incorrect_to_correct,correct_to_incorrect,both_correct,both_incorrect,total_flips,accuracy_delta_pp
+hle,a16w4,exact_fp8,2158,142,144,115,1757,286,-0.092678
+hle,packed_int4,exact_fp8,2158,146,150,111,1751,296,-0.185357

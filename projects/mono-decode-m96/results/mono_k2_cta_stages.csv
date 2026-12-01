@@ -1,0 +1,8 @@
+category,components,cta_samples,median_cta_us,max_cta_us,median_launch_cta_max_us
+shared_expert,shared_ug+shared_down,9728,34.72,51.96,51.160000000000004
+routed_ug,routed_ug,9728,241.84,256.8,249.48000000000002
+routed_down,routed_down,9728,138.16,194.16,189.3
+route_sort_and_down_barrier,route_sort_barriers+down_barrier,9728,19.48,44.92,40.199999999999996
+route_poll_separate,route_poll,9728,0.48,0.68,0.64
+route_score_sort_separate,route_score_sort,9728,0.24,20.84,19.3
+down_combine_separate,down_combine,9728,17.400000000000002,30.76,28.840000000000003

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 400" width="1080" height="400">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 10px; fill: #4b5563; }
+  .val { font-size: 10px; font-weight: 600; }
+  .warn { font-size: 10px; fill: #b91c1c; font-weight: 700; }
+</style>
+<rect width="1080" height="400" fill="#ffffff" rx="8"/>
+<text x="56" y="28" class="title">Intra-Node PCIe Gen5 Hierarchy (8×RTX 6000D, No NVLink)</text>
+<text x="56" y="45" class="subtitle">nvbandwidth 512 MiB (GB/s) &amp; SM pointer-chase latency (μs), Node 0</text>
+<line x1="56" y1="287.0" x2="486" y2="287.0" class="grid"/>
+<text x="48" y="290.5" text-anchor="end" class="tick">0</text>
+<line x1="56" y1="239.2" x2="486" y2="239.2" class="grid"/>
+<text x="48" y="242.7" text-anchor="end" class="tick">20</text>
+<line x1="56" y1="191.4" x2="486" y2="191.4" class="grid"/>
+<text x="48" y="194.9" text-anchor="end" class="tick">40</text>
+<line x1="56" y1="143.7" x2="486" y2="143.7" class="grid"/>
+<text x="48" y="147.2" text-anchor="end" class="tick">60</text>
+<line x1="56" y1="95.9" x2="486" y2="95.9" class="grid"/>
+<text x="48" y="99.4" text-anchor="end" class="tick">80</text>
+<line x1="56" y1="287" x2="486" y2="287" class="axis"/>
+<line x1="56" y1="72" x2="56" y2="287" class="axis"/>
+<text x="127.7" y="304" text-anchor="middle" class="tick" font-weight="700">PXB Pair</text>
+<text x="127.7" y="318" text-anchor="middle" class="subtitle">[0,1]/[2,3] · 0.94 μs</text>
+<rect x="85.7" y="159.0" width="38" height="128.0" fill="#2563eb" rx="3"/>
+<text x="104.7" y="154.0" text-anchor="middle" class="val">53.6</text>
+<rect x="131.7" y="97.7" width="38" height="189.3" fill="#0d9488" rx="3"/>
+<text x="150.7" y="92.7" text-anchor="middle" class="val">79.2</text>
+<text x="271.0" y="304" text-anchor="middle" class="tick" font-weight="700">NODE (Same NUMA)</text>
+<text x="271.0" y="318" text-anchor="middle" class="subtitle">Cross host bridge · 1.57 μs</text>
+<rect x="229.0" y="209.5" width="38" height="77.5" fill="#2563eb" rx="3"/>
+<text x="248.0" y="204.5" text-anchor="middle" class="val">32.5</text>
+<rect x="275.0" y="166.3" width="38" height="120.7" fill="#0d9488" rx="3"/>
+<text x="294.0" y="161.3" text-anchor="middle" class="val">50.5</text>
+<text x="414.3" y="304" text-anchor="middle" class="tick" font-weight="700">SYS (Cross NUMA)</text>
+<text x="414.3" y="318" text-anchor="middle" class="subtitle">0↔4 / 0↔6 · 1.64 μs</text>
+<rect x="372.3" y="217.8" width="38" height="69.2" fill="#2563eb" rx="3"/>
+<text x="391.3" y="212.8" text-anchor="middle" class="val">28.9</text>
+<rect x="418.3" y="186.4" width="38" height="100.6" fill="#0d9488" rx="3"/>
+<text x="437.3" y="181.4" text-anchor="middle" class="val">42.1</text>
+<rect x="56" y="330" width="11" height="11" fill="#2563eb" rx="2"/>
+<text x="72" y="339" class="tick">Unidirectional CE Write (GB/s)</text>
+<rect x="241" y="330" width="11" height="11" fill="#0d9488" rx="2"/>
+<text x="257" y="339" class="tick">Bidirectional SM Sum (GB/s)</text>
+<rect x="56" y="352" width="430" height="34" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="66" y="373" class="tick">256 MiB AllReduce: TP2 7.26 · TP4 15.65 · TP8 21.07 ms (TP2 in PXB)</text>
+<text x="564" y="28" class="title">Inter-Node 8×400G RoCEv2 &amp; Multi-P Incast (GB/s)</text>
+<text x="564" y="45" class="subtitle">NCCL Send/Recv GPUDirect RDMA (8 GPUs/node, 256 MiB/stream except 64 MiB peak)</text>
+<line x1="564" y1="287.0" x2="1040" y2="287.0" class="grid"/>
+<text x="556" y="290.5" text-anchor="end" class="tick">0</text>
+<line x1="564" y1="228.9" x2="1040" y2="228.9" class="grid"/>
+<text x="556" y="232.4" text-anchor="end" class="tick">100</text>
+<line x1="564" y1="170.8" x2="1040" y2="170.8" class="grid"/>
+<text x="556" y="174.3" text-anchor="end" class="tick">200</text>
+<line x1="564" y1="112.7" x2="1040" y2="112.7" class="grid"/>
+<text x="556" y="116.2" text-anchor="end" class="tick">300</text>
+<line x1="564" y1="287" x2="1040" y2="287" class="axis"/>
+<line x1="564" y1="72" x2="564" y2="287" class="axis"/>
+<rect x="588.6" y="259.1" width="46" height="27.9" fill="#94a3b8" rx="3"/>
+<text x="611.6" y="254.1" text-anchor="middle" class="val">48.0</text>
+<text x="611.6" y="304" text-anchor="middle" class="tick" font-weight="700">1 Port</text>
+<text x="611.6" y="318" text-anchor="middle" class="subtitle">256 MiB</text>
+<rect x="683.8" y="91.8" width="46" height="195.2" fill="#2563eb" rx="3"/>
+<text x="706.8" y="86.8" text-anchor="middle" class="val">335.9</text>
+<text x="706.8" y="304" text-anchor="middle" class="tick" font-weight="700">8P · 64M</text>
+<text x="706.8" y="318" text-anchor="middle" class="subtitle">Peak</text>
+<rect x="779.0" y="112.4" width="46" height="174.6" fill="#0d9488" rx="3"/>
+<text x="802.0" y="107.4" text-anchor="middle" class="val">300.4</text>
+<text x="802.0" y="304" text-anchor="middle" class="tick" font-weight="700">1P → 1D</text>
+<text x="802.0" y="318" text-anchor="middle" class="subtitle">8 Ports</text>
+<rect x="874.2" y="109.8" width="46" height="177.2" fill="#0d9488" rx="3"/>
+<text x="897.2" y="104.8" text-anchor="middle" class="val">305.0</text>
+<text x="897.2" y="304" text-anchor="middle" class="tick" font-weight="700">2P → 1D</text>
+<text x="897.2" y="318" text-anchor="middle" class="subtitle">Incast Sum</text>
+<rect x="969.4" y="152.8" width="46" height="134.2" fill="#dc2626" rx="3"/>
+<text x="992.4" y="147.8" text-anchor="middle" class="val">230.9</text>
+<text x="992.4" y="134.8" text-anchor="middle" class="warn">−24.3%</text>
+<text x="992.4" y="304" text-anchor="middle" class="tick" font-weight="700">3P → 1D</text>
+<text x="992.4" y="318" text-anchor="middle" class="subtitle">Incast Sum</text>
+<rect x="564" y="338" width="476" height="48" fill="#fff7ed" stroke="#fed7aa" rx="6"/>
+<text x="574" y="357" class="val" fill="#9a3412">Cross-Node Takeaway (12 Node Pairs = 300.0–302.9 GB/s):</text>
+<text x="574" y="375" class="subtitle">• 8-port GDRDMA = 6.3× of 1-port; disjoint pairs 0% loss, 3P→1D −24.3%</text>
+</svg>

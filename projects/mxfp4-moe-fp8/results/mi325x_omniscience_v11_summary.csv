@@ -1,0 +1,4 @@
+arm,generated,judged,correct,incorrect,partial_answer,not_attempted,accuracy_pct,hallucination_rate_pct,omniscience_index
+strong_a16,300,300,60,60,8,172,20.000000,25.000000,0.000000
+exact_fp8,300,300,61,53,17,169,20.333333,22.175732,2.666667
+packed_int4,300,300,66,64,7,163,22.000000,27.350427,0.666667

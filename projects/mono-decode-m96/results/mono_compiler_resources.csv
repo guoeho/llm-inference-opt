@@ -1,0 +1,13 @@
+M,kernel,CTAs,status,note,vgpr,agpr,sgpr,scratch_bytes_per_lane,vgpr_spill_count,sgpr_spill_count,lds_bytes,workgroup_threads,wavefront_threads,vgpr_allocated_per_wave,sgpr_allocated_per_wave,lds_allocated_bytes,workgroups_per_CU,waves_per_CU,theoretical_occupancy_pct,zero_spill
+42,K1,256,compiled,,208,0,104,0,0,0,50176,512,64,208,112,50176,1,8,25.0,True
+42,K2,256,compiled,,218,0,104,0,0,272,64224,512,64,224,112,64512,1,8,25.0,False
+42,K2,304,compiled,,218,0,104,0,0,272,64224,512,64,224,112,64512,1,8,25.0,False
+64,K1,256,compiled,,256,0,106,12,2,2,45056,512,64,256,112,45056,1,8,25.0,False
+64,K2,256,compiled,,256,0,104,36,8,249,65376,512,64,256,112,65536,1,8,25.0,False
+64,K2,304,compiled,,256,0,104,48,11,271,65376,512,64,256,112,65536,1,8,25.0,False
+80,K1,256,compiled,,168,0,106,0,0,4,49152,512,64,168,112,49152,1,8,25.0,False
+80,K2,256,compiled,,212,0,104,0,0,302,64256,512,64,216,112,64512,1,8,25.0,False
+80,K2,304,compiled,,213,0,104,0,0,305,64256,512,64,216,112,64512,1,8,25.0,False
+96,K1,256,compiled,,169,0,104,0,0,2,53248,512,64,176,112,53248,1,8,25.0,False
+96,K2,256,unsupported,M85..96 requires K2/FFN grid288 or wider,,,,,,,,,,,,,,,,
+96,K2,304,compiled,,213,0,104,0,0,335,65536,512,64,216,112,65536,1,8,25.0,False

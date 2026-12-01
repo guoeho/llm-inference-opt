@@ -1,0 +1,4 @@
+benchmark,arm,correct,scored,accuracy_pct,generation_concurrency,source
+aa-lcr,a16w4,53,100,53.000000,16,r17
+aa-lcr,exact_fp8,59,100,59.000000,16,MI325X final evaluation
+aa-lcr,packed_int4,61,100,61.000000,16,r17

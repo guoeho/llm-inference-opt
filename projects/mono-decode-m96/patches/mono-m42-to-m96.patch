@@ -1,0 +1,1239 @@
+diff -ruN reference/stock/amd/mono/attention/back.py source/amd/mono/attention/back.py
+--- a/amd/mono/attention/back.py	2026-11-28 03:26:27.089337995 +0000
++++ b/amd/mono/attention/back.py	2026-11-28 03:26:27.092337968 +0000
+@@ -104,6 +104,7 @@
+     tp: int
+     ratio: int  # 0: window only; 1 / 2: top-k over a compressed cache
+     timeline: bool = False
++    blocks: int = BLOCKS
+ 
+ 
+ def plus(t0, v):
+@@ -705,21 +706,22 @@
+ def back_plan(key):
+     """(nchunk, n_split, n_comb, COMB0, WOA0, WOB0, early_wob) of a build."""
+     s, d = key.tokens, Dims(key.tp)
++    blocks = key.blocks
+     ck = chunk_keys(d, s)
+     nchunk = cdiv(KEYS, ck)
+     n_split = s * nchunk
+     n_comb = s * (d.heads // COMB_HEADS)
+-    COMB0 = n_split % BLOCKS
+-    assert d.woa_tasks <= BLOCKS
+-    assert BLOCKS < d.wob_tasks <= 2 * BLOCKS
++    COMB0 = n_split % blocks
++    assert d.woa_tasks <= blocks
++    assert blocks < d.wob_tasks <= 2 * blocks
+     # the GEMVs past the attention units, so CTAs without attention work have
+     # their weights in flight from the start
+-    WOA0 = (n_split + n_comb) % BLOCKS
+-    WOB0 = (WOA0 + d.woa_tasks) % BLOCKS
++    WOA0 = (n_split + n_comb) % blocks
++    WOB0 = (WOA0 + d.woa_tasks) % blocks
+     # wo_b's weights before the wo_a stage only while the wo_a CTAs have no
+     # attention work (loads complete in issue order: else they would hold up
+     # wo_a's activation rows)
+-    early_wob = n_split + n_comb + d.woa_tasks <= BLOCKS
++    early_wob = n_split + n_comb + d.woa_tasks <= blocks
+     return nchunk, n_split, n_comb, COMB0, WOA0, WOB0, early_wob
+ 
+ 
+@@ -770,6 +772,7 @@
+         spl, gml = lds.split.peek(), lds.gemv.peek()
+     c = {
+         "S": s,
++        "blocks": key.blocks,
+         "tid": tid,
+         "bid": fx.block_idx.x,
+         "lane": tid % 64,
+@@ -812,7 +815,7 @@
+     kernels start after this one ends."""
+     if c["bid"] == 0:
+         tid = c["tid"]
+-        if tid < BLOCKS:
++        if tid < c["blocks"]:
+             r = rsrc(epoch)
+ 
+             def load_mark():
+@@ -838,6 +841,7 @@
+ def run_back(c, key, bid):
+     """The attention back's stages on this CTA: split, combine, wo_a, wo_b."""
+     s = key.tokens
++    blocks = key.blocks
+     dd = Dims(key.tp)
+     # plain ints: a Python object read inside traced control flow is carried
+     woa_tasks, groups, heads, group_k = dd.woa_tasks, dd.groups, dd.heads, dd.group_k
+@@ -846,16 +850,16 @@
+     tiles = token_tiles(s)
+     _, n_split, n_comb, COMB0, WOA0, WOB0, early_wob = back_plan(key)
+     stamp(c, 0)
+-    for unit in range(first_task(bid, 0), n_split, BLOCKS):
++    for unit in range(first_task(bid, 0, blocks), n_split, blocks):
+         stage_split(c, unit)
+     stamp(c, 1)
+-    for unit in range(first_task(bid, COMB0), n_comb, BLOCKS):
++    for unit in range(first_task(bid, COMB0, blocks), n_comb, blocks):
+         stage_combine(c, unit)
+     gpu.barrier()
+     stamp(c, 2)
+     # the GEMV weights, every CTA right after its attention work: its wo_a
+     # task (if any), then its one or two wo_b tasks
+-    woa_task = first_task(bid, WOA0)
++    woa_task = first_task(bid, WOA0, blocks)
+     has_woa = woa_task < woa_tasks
+     woa_t = fx.min(woa_task, woa_tasks - 1)
+     ops = gemv_loads(
+@@ -868,8 +872,8 @@
+         tiled=True,
+         pred=has_woa,
+     )
+-    wob_task = first_task(bid, WOB0)
+-    wob_second = wob_task + BLOCKS
++    wob_task = first_task(bid, WOB0, blocks)
++    wob_second = wob_task + blocks
+     has_second = wob_second < wob_tasks
+ 
+     def wob_weights():
+diff -ruN reference/stock/amd/mono/attention/device.py source/amd/mono/attention/device.py
+--- a/amd/mono/attention/device.py	2026-11-28 03:26:27.089337995 +0000
++++ b/amd/mono/attention/device.py	2026-11-28 03:26:27.092337968 +0000
+@@ -53,10 +53,10 @@
+     return f"_ZN5aiter{len(name)}{name}E"
+ 
+ 
+-def first_task(bid, base):
++def first_task(bid, base, blocks=BLOCKS):
+     """CTA ``bid``'s first task of a stage placed from CTA ``base``, then every
+     BLOCKS-th."""
+-    return (bid - base % BLOCKS + BLOCKS) % BLOCKS
++    return (bid - base % blocks + blocks) % blocks
+ 
+ 
+ # ----------------------------------------------------------------------------- memory
+diff -ruN reference/stock/amd/mono/common/plan.py source/amd/mono/common/plan.py
+--- a/amd/mono/common/plan.py	2026-11-28 03:26:27.089337995 +0000
++++ b/amd/mono/common/plan.py	2026-11-28 03:26:27.092337968 +0000
+@@ -13,22 +13,27 @@
+ sources, in FlyDSL's JIT cache key)."""
+ 
+ import enum
++import os
+ import functools
+ import hashlib
+ from dataclasses import dataclass, fields
+ from pathlib import Path
+ 
+ # ---------------------------------------------------------------- execution model
+-BLOCKS = 256
++BLOCKS = 256  # K1/front is deliberately fixed
++MAX_BLOCKS = 304  # epoch and runner allocation capacity
++K2_BLOCKS = int(os.environ.get("DSV41_MONO_K2_BLOCKS", "256"))
++if K2_BLOCKS not in (256, 288, 304):
++    raise ValueError("DSV41_MONO_K2_BLOCKS must be 256, 288 or 304")
+ THREADS = 512
+ WAVES = THREADS // 64
+ 
+ 
+-def first_task(bid, base):
++def first_task(bid, base, blocks=BLOCKS):
+     """CTA ``bid``'s first task of a stage placed from CTA ``base`` (any count of
+     CTAs past 0: placements that add task counts run past the grid), then every
+     BLOCKS-th."""
+-    return (bid - base % BLOCKS + BLOCKS) % BLOCKS
++    return (bid - base % blocks + blocks) % blocks
+ 
+ 
+ # ---------------------------------------------------------------- mailbox layouts
+diff -ruN reference/stock/amd/mono/layer.py source/amd/mono/layer.py
+--- a/amd/mono/layer.py	2026-11-28 03:26:27.089337995 +0000
++++ b/amd/mono/layer.py	2026-11-28 03:26:27.092337968 +0000
+@@ -35,9 +35,10 @@
+     rsrc,
+ )
+ from .attention.plan import HIDDEN, WINDOW, Dims, back_scratch, front_scratch
++from .common.arch import GFX942
+ from .common.mx import clamp_fp8
+ from .common.ops import butterfly, fp8_pack4, peer_bases, traced
+-from .common.plan import WAVES, first_task, key_tuple
++from .common.plan import WAVES, MAX_BLOCKS, first_task, key_tuple
+ from .common.sync import Mailbox, preg, publish, sreg
+ from .sources import SOURCES
+ from .stages import moe, seam
+@@ -45,7 +46,7 @@
+ from .stages.moe_shape import EXPERTS, SORT_NETS, TOPK, MoeBuild, route_shape
+ 
+ _STREAM = fx.Stream(None)
+-MAX_TOKENS = 48
++MAX_TOKENS = 96 if GFX942 else 64
+ X_WORDS = HIDDEN // 4
+ X_GROUPS = HIDDEN // 32
+ SLICES = seam.SLICES  # 160
+@@ -57,7 +58,7 @@
+ COUNTERS = ("ugq", "dq")
+ # the epoch buffer, in words: the epoch, a mark a CTA (back.EPOCH_MARKS), then on
+ # lines of their own the MoE's counters
+-EPOCH_COUNTERS = -(-(mb_back.EPOCH_MARKS + BLOCKS) // 64) * 64
++EPOCH_COUNTERS = -(-(mb_back.EPOCH_MARKS + MAX_BLOCKS) // 64) * 64
+ EPOCH_WORDS = EPOCH_COUNTERS + COUNTER_WORDS
+ # A timeline build of K2 stamps the clock into one record of K2_POINTS i64 a
+ # CTA. The attention back uses points 0 .. BACK_POINTS - 1. The FFN seam's
+@@ -89,6 +90,7 @@
+     topk: int = TOPK
+     ug_groups: int = 2
+     swa_width: int = WINDOW
++    blocks: int = BLOCKS  # K2/FFN only; K1 remains 256
+ 
+ 
+ def _moe_key(key: MonoBuild) -> MoeBuild:
+@@ -98,6 +100,7 @@
+         topk=key.topk,
+         tp=key.tp,
+         ug_groups=key.ug_groups,
++        blocks=key.blocks,
+     )
+ 
+ 
+@@ -105,7 +108,7 @@
+     """The FFN launch's symbol parameters. The timeline flag tells a timeline
+     build apart, as in K1's and K2's symbols. The draft's build adds its
+     expert count, so that a profile tells the two FFN launches apart."""
+-    params = dict(s=key.tokens, tp=key.tp, tl=key.timeline)
++    params = dict(s=key.tokens, tp=key.tp, tl=key.timeline, b=key.blocks)
+     if key.experts != EXPERTS:
+         params["e"] = key.experts
+     return params
+@@ -132,7 +135,7 @@
+ 
+ 
+ def _back_key(key: MonoBuild):
+-    return mb_back.BackBuild(key.tokens, key.tp, key.ratio, key.timeline)
++    return mb_back.BackBuild(key.tokens, key.tp, key.ratio, key.timeline, key.blocks)
+ 
+ 
+ def scratch_layout(
+@@ -239,12 +242,14 @@
+     FrontLds = mb_front.front_lds(s, Dims(tp))
+     NORM0 = SLICES  # the norms on the CTAs past the slices: the wqkv waits on them
+     GATE0 = SLICES + s
+-    assert GATE0 + s <= BLOCKS
++    # M49..96 wraps final gate tasks onto slice CTAs after their slices.
++    # The M80 abstract dependency graph must be checked independently.
++    assert GATE0 + s <= BLOCKS + (96 if GFX942 else 32) and s <= MAX_TOKENS
+ 
+     @fx.struct
+     class SeamLds:
+         red: fx.Array[fx.Float32, WAVES * 2 * 64 * 4, 16]
+-        rl: fx.Array[fx.Float32, s * seam.KT, 16]
++        rl: fx.Array[fx.BFloat16 if s > 48 else fx.Float32, s * seam.KT, 16]
+         fl: fx.Array[fx.Float32, seam.MIX * seam.KT, 16]
+ 
+     @fx.union
+@@ -352,6 +357,7 @@
+             "lane": tid % 64,
+             "wave": tid // 64,
+             "rl": sl.rl.ptr,
++            "rl_bf16": s > 48,
+             "fl": sl.fl.ptr,
+             "red": sl.red.ptr,
+             "put": amb.put,
+@@ -515,7 +521,7 @@
+     @fx.struct
+     class SeamLds:
+         red: fx.Array[fx.Float32, WAVES * 2 * 64 * 4, 16]
+-        rl: fx.Array[fx.Float32, s * seam.KT, 16]
++        rl: fx.Array[fx.BFloat16 if s > 48 else fx.Float32, s * seam.KT, 16]
+         fl: fx.Array[fx.Float32, seam.MIX * seam.KT, 16]
+         pl: fx.Array[fx.Float32, s * seam.COLS, 16]
+ 
+@@ -532,6 +538,9 @@
+     launch pair's epoch moved on. ``tl``: K2's timeline record base (a
+     timeline build), stamped from point K2_SEAM_POINT on."""
+     s, tp = key.tokens, key.tp
++    blocks = key.blocks
++    assert blocks in (256, 288, 304)
++    assert s <= 84 or blocks >= 288, 'M85..96 requires K2/FFN grid288 or wider'
+     # The scratch is laid out for the routing and the FP4 groups of the
+     # runner that owns it. K2 runs on the runner of its own layers, the
+     # target's or the DSpark draft's. The FFN launch (``part``) always runs on
+@@ -587,6 +596,7 @@
+         "lane": tid % 64,
+         "wave": tid // 64,
+         "rl": sl.rl.ptr,
++            "rl_bf16": s > 48,
+         "fl": sl.fl.ptr,
+         "red": sl.red.ptr,
+         "pend_lds": sl.pl.ptr,
+@@ -638,16 +648,16 @@
+     # attention, so it stamps its own start here.
+     if const_expr(part is not None):
+         mark(0)
+-    for task in range(first_task(bid, 0), SLICES, BLOCKS):
++    for task in range(first_task(bid, 0, blocks), SLICES, blocks):
+         if const_expr(part is not None):
+             seam.stage_push(ca, task, part)
+         seam.stage_reduce(ca, task)
+         seam.stage_slice(ca, task)
+     mark(K2_SEAM_POINT)
+-    for t in range(first_task(bid, GATE0), s, BLOCKS):
++    for t in range(first_task(bid, GATE0, blocks), s, blocks):
+         seam.stage_gate(ca, t)
+     mark(K2_SEAM_POINT + 1)
+-    for t in range(first_task(bid, NORM0), s, BLOCKS):
++    for t in range(first_task(bid, NORM0, blocks), s, blocks):
+         seam.stage_norm(ca, t, lambda *v: store_normed(normed, *v))
+         publish(cb["put"], cb["xrdy"], t, 1, tid == 0)
+     gpu.barrier()
+@@ -665,11 +675,14 @@
+         for region in COUNTERS:
+             gstore(cb[region].value + fx.Int64(slot * 4), fx.Int32(0), words=1)
+ 
+-    mb_back.epoch_end({"bid": bid, "tid": tid}, a["epoch"], ep, reset)
++    mb_back.epoch_end({"bid": bid, "tid": tid, "blocks": blocks}, a["epoch"], ep, reset)
+ 
+ 
+ def build_mono_k2(key: MonoBuild):
+     s, tp = key.tokens, key.tp
++    blocks = key.blocks
++    assert blocks in (256, 288, 304)
++    assert s <= 84 or blocks >= 288, 'M85..96 requires K2/FFN grid288 or wider'
+     assert 1 <= s <= MAX_TOKENS
+     layout = scratch_layout(s, tp, key.experts, key.topk, key.ug_groups)
+     bkey = _back_key(key)
+@@ -680,7 +693,8 @@
+     SplitLds, GemvLds = BackM["split"], BackM["gemv"]
+     MoeLds = moe.moe_smem(s, rs, False)
+     half = peer_half_bytes(tp)
+-    assert SLICES + 2 * s <= BLOCKS
++    # M49..96 norm tasks wrap onto slice CTAs after their slices.
++    assert SLICES + 2 * s <= blocks + (64 if GFX942 else 32) and s <= MAX_TOKENS
+     SeamLds = _seam_lds(s)
+ 
+     @fx.union
+@@ -692,6 +706,7 @@
+ 
+     name = kernel_symbol(
+         "dsv41_mono_k2",
++        b=blocks,
+         s=s,
+         tp=tp,
+         r=key.ratio,
+@@ -827,7 +842,7 @@
+                 },
+             }
+             c["krdy"] = sreg(scratch, layout["krdy"][0], "krdy")
+-            for t in range(first_task(bid, BLOCKS - s), s, BLOCKS):
++            for t in range(first_task(bid, blocks - s, blocks), s, blocks):
+                 mb_front.stage_kt(ckt, t)
+                 mb_back.publish(c, c["krdy"], t)
+         mb_back.run_back(c, bkey, bid)
+@@ -978,7 +993,7 @@
+             rank,
+             epoch,
+             tl,
+-        ).launch(grid=(BLOCKS,), block=(THREADS,), stream=stream)
++        ).launch(grid=(blocks,), block=(THREADS,), stream=stream)
+ 
+     return launch
+ 
+@@ -991,12 +1006,16 @@
+     unreduced wo_b output, bf16 [S, HIDDEN]): K2's FFN half, the partial pushed
+     to every rank first. It takes a launch pair's epoch, as K2 does."""
+     s, tp = key.tokens, key.tp
++    blocks = key.blocks
++    assert blocks in (256, 288, 304)
++    assert s <= 84 or blocks >= 288, 'M85..96 requires K2/FFN grid288 or wider'
+     assert 1 <= s <= MAX_TOKENS
+     rs = route_shape(_moe_key(key))
+     assert rs.experts // 64 in SORT_NETS
+     MoeLds = moe.moe_smem(s, rs, False)
+     half = peer_half_bytes(tp)
+-    assert SLICES + 2 * s <= BLOCKS
++    # M49..96 norm tasks wrap onto slice CTAs after their slices.
++    assert SLICES + 2 * s <= blocks + (64 if GFX942 else 32) and s <= MAX_TOKENS
+     SeamLds = _seam_lds(s)
+ 
+     @fx.union
+@@ -1145,6 +1164,6 @@
+             rank,
+             epoch,
+             tl,
+-        ).launch(grid=(BLOCKS,), block=(THREADS,), stream=stream)
++        ).launch(grid=(blocks,), block=(THREADS,), stream=stream)
+ 
+     return launch
+diff -ruN reference/stock/amd/mono/runner.py source/amd/mono/runner.py
+--- a/amd/mono/runner.py	2026-11-28 03:26:27.089337995 +0000
++++ b/amd/mono/runner.py	2026-11-28 03:26:27.092337968 +0000
+@@ -25,7 +25,7 @@
+ from .attention.front import FRONT_POINTS
+ from .attention.plan import HEAD_DIM, HIDDEN, KEYS, Q_RANK, WINDOW, Dims
+ from .common.arch import GFX942
+-from .common.plan import BLOCKS
++from .common.plan import BLOCKS, K2_BLOCKS
+ from .layer import (
+     EPOCH_WORDS,
+     K2_POINTS,
+@@ -194,21 +194,28 @@
+         topk: int = TOPK,
+         ug_groups: int = 2,
+         swa_width: int = WINDOW,
++        k2_blocks: int = K2_BLOCKS,
+     ):
+         _ensure_writable_flydsl_cache()
+         from .common.peer_memory import PeerBuffer
+ 
+         self.tp, self.rank = tp, rank
++        assert k2_blocks in (256, 288, 304)
++        assert k2_blocks == 256 or (GFX942 and tp == 4)
++        self.k2_blocks = k2_blocks
++        cus = torch.cuda.get_device_properties(device).multi_processor_count
++        if cus < max(BLOCKS, k2_blocks, 288 if GFX942 else 0):
++            raise ValueError(f"persistent mono needs {max(BLOCKS, k2_blocks, 288 if GFX942 else 0)} CUs; GPU has {cus}")
+         # A timeline runner builds K1 and K2 with clock stamps. Each CTA
+         # writes its stamps into its own record of these buffers (100 MHz
+         # ticks, except the two shader clock points of moe.TL_UG_POINTS), and
+         # a profiling script reads them after a step.
+         self.timeline = timeline
+         self.tl1 = torch.zeros(BLOCKS, FRONT_POINTS, dtype=torch.int64, device=device)
+-        self.tl2 = torch.zeros(BLOCKS, K2_POINTS, dtype=torch.int64, device=device)
++        self.tl2 = torch.zeros(max(k2_blocks, 288) if GFX942 else k2_blocks, K2_POINTS, dtype=torch.int64, device=device)
+         # The FFN launch uses K2's record layout from the seam point on, plus
+         # its own start at point 0.
+-        self.tl3 = torch.zeros(BLOCKS, K2_POINTS, dtype=torch.int64, device=device)
++        self.tl3 = torch.zeros(max(k2_blocks, 288) if GFX942 else k2_blocks, K2_POINTS, dtype=torch.int64, device=device)
+         # the layers it runs: the target's (384 experts, top-6, 128-wide causal SWA
+         # rows) or the DSpark draft's, which has a runner of its own
+         self.experts, self.topk, self.ug_groups = experts, topk, ug_groups
+@@ -273,8 +280,12 @@
+     def supports(tokens: int) -> bool:
+         return 1 <= tokens <= MAX_TOKENS
+ 
++    def effective_k2_blocks(self, tokens: int) -> int:
++        return max(self.k2_blocks, 288) if GFX942 and tokens > 80 else self.k2_blocks
++
+     def kernels(self, tokens: int, ratio: int, fold: bool = True, index: bool = False):
+-        key = (tokens, ratio, fold, index)
++        blocks = self.effective_k2_blocks(tokens)
++        key = (tokens, ratio, fold, index, blocks)
+         if key not in self._kernels:
+             b = MonoBuild(
+                 tokens,
+@@ -287,6 +298,7 @@
+                 topk=self.topk,
+                 ug_groups=self.ug_groups,
+                 swa_width=self.swa_width,
++                blocks=blocks,
+             )
+             # On gfx942, keylist.launch writes an index source's keys between
+             # vLLM's indexer and K2 (forward), so its K2 is the one without
+@@ -296,7 +308,8 @@
+         return self._kernels[key]
+ 
+     def ffn_kernel(self, tokens: int, experts: int, topk: int):
+-        key = (tokens, "ffn", experts, topk)
++        blocks = self.effective_k2_blocks(tokens)
++        key = (tokens, "ffn", experts, topk, blocks)
+         if key not in self._kernels:
+             self._kernels[key] = build_mono_ffn(
+                 MonoBuild(
+@@ -306,6 +319,7 @@
+                     timeline=self.timeline,
+                     experts=experts,
+                     topk=topk,
++                    blocks=blocks,
+                 )
+             )
+         return self._kernels[key]
+diff -ruN reference/stock/amd/mono/stages/moe.py source/amd/mono/stages/moe.py
+--- a/amd/mono/stages/moe.py	2026-11-28 03:26:27.089337995 +0000
++++ b/amd/mono/stages/moe.py	2026-11-28 03:26:27.093337959 +0000
+@@ -44,6 +44,7 @@
+ """
+ 
+ import flydsl.expr as fx
++from .moe_shape import route_index_store, route_index_load
+ from aiter.ops.flydsl.kernels import buffer_ops as bo
+ from flydsl.expr import const_expr, gpu, range_constexpr, rocdl
+ from flydsl.expr import math as fmath
+@@ -483,7 +484,7 @@
+     U, each expert's slot, the picks in slot order (a slot's ascending) and each
+     slot's first position (``RouteShape``).
+ 
+-    A pick a thread, no scan in series: each pick ORs its token's bit into its
++    At most two picks per thread in independent passes: each pick ORs its token's bit into its
+     expert's token bitmap, so an expert's pick count is its bitmap's popcount,
+     a slot's first position the counts of the experts below it (a wave's prefix
+     sum; slots follow the experts ascending), and a pick's rank in its slot the
+@@ -492,8 +493,31 @@
+     s, tid, lane, wave = c["S"], c["tid"], c["lane"], c["wave"]
+     rs = c["rs"]
+     topk, max_u, experts = rs.topk, rs.max_u, rs.experts
++    mask_words = rs.mask_words
+     n = s * topk
+-    assert s <= 32 * MASK_WORDS
++    # Only load_route needs the bitmap. The UG reduction buffer is idle
++    # here; reserve its first 64 words for prefix totals and put the bitmap
++    # after them. load_route ends with a CTA barrier before red is reused.
++    if const_expr(GFX942 and s > 48):
++        mask = fx.inttoptr(
++            fx.PointerType.get(T.i32, fx.AddressSpace.Shared, 4),
++            fx.ptrtoint(c["red"] + 64),
++        )
++    else:
++        mask = tab + rs.mask0
++    assert s <= 32 * mask_words
++    assert n <= 2 * THREADS, 'load_route supports at most two pick passes'
++    assert 64 + mask_words * experts <= (2048 if GFX942 and s > 64 else 4096)
++    if const_expr(rs.compact_route):
++        # Temporary expert->slot mapping, after the full bitmap.
++        # load_route's final barrier ends all use before RED reuse.
++        expert_slots = fx.inttoptr(
++            fx.PointerType.get(T.i32, fx.AddressSpace.Shared, 4),
++            fx.ptrtoint(c["red"] + (64 + mask_words * experts)),
++        )
++        assert 64 + mask_words * experts + experts <= 2048
++    else:
++        expert_slots = tab + rs.expert_slot0
+     # a thread's route words in one poll batch: a pass each was a round trip
+     # each in series past 256 picks (48 rows: 5 us from the last route to the
+     # table); a word past 2n re-reads the last and is not stored
+@@ -503,19 +527,21 @@
+     for i in range_constexpr(len(idxs)):
+         if idxs[i] < 2 * n:
+             fx.ptr_store(got[i][0], tab + idxs[i])
+-    for pas in range_constexpr(0, MASK_WORDS * experts, THREADS):
++    for pas in range_constexpr(0, mask_words * experts, THREADS):
+         idx = plus(pas, tid)
+-        if idx < MASK_WORDS * experts:
+-            fx.ptr_store(fx.Int32(0), tab + (rs.mask0 + idx))
++        if idx < mask_words * experts:
++            fx.ptr_store(fx.Int32(0), mask + idx)
+     gpu.barrier()
+-    if tid < n:
+-        t = tid // topk
+-        eid = fx.ptr_load(tab + (t * 2 * topk + tid % topk))
+-        fx.llvm.atomic_or(
+-            tab + (rs.mask0 + eid * MASK_WORDS + t // 32),
+-            fx.Int32(1) << (t % 32),
+-            syncscope="workgroup",
+-        )
++    for pick_pass in range_constexpr(-(-n // THREADS)):
++        pick = plus(pick_pass * THREADS, tid)
++        if pick < n:
++            t = pick // topk
++            eid = fx.ptr_load(tab + (t * 2 * topk + pick % topk))
++            fx.llvm.atomic_or(
++                mask + (eid * mask_words + t // 32),
++                fx.Int32(1) << (t % 32),
++                syncscope="workgroup",
++            )
+     gpu.barrier()
+     base = 2 * n
+     # a chunk of 64 experts a wave (wave 0 alone through 6 chunks in series
+@@ -527,8 +553,8 @@
+     sums = c["red"]
+     e = lane + 64 * fx.min(wave, chunks - 1)
+     count = fx.Int32(0)
+-    for w in range_constexpr(MASK_WORDS):
+-        word = fx.ptr_load(tab + (rs.mask0 + e * MASK_WORDS + w))
++    for w in range_constexpr(mask_words):
++        word = fx.ptr_load(mask + (e * mask_words + w))
+         count = count + popcount(word)
+     ball = ballot(count != 0)
+     # this chunk's inclusive prefixes, lanes ascending: picks, and pick tiles
+@@ -550,42 +576,45 @@
+     # e afresh: hoisted, its address held a VGPR across the prefix sums (spill)
+     e_at = fresh(e)
+     if wave < chunks:
+-        fx.ptr_store(slot, tab + (rs.expert_slot0 + e_at))
++        fx.ptr_store(slot, expert_slots + e_at)
+         if count != 0:
+             fx.ptr_store(fx.Int32(e), tab + (base + 1 + slot))
+-            fx.ptr_store(first + incl - count, tab + (rs.first0 + slot))
++            route_index_store(tab, rs.first0, slot, first + incl - count, rs.compact_route)
+         if const_expr(rs.multi):
+             # the slot's pick tiles: their first index, and each one's slot
+             tf = tile0 + tincl - tiles
+             if count != 0:
+-                fx.ptr_store(tf, tab + (rs.tile_first0 + slot))
++                route_index_store(tab, rs.tile_first0, slot, tf, rs.compact_route)
+             for j in range_constexpr(rs.slot_tiles):
+                 if j < tiles:
+-                    fx.ptr_store(slot, tab + (rs.tile_slot0 + tf + j))
++                    route_index_store(tab, rs.tile_slot0, tf + j, slot, rs.compact_route)
+     if (wave == chunks - 1) & (lane == 0):
+         n_all = n_u + totals[0]
+         fx.ptr_store(n_all, tab + base)
+-        fx.ptr_store(fx.Int32(n), tab + (rs.first0 + n_all))
++        route_index_store(tab, rs.first0, n_all, fx.Int32(n), rs.compact_route)
+         if const_expr(rs.multi):
+-            fx.ptr_store(tile0 + totals[2], tab + (rs.tile_first0 + n_all))
++            route_index_store(tab, rs.tile_first0, n_all, tile0 + totals[2], rs.compact_route)
+     gpu.barrier()
+-    if tid < n:
+-        t = tid // topk
+-        eid = fx.ptr_load(tab + (t * 2 * topk + tid % topk))
+-        slot = fx.ptr_load(tab + (rs.expert_slot0 + eid))
+-        fx.ptr_store(slot, tab + (base + 1 + max_u + tid))
+-        # the tokens below t that picked this expert: the picks before tid in it
+-        rank = fx.Int32(0)
+-        for w in range_constexpr(MASK_WORDS):
+-            word = fx.ptr_load(tab + (rs.mask0 + eid * MASK_WORDS + w))
+-            lo = t - 32 * w
+-            keep = (lo >= 32).select(
+-                fx.Int32(-1),
+-                (lo > 0).select((fx.Int32(1) << fx.max(lo, 0)) - 1, fx.Int32(0)),
+-            )
+-            rank = rank + popcount(word & keep)
+-        pos = fx.ptr_load(tab + (rs.first0 + slot)) + rank
+-        fx.ptr_store(tid, tab + (rs.order0 + pos))
++    for pick_pass in range_constexpr(-(-n // THREADS)):
++        pick = plus(pick_pass * THREADS, tid)
++        if pick < n:
++            t = pick // topk
++            eid = fx.ptr_load(tab + (t * 2 * topk + pick % topk))
++            slot = fx.ptr_load(expert_slots + eid)
++            if const_expr(not rs.compact_route):
++                fx.ptr_store(slot, tab + (base + 1 + max_u + pick))
++            # the tokens below t that picked this expert: the picks before pick in it
++            rank = fx.Int32(0)
++            for w in range_constexpr(mask_words):
++                word = fx.ptr_load(mask + (eid * mask_words + w))
++                lo = t - 32 * w
++                keep = (lo >= 32).select(
++                    fx.Int32(-1),
++                    (lo > 0).select((fx.Int32(1) << fx.max(lo, 0)) - 1, fx.Int32(0)),
++                )
++                rank = rank + popcount(word & keep)
++            pos = route_index_load(tab, rs.first0, slot, rs.compact_route) + rank
++            route_index_store(tab, rs.order0, pos, pick, rs.compact_route)
+     gpu.barrier()
+ 
+ 
+@@ -670,6 +699,28 @@
+         c["put_words"](c["smc"], t * (sh // 32) + g, [code])
+ 
+ 
++@traced
++def stage_shared_unit_942(c, unit):
++    """One experimental shared (task, token tile) unit on gfx942.
++
++    Every call completes stage_shared's terminal CTA barrier before its LDS
++    x/pair/reduction storage is reused. The even/odd task mailbox protocol is
++    unchanged; BLOCKS=256 and shared_tasks=36 preserve those pairs per pass.
++    This helper expresses two straight-line calls, not a noinline guarantee.
++    """
++    assert GFX942
++    shared_tasks = c["d"].shared_tasks
++    task = unit % shared_tasks
++    t0 = unit // shared_tasks * TILE
++    n = fx.min(fx.Int32(TILE), c["S"] - t0)
++    a = c["args"]
++    gops = gemv_fp8_loads(
++        c, a["sgu"], a["sgu_s"], HIDDEN, task, row_major=True
++    )
++    load_x8_rows(c, "x8", "x8s", c["x8l"], c["x8sl"], lambda j: t0 + j, n)
++    stage_shared(c, task, gops, t0, n)
++
++
+ # ---------------------------------------------------------------- routed ug
+ @traced
+ def gemv_fp4_pair(c, w, ws, e, n_rows, k, rg0, ks, xl, xsl, scale_cols, col):
+@@ -987,7 +1038,7 @@
+     e, part0, first, count = ug_tile_task(c, task)
+     gather_x8r(c, first, count)
+     ug_pass(c, e, part0, first, count, fx.min(lane % 16, count - 1))
+-    nxt = (total > BLOCKS).select(take_ug_task(c) + BLOCKS, total)
++    nxt = (total > c["rs"].blocks).select(take_ug_task(c) + c["rs"].blocks, total)
+     # the epilogue's MID stores done before the flag
+     rocdl.s_waitcnt(vmcnt=0)
+     gpu.barrier()
+@@ -1040,10 +1091,20 @@
+         )
+     for t in range_constexpr(2):
+         slot = ug_red_slot(rs, p, wave % 2, ks, t)
+-        fx.ptr_store(
+-            fx.Vector.from_elements([acc[4 * t + q] for q in range(4)], fx.Float32),
+-            red + (slot * 64 + lane) * 4,
+-        )
++        if const_expr(GFX942 and rs.tokens > 64):
++            # MFMA C lane 16*j+t holds rows 4*j..4*j+3 of
++            # token column t. Only TILE=6 columns feed MID.
++            # Compact each slot from [4][16][4] to [4][6][4].
++            if lane % 16 < TILE:
++                fx.ptr_store(
++                    fx.Vector.from_elements([acc[4 * t + q] for q in range(4)], fx.Float32),
++                    red + (slot * (4 * TILE) + lane // 16 * TILE + lane % 16) * 4,
++                )
++        else:
++            fx.ptr_store(
++                fx.Vector.from_elements([acc[4 * t + q] for q in range(4)], fx.Float32),
++                red + (slot * 64 + lane) * 4,
++            )
+     gpu.barrier()
+     if const_expr(c.get("ug_mark") is not None):
+         c["ug_mark"](1)
+@@ -1316,11 +1377,13 @@
+     rg = 2 * (r % 8)
+     out = []
+     for row in (rg, rg + 1):
+-        at = (16 * (row // 4) + t) * 4 + row % 4
++        compact = rs.tokens > 64
++        columns = TILE if compact else 16
++        at = (columns * (row // 4) + t) * 4 + row % 4
+         out.append(
+             pairwise_sum(
+                 [
+-                    fx.ptr_load(red + ug_red_slot(rs, p, half, ks, tile) * 64 * 4 + at)
++                    fx.ptr_load(red + ug_red_slot(rs, p, half, ks, tile) * (16 * columns) + at)
+                     for ks in range(rs.ug_k_slices)
+                 ]
+             )
+@@ -1773,7 +1836,10 @@
+             if tid < ROWS * nn:
+                 v = row_sum(red, tid % ROWS, tid // ROWS)
+                 at = (j * s + plus(t0, tid // ROWS)) * ROWS + tid % ROWS
+-                fx.ptr_store(bf16_round(v).bitcast(fx.Int32), c["sdl"] + at)
++                if const_expr(GFX942 and s > 48):
++                    fx.ptr_store(bf16_round(v).to(fx.BFloat16), c["sdl16"] + at)
++                else:
++                    fx.ptr_store(bf16_round(v).bitcast(fx.Int32), c["sdl"] + at)
+             gpu.barrier()
+ 
+ 
+@@ -1788,7 +1854,10 @@
+         r = tid % ROWS
+         tl = tid // ROWS
+         t = plus(t0, tl)
+-        shared = fx.ptr_load(c["sdl"] + ((j * s + t) * ROWS + r)).bitcast(fx.Float32)
++        if const_expr(GFX942 and s > 48):
++            shared = fx.ptr_load(c["sdl16"] + ((j * s + t) * ROWS + r)).to(fx.Float32)
++        else:
++            shared = fx.ptr_load(c["sdl"] + ((j * s + t) * ROWS + r)).bitcast(fx.Float32)
+         # aiter's stage 2 adds each bf16(v * w) into a bf16 buffer: a rounding
+         # at every add (its order is the atomics'; here top-k order)
+         routed = fx.Float32(0.0)
+@@ -1926,10 +1995,14 @@
+ def moe_smem(s, rs, timeline):
+     """The MoE stages' LDS (``timeline``: with its own stamp record)."""
+ 
++    assert not (rs.compact_route and timeline), 'M81..96 compact SDL supports timeline=False only'
++
+     @fx.struct
+     class Smem:
+-        # an ug task's partial C: 2 tiles a wave (``ug_red_slot``)
+-        red: fx.Array[fx.Float32, 2 * WAVES * 64 * 4, 16]
++        # M65..96 packs UG to six token columns (1536 words).
++        # Router/shared GEMVs still need all 2048 words.
++        # Both layouts keep every retained partial in FP32.
++        red: fx.Array[fx.Float32, (WAVES * 64 * 4 if GFX942 and s > 64 else 2 * WAVES * 64 * 4), 16]
+         tab: fx.Array[fx.Int32, rs.tab_words, 16]
+         # The 16 rows of each token of one token tile: the shared stage's
+         # silu x up (``smid_quant``) and the combine's sums (``down_combine``).
+@@ -1963,7 +2036,10 @@
+     shared_xsl = rows * lds_row(d.sh_inter // 32)
+     # Two down tasks' at most. A pick's 16 rows take 16 f32 words, or 8 words
+     # of bf16 pairs on gfx942 (``contrib_store_942``).
+-    contrib = 2 * rs.picks * (8 if GFX942 else 16)
++    # Lossless compact route indices restore both SDL/contribution slots.
++    # M<=80 retains the original two-task SDL layout.
++    down_slots = 2
++    contrib = down_slots * rs.picks * (8 if GFX942 else 16)
+     offsets = {
+         "x8l": 0,
+         "x8sl": x8,
+@@ -1978,7 +2054,7 @@
+     words = {
+         "shared": x8 + groups,
+         "ug": wsl + x8 + groups,
+-        "down": wsl + shared_xl + shared_xsl + contrib + 2 * s * ROWS,
++        "down": wsl + shared_xl + shared_xsl + contrib + down_slots * s * ROWS // (2 if GFX942 and s > 48 else 1),
+     }
+     return {"offsets": offsets, "words": {"all": max(words.values())}}
+ 
+@@ -2015,6 +2091,13 @@
+     }
+     for name, off in stage_lds(s, rs)["offsets"].items():
+         c[name] = lds.stage.ptr + off
++    if GFX942 and s > 48:
++        # Shared down results were already bf16-rounded; keep them as bf16
++        # in LDS instead of widening each value to a full f32 word.
++        c["sdl16"] = fx.inttoptr(
++            fx.PointerType.get(T.bf16, fx.AddressSpace.Shared, 2),
++            fx.ptrtoint(c["sdl"]),
++        )
+     for region, (off, _) in layout.items():
+         c[region] = sreg(scratch, off, region)
+     return c
+@@ -2026,6 +2109,8 @@
+     ``c["tl_mark"]``, when set, stores a stamp at a point of the launch's own
+     timeline record instead (K2's, ``layer.run_ffn``)."""
+     s, tid = key.tokens, c["tid"]
++    blocks = key.blocks
++    assert c["rs"].blocks == blocks
+     mark = c.get("tl_mark")
+     timeline = key.timeline or mark is not None
+     ug_in_point = tl0 + 1 + len(TL_STAGES)
+@@ -2050,40 +2135,55 @@
+     route0, shared0 = c["rs"].route0, c["rs"].shared0
+     shared_tasks = c["d"].shared_tasks
+     ug_tasks = c["rs"].max_u * c["rs"].ug_parts
+-    for t in range(first_task(bid, XQ0), s, BLOCKS):
++    for t in range(first_task(bid, XQ0, blocks), s, blocks):
+         await_x(c, [t])
+         stage_xq(c, t)
+         publish(c["put"], c["x8rdy"], t, 1, tid == 0)
+     stamp(timeline, tls, tid, tl0 + 1)
+     multi = len(token_tiles(s)) > 1
+-    for task in range(first_task(bid, c["rs"].router0), router_tasks, BLOCKS):
++    for task in range(first_task(bid, c["rs"].router0, blocks), router_tasks, blocks):
+         await_x(c, list(range(s)))
+         stage_router(c, task)
+     stamp(timeline, tls, tid, tl0 + 2)
+-    for t in range(first_task(bid, route0), s, BLOCKS):
++    for t in range(first_task(bid, route0, blocks), s, blocks):
+         stage_route(c, t)
+     stamp(timeline, tls, tid, tl0 + 3)
+     c["xl"], c["xsl"] = c["x8l"], c["x8sl"]
+-    # a CTA's one shared unit (task, token tile) at most: straight-line code,
+-    # whose tile loads LLVM does not hoist into one live set as it would out of
+-    # a task loop (spills). A task's tiles in series on one CTA put three tiles'
+-    # latency on the path down waits on (the weights read again a tile: L2 hits)
+-    assert c["rs"].shared_units <= BLOCKS
+-    unit = first_task(bid, shared0)
+-    if unit < c["rs"].shared_units:
+-        # the gate weights in flight before x's wait
+-        a = c["args"]
+-        gops = gemv_fp8_loads(
+-            c, a["sgu"], a["sgu_s"], HIDDEN, unit % shared_tasks, row_major=True
+-        )
+-        if const_expr(not multi):
+-            load_x8_rows(c, "x8", "x8s", c["x8l"], c["x8sl"], lambda j: j, s)
+-            stage_shared(c, unit, gops, 0, s)
+-        else:
+-            t0 = unit // shared_tasks * TILE
+-            n = fx.min(fx.Int32(TILE), s - t0)
+-            load_x8_rows(c, "x8", "x8s", c["x8l"], c["x8sl"], lambda j: t0 + j, n)
+-            stage_shared(c, unit % shared_tasks, gops, t0, n)
++    if const_expr(c["rs"].shared_units <= blocks):
++        # a CTA's one shared unit (task, token tile) at most: straight-line code,
++        # whose tile loads LLVM does not hoist into one live set as it would out of
++        # a task loop (spills). A task's tiles in series on one CTA put three tiles'
++        # latency on the path down waits on (the weights read again a tile: L2 hits)
++        assert c["rs"].shared_units <= blocks
++        unit = first_task(bid, shared0, blocks)
++        if unit < c["rs"].shared_units:
++            # the gate weights in flight before x's wait
++            a = c["args"]
++            gops = gemv_fp8_loads(
++                c, a["sgu"], a["sgu_s"], HIDDEN, unit % shared_tasks, row_major=True
++            )
++            if const_expr(not multi):
++                load_x8_rows(c, "x8", "x8s", c["x8l"], c["x8sl"], lambda j: j, s)
++                stage_shared(c, unit, gops, 0, s)
++            else:
++                t0 = unit // shared_tasks * TILE
++                n = fx.min(fx.Int32(TILE), s - t0)
++                load_x8_rows(c, "x8", "x8s", c["x8l"], c["x8sl"], lambda j: t0 + j, n)
++                stage_shared(c, unit % shared_tasks, gops, t0, n)
++    else:
++        # Experimental gfx942 M43..48 path: 288 units on the same resident
++        # 256-CTA grid. Keep the established <=42 path above unchanged.
++        assert GFX942 and 43 <= s <= 96
++        assert c["rs"].shared_units <= 2 * blocks
++        unit = first_task(bid, shared0, blocks)
++        if unit < c["rs"].shared_units:
++            stage_shared_unit_942(c, unit)
++        # A separate, explicitly bounded second unit. No runtime task loop,
++        # and no second unit's weights prefetched across the first epilogue.
++        # LLVM register lifetimes/spills must still be checked after compile.
++        second = unit + blocks
++        if second < c["rs"].shared_units:
++            stage_shared_unit_942(c, second)
+     stamp(timeline, tls, tid, tl0 + 4)
+     c["xl"], c["xsl"] = c["x8rl"], c["x8rsl"]
+     if const_expr(multi):
+@@ -2094,13 +2194,13 @@
+         load_route(c, c["tab"])
+         n_tiles = c["rs"].tile_first(c["tab"], c["rs"].n_union(c["tab"], s))
+         ug_total = mplan.ug_tasks(n_tiles, c["rs"].ug_parts)
+-        task = first_task(bid, c["rs"].ug0)
++        task = first_task(bid, c["rs"].ug0, blocks)
+         while task < ug_total:
+             task = stage_ug_tile(c, task, ug_total)
+     else:
+         # one token tile: every task placed (its x in LDS once a CTA)
+         loaded = fx.Int32(0)
+-        for task in range(first_task(bid, c["rs"].ug0), ug_tasks, BLOCKS):
++        for task in range(first_task(bid, c["rs"].ug0, blocks), ug_tasks, blocks):
+             if loaded == 0:
+                 # X8R (ready long before the routing) first: after the routing
+                 # lands only its own poll remains
+@@ -2112,23 +2212,23 @@
+             loaded = fx.Int32(1)
+             stage_ug(c, task)
+     stamp(timeline, tls, tid, tl0 + 5)
+-    assert BLOCKS < DOWN_TASKS <= 2 * BLOCKS
++    assert blocks < DOWN_TASKS <= 2 * blocks
+     # the route table is in LDS already past one token tile (every CTA loads it
+     # for the ug queue) or when every CTA ran an ug iteration (more ug task
+     # slots than CTAs), whose first loads it; else load it
+-    if const_expr(not multi and ug_tasks <= BLOCKS):
++    if const_expr(not multi and ug_tasks <= blocks):
+         load_route(c, c["tab"])
+-    # every CTA its tile; the first DOWN_TASKS - BLOCKS to get here an extra
++    # every CTA its tile; the first DOWN_TASKS - blocks to get here an extra
+     # one too: the CTAs whose ug ended first (by bid, those ending last held
+     # two tiles and ended the stage)
+-    down_task = first_task(bid, DOWN0)
++    down_task = first_task(bid, DOWN0, blocks)
+     rank = take_down_rank(c)
+-    if rank < DOWN_TASKS - BLOCKS:
+-        stage_down(c, [down_task, BLOCKS + rank])
++    if rank < DOWN_TASKS - blocks:
++        stage_down(c, [down_task, blocks + rank])
+     else:
+         stage_down(c, [down_task])
+     stamp(timeline, tls, tid, tl0 + 6)
+-    for task in range(first_task(bid, RED0), RED_TASKS, BLOCKS):
++    for task in range(first_task(bid, RED0, blocks), RED_TASKS, blocks):
+         stage_reduce(c, task)
+     stamp(timeline, tls, tid, tl0 + 7)
+ 
+diff -ruN reference/stock/amd/mono/stages/moe_shape.py source/amd/mono/stages/moe_shape.py
+--- a/amd/mono/stages/moe_shape.py	2026-11-28 03:26:27.090337986 +0000
++++ b/amd/mono/stages/moe_shape.py	2026-11-28 03:26:27.093337959 +0000
+@@ -11,6 +11,9 @@
+ from dataclasses import dataclass, field
+ 
+ import flydsl.expr as fx
++from flydsl.expr.typing import T
++
++from vllm.models.deepseek_v41.amd.mono.common.arch import GFX942
+ 
+ from vllm.models.deepseek_v41.amd.mono.common.plan import BLOCKS, WAVES
+ from vllm.models.deepseek_v41.amd.mono.stages import moe_plan as mplan
+@@ -53,6 +56,7 @@
+     timeline: bool = field(default=False, metadata={"sym": "tl"})
+     # FP4 groups an ug task (``RouteShape.ug_groups``)
+     ug_groups: int = 2
++    blocks: int = BLOCKS
+ 
+ 
+ @dataclass(frozen=True)
+@@ -73,6 +77,11 @@
+     # closer together: faster at the draft's widths (40 rows -4 us), slower at
+     # the target's (48 rows +3 us; the runners pick)
+     ug_groups: int = 2
++    blocks: int = BLOCKS
++
++    @property
++    def compact_route(self) -> bool:
++        return GFX942 and self.tokens > 80
+ 
+     @property
+     def dims(self) -> Dims:
+@@ -103,7 +112,7 @@
+         tile, as many as one round of CTAs holds (a CTA running two serialized
+         them: the route waited on the 32 that did at 48 rows)."""
+         per_group = self.experts // ROWS * ROUTER_PARTS
+-        groups = max(1, min(len(token_tiles(self.tokens)), BLOCKS // per_group))
++        groups = max(1, min(len(token_tiles(self.tokens)), self.blocks // per_group))
+         tokens = -(-self.tokens // groups)
+         assert (groups - 1) * tokens < self.tokens
+         return groups, tokens
+@@ -142,6 +151,8 @@
+ 
+     @property
+     def tab_words(self) -> int:
++        if self.compact_route:
++            return self.tile_slot0 + -(-self.max_tiles // 2)
+         return self.tile_slot0 + self.max_tiles if self.multi else self.queue0 + 1
+ 
+     @property
+@@ -169,12 +180,22 @@
+     @property
+     def tile_slot0(self) -> int:
+         """Past one token tile: each pick tile's slot of U."""
++        if self.compact_route:
++            return self.tile_first0 + -(-(self.max_u + 1) // 2)
+         return self.tile_first0 + self.max_u + 1
+ 
+     @property
++    def mask_words(self) -> int:
++        """An expert's bitmap width; preserve the M<=64 layouts."""
++        return max(MASK_WORDS, -(-self.tokens // 32))
++
++    @property
+     def queue0(self) -> int:
+         """The ug task this CTA took from the queue (``take_ug_task``)."""
+-        return self.mask0 + MASK_WORDS * self.experts
++        if self.compact_route:
++            return self.first0 + -(-(self.max_u + 1) // 2)
++        # M49..80 builds the bitmap in the reduction scratch, not tab.
++        return self.mask0 + (0 if self.tokens > 48 else self.mask_words * self.experts)
+ 
+     @property
+     def expert_slot0(self) -> int:
+@@ -184,11 +205,17 @@
+     @property
+     def order0(self) -> int:
+         """The picks (t topk + k) in slot order, a slot's ascending."""
++        if self.compact_route:
++            # Keep raw route, count and union Int32. Delete dead
++            # pick->slot, and move expert_slot to temporary RED.
++            return 2 * self.picks + 1 + self.max_u
+         return self.expert_slot0 + self.experts
+ 
+     @property
+     def first0(self) -> int:
+         """Each slot's first position in the pick order, then the pick count."""
++        if self.compact_route:
++            return self.order0 + -(-self.picks // 2)
+         return self.order0 + self.picks
+ 
+     @property
+@@ -202,6 +229,17 @@
+         one token tile a task takes one pick tile of TILE picks."""
+         return min(self.tokens, TILE)
+ 
++    def index_ptr(self, tab, word_offset):
++        return fx.inttoptr(
++            fx.PointerType.get(T.i16, fx.AddressSpace.Shared, 2),
++            fx.ptrtoint(tab + word_offset),
++        )
++
++    def load_index(self, tab, word_offset, index):
++        if self.compact_route:
++            return fx.ptr_load(self.index_ptr(tab, word_offset) + index).to(fx.Int32)
++        return fx.ptr_load(tab + (word_offset + index))
++
+     def route_w(self, tab, s, t, k):
+         return fx.ptr_load(tab + (t * 2 * self.topk + self.topk + k)).bitcast(
+             fx.Float32
+@@ -219,17 +257,32 @@
+         return fx.ptr_load(tab + (2 * s * self.topk + 1 + u))
+ 
+     def slot_first(self, tab, u):
+-        return fx.ptr_load(tab + (self.first0 + u))
++        return self.load_index(tab, self.first0, u)
+ 
+     def pick_at(self, tab, i):
+-        return fx.ptr_load(tab + (self.order0 + i))
++        return self.load_index(tab, self.order0, i)
+ 
+     def tile_first(self, tab, u):
+-        return fx.ptr_load(tab + (self.tile_first0 + u))
++        return self.load_index(tab, self.tile_first0, u)
+ 
+     def tile_slot(self, tab, i):
+-        return fx.ptr_load(tab + (self.tile_slot0 + i))
++        return self.load_index(tab, self.tile_slot0, i)
+ 
+ 
+ def route_shape(key: MoeBuild) -> RouteShape:
+-    return RouteShape(key.experts, key.topk, key.tokens, key.tp, key.ug_groups)
++    return RouteShape(key.experts, key.topk, key.tokens, key.tp, key.ug_groups, key.blocks)
++
++
++def route_index_store(tab, word_offset, index, value, compact):
++    if compact:
++        ptr = fx.inttoptr(fx.PointerType.get(T.i16, fx.AddressSpace.Shared, 2), fx.ptrtoint(tab + word_offset))
++        fx.ptr_store(value.to(fx.Int16), ptr + index)
++    else:
++        fx.ptr_store(value, tab + (word_offset + index))
++
++
++def route_index_load(tab, word_offset, index, compact):
++    if compact:
++        ptr = fx.inttoptr(fx.PointerType.get(T.i16, fx.AddressSpace.Shared, 2), fx.ptrtoint(tab + word_offset))
++        return fx.ptr_load(ptr + index).to(fx.Int32)
++    return fx.ptr_load(tab + (word_offset + index))
+diff -ruN reference/stock/amd/mono/stages/seam.py source/amd/mono/stages/seam.py
+--- a/amd/mono/stages/seam.py	2026-11-28 03:26:27.090337986 +0000
++++ b/amd/mono/stages/seam.py	2026-11-28 03:26:27.093337959 +0000
+@@ -37,6 +37,7 @@
+     bf_hi,
+     bf_lo,
+     butterfly,
++    fresh,
+     hw_exp2,
+     hw_rcp,
+     hw_rsq,
+@@ -126,7 +127,7 @@
+         for d in range_constexpr(2):
+             acc = fx.Float32(0.0)
+             for h in range_constexpr(HC):
+-                rb = fx.ptr_load(rl + (t * KT + h * COLS + cc + d))
++                rb = fx.ptr_load(rl + (t * KT + h * COLS + cc + d)).to(fx.Float32)
+                 acc = acc + ld_f32(a["pre_in"], t * HC + h) * rb
+             outs.append(acc)
+         c["put_bf"](c["lin"], t * HIDDEN + c0 + cc, outs)
+@@ -166,7 +167,26 @@
+         # mix projection all read
+         v = bf16_round(fma(cm[HC - 1], r[HC - 1], v))
+     bo.buffer_store(v.to(fx.BFloat16), rsrc(a["res_out"]), (t * HC + o) * HIDDEN + col)
+-    fx.ptr_store(v, c["rl"] + (t * KT + o * COLS + e % COLS))
++    # R_new was already rounded to bf16 above (or loaded as bf16).
++    # The M49..64 candidate stores those exact values in bf16 LDS.
++    if const_expr(c.get("rl_bf16", False)):
++        fx.ptr_store(v.to(fx.BFloat16), c["rl"] + (t * KT + o * COLS + e % COLS))
++    else:
++        fx.ptr_store(v, c["rl"] + (t * KT + o * COLS + e % COLS))
++
++
++@traced
++def slice_rounds_fresh(tid, n, load, use, batch=4):
++    """Bound address CSE to one prefetch group; preserve load/use order."""
++    rounds = -(-n // THREADS)
++    for b0 in range_constexpr(0, rounds, batch):
++        group_tid = fresh(tid)
++        idx = range(b0, min(b0 + batch, rounds))
++        got = [load(fx.min(group_tid + THREADS * i, n - 1)) for i in idx]
++        for i, g in zip(idx, got):
++            v = group_tid + THREADS * i
++            if v < n:
++                use(v, g)
+ 
+ 
+ @traced
+@@ -177,12 +197,20 @@
+     rl, fl = c["rl"], c["fl"]
+     a = c["args"]
+     c0 = task * COLS
+-    batched_rounds(
+-        tid,
+-        s * KT,
+-        lambda e: slice_loads(c, c0, e),
+-        lambda e, got: slice_row(c, c0, e, got),
+-    )
++    if const_expr(s > 64):
++        slice_rounds_fresh(
++            tid,
++            s * KT,
++            lambda e: slice_loads(c, c0, e),
++            lambda e, got: slice_row(c, c0, e, got),
++        )
++    else:
++        batched_rounds(
++            tid,
++            s * KT,
++            lambda e: slice_loads(c, c0, e),
++            lambda e, got: slice_row(c, c0, e, got),
++        )
+     for i in range_constexpr((MIX * KT + THREADS - 1) // THREADS):
+         e = tid + THREADS * i
+         if e < MIX * KT:
+@@ -198,12 +226,13 @@
+     # products rounded, summed in order (the Triton collapse, no contraction);
+     # two columns a thread, one bf16 pair a mailbox store
+     for pas in range_constexpr(0, s * COLS // 2, THREADS):
+-        slice_input(c, task, plus(pas, tid))
++        local_tid = fresh(tid) if const_expr(s > 64) else tid
++        slice_input(c, task, plus(pas, local_tid))
+     # sum of squares: token t on wave t % WAVES, two columns a lane
+     for t in range_constexpr(s):
+         if wave == t % WAVES:
+-            x0 = fx.ptr_load(rl + (t * KT + 2 * lane))
+-            x1 = fx.ptr_load(rl + (t * KT + 2 * lane + 1))
++            x0 = fx.ptr_load(rl + (t * KT + 2 * lane)).to(fx.Float32)
++            x1 = fx.ptr_load(rl + (t * KT + 2 * lane + 1)).to(fx.Float32)
+             sq = butterfly(x0 * x0 + x1 * x1, (32, 16, 8, 4, 2, 1))
+             if lane == 0:
+                 c["put"](c["pmix"], (task * s + t) * PART + MIX, sq)
+@@ -223,7 +252,7 @@
+     cs = [fx.Vector.filled(4, 0.0, fx.Float32) for _ in range(2)]
+     for kk in range_constexpr(kw // 4):
+         colk = wave * kw + lane // 16 + 4 * kk
+-        b = fx.ptr_load(rl + (tok * KT + colk))
++        b = fx.ptr_load(rl + (tok * KT + colk)).to(fx.Float32)
+         for h in range_constexpr(2):
+             row = h * 16 + lane % 16
+             av = fx.ptr_load(fl + (fx.min(row, MIX - 1) * KT + colk))
+@@ -369,7 +398,8 @@
+     ``pend_lds``."""
+     s, tid = c["S"], c["tid"]
+     for pas in range_constexpr(0, s * COLS // 2, THREADS):
+-        reduce_attn_pair(c, task, plus(pas, tid))
++        local_tid = fresh(tid) if const_expr(s > 64) else tid
++        reduce_attn_pair(c, task, plus(pas, local_tid))
+     gpu.barrier()
+ 
+ 
+@@ -400,7 +430,8 @@
+     ATTN region: the pairs ``stage_reduce`` polls, as the bits vLLM wrote."""
+     s, tid, tp = c["S"], c["tid"], c["d"].tp
+     for pas in range_constexpr(0, s * COLS // 2, THREADS):
+-        idx = plus(pas, tid)
++        local_tid = fresh(tid) if const_expr(s > 64) else tid
++        idx = plus(pas, local_tid)
+         if idx < s * COLS // 2:
+             t = idx // (COLS // 2)
+             col = task * COLS + 2 * (idx % (COLS // 2))
+diff -ruN reference/stock/amd/mono_decode.py source/amd/mono_decode.py
+--- a/amd/mono_decode.py	2026-11-28 03:26:27.090337986 +0000
++++ b/amd/mono_decode.py	2026-11-28 03:26:27.093337959 +0000
+@@ -55,14 +55,12 @@
+ RECORD = 584  # an fp8_ds_mla KV record: 576 data bytes, 8 scale bytes
+ SWA_WIDTH = 128  # a causal decode token's window slots
+ MAX_ROWS = 48  # the kernels' step rows at most: 8 requests x (1 + 5 DSpark drafts)
+-# A gfx942 workgroup has 64 KB of LDS, not 160 KB as on gfx950. Its kernels
+-# take a step's tokens 6 at a time (``mono.stages.gemv.TILE``), and at TP 4 they
+-# take up to 42 rows, 7 requests with 5 DSpark drafts each. With 5 drafts vLLM
+-# captures FULL CUDA graphs of 6, 12, 18, 24, 36 and 42 rows, so a step of 5
+-# requests runs padded to 36 rows. At 48 rows the shared expert has 8 token
+-# tiles of 36 tasks each, 288 units, and the MoE runs one unit a CTA on 256
+-# CTAs. A larger step runs vLLM's path.
+-MAX_ROWS_GFX942 = 42
++# Experimental gfx942 M48 path: retain TILE6 and the resident 256-CTA grid.
++# Stock mono permits 42 rows (252 shared units). Rows 43..48 need 288 units;
++# mono.stages.moe runs a second shared unit on 32 CTAs before their UG work.
++# MAX_TOKENS and peer/scratch capacities already allow 48. Full-kernel
++# compilation, numerics and GPU performance remain to be validated.
++MAX_ROWS_GFX942 = 96
+ # FP4 groups of an ug task: the draft's 128-expert unions are small
+ DRAFT_UG_GROUPS = 1
+ # The kernels' ISA: CDNA4 (gfx950) scaled MFMA and MX formats, or CDNA3
+@@ -114,7 +112,21 @@
+         from vllm.models.deepseek_v41.amd.mono.runner import MAX_TOKENS, DSV41MonoLayer
+ 
+         assert MAX_TOKENS >= MAX_ROWS, MAX_TOKENS
+-        _runner = DSV41MonoLayer(
++        from vllm.models.deepseek_v41.amd.mono.common.arch import GFX942
++
++        # This is caller dispatch policy; the mono kernel sources are unchanged.
++        class TargetGrid304(DSV41MonoLayer):
++            def effective_k2_blocks(self, tokens):
++                blocks = super().effective_k2_blocks(tokens)
++                if GFX942 and tokens > 80:
++                    if self.timeline:
++                        raise ValueError("SDL304 high-M requires timeline=False")
++                    return max(blocks, 304)
++                return blocks
++
++        if GFX942 and torch.cuda.get_device_properties(device).multi_processor_count < 304:
++            raise ValueError("SDL304 target mono requires 304 compute units")
++        _runner = TargetGrid304(
+             get_tensor_model_parallel_world_size(),
+             get_tensor_model_parallel_rank(),
+             get_tp_group().cpu_group,
+@@ -360,7 +372,7 @@
+             why = _unsupported_moe(layer, vllm_config)
+         if why is None:
+             try:
+-                from vllm.models.deepseek_v41.amd.mono.runner import BLOCKS
++                from vllm.models.deepseek_v41.amd.mono.runner import BLOCKS, K2_BLOCKS
+             except ImportError as err:
+                 why = f"needs FlyDSL and AITER's FlyDSL helpers ({err})"
+             else:
+@@ -369,8 +381,8 @@
+                 # every CTA of a launch stays resident: a partitioned GPU deadlocks
+                 cus = _compute_units()
+                 target, gpu = target_arch(), _gpu_arch()
+-                if cus < BLOCKS:
+-                    why = f"needs {BLOCKS} compute units, the GPU has {cus}"
++                if cus < max(BLOCKS, K2_BLOCKS):
++                    why = f"needs {max(BLOCKS, K2_BLOCKS)} compute units, the GPU has {cus}"
+                 elif target != gpu:
+                     # FlyDSL compiles the kernels for the ARCH environment
+                     # variable when it is set, while the choice of the gfx942

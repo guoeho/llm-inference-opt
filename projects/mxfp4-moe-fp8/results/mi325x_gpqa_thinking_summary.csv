@@ -1,0 +1,4 @@
+route,rounds_measured,rounds_expected,questions_scored,accuracy_mean_pct,accuracy_sample_sd_pp
+strong_a16,3,3,594,89.057239,0.771477
+exact_fp8,3,3,594,88.720539,1.773679
+packed_int4,3,3,594,89.057239,1.542955

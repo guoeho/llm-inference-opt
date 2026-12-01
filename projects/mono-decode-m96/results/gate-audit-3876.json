@@ -1,0 +1,274 @@
+{
+  "status": "independent_raw_audit_passed",
+  "GPU_executed_by_audit": false,
+  "job_id": "3876",
+  "source_snapshot_sha256": "43615db0a70412d704e5ff5ef968e933442ff2b733d7fe121f37953835387617",
+  "immutable_files_checked": 299,
+  "source_digests": {
+    "gate304/parent": "b67eb5b178a77d1af8241a716d74a172e22fffa7b2d19bb37ab3be2bfea20bf2",
+    "gate304/candidate": "671f18ed3cc99185e77b6a6a5326fe3a46988e33bfac91599afcfd6e9de756b3",
+    "timing288/parent": "b67eb5b178a77d1af8241a716d74a172e22fffa7b2d19bb37ab3be2bfea20bf2",
+    "timing288/candidate": "671f18ed3cc99185e77b6a6a5326fe3a46988e33bfac91599afcfd6e9de756b3",
+    "timing304/parent": "b67eb5b178a77d1af8241a716d74a172e22fffa7b2d19bb37ab3be2bfea20bf2",
+    "timing304/candidate": "671f18ed3cc99185e77b6a6a5326fe3a46988e33bfac91599afcfd6e9de756b3"
+  },
+  "allocation": {
+    "slurm_job_gpus": "2,3,4,5",
+    "gpu_devices": [
+      "/dev/dri/renderD144",
+      "/dev/dri/renderD152",
+      "/dev/dri/renderD160",
+      "/dev/dri/renderD168"
+    ],
+    "job_id": "3876"
+  },
+  "gate_tensor_byte_comparisons": 480,
+  "route_payloads_reloaded": 952,
+  "hot6_high_M_payloads_third_bitmap_word_verified": 104,
+  "graph_epoch_records": [
+    {
+      "mode": "normal",
+      "role": "parent",
+      "rank": 0,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "normal",
+      "role": "candidate",
+      "rank": 0,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "normal",
+      "role": "parent",
+      "rank": 1,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "normal",
+      "role": "candidate",
+      "rank": 1,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "normal",
+      "role": "parent",
+      "rank": 2,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "normal",
+      "role": "candidate",
+      "rank": 2,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "normal",
+      "role": "parent",
+      "rank": 3,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "normal",
+      "role": "candidate",
+      "rank": 3,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "skew",
+      "role": "parent",
+      "rank": 0,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "skew",
+      "role": "candidate",
+      "rank": 0,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "skew",
+      "role": "parent",
+      "rank": 1,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "skew",
+      "role": "candidate",
+      "rank": 1,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "skew",
+      "role": "parent",
+      "rank": 2,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "skew",
+      "role": "candidate",
+      "rank": 2,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    },
+    {
+      "mode": "skew",
+      "role": "parent",
+      "rank": 3,
+      "before": 60,
+      "after": 3060,
+      "expected_delta": 3000,
+      "actual_delta": 3000
+    },
+    {
+      "mode": "skew",
+      "role": "candidate",
+      "rank": 3,
+      "before": 54,
+      "after": 1254,
+      "expected_delta": 1200,
+      "actual_delta": 1200
+    }
+  ],
+  "timing_records": 20,
+  "timing_saved_tensors_reloaded": 100,
+  "groups": {
+    "SERIAL288/M80": {
+      "samples_us": [
+        570.2811431884766,
+        578.729133605957,
+        571.3107299804688,
+        572.3027038574219,
+        576.3531112670898,
+        575.0907135009766,
+        570.8475875854492,
+        577.0963287353516,
+        571.3763046264648,
+        576.0259246826172
+      ],
+      "mean_us": 573.9413681030273,
+      "median_us": 573.6967086791992,
+      "P90_us": 577.0963287353516
+    },
+    "SERIAL288/M96": {
+      "samples_us": [
+        694.0148162841797,
+        695.2394866943359,
+        694.6076202392578,
+        692.8627014160156,
+        694.3363952636719,
+        693.7347412109375,
+        695.6931304931641,
+        697.5418853759766,
+        696.4347076416016,
+        697.3939514160156
+      ],
+      "mean_us": 695.1859436035156,
+      "median_us": 694.9235534667969,
+      "P90_us": 697.3939514160156
+    },
+    "SDL288/M80": {
+      "samples_us": [
+        572.6635360717773,
+        572.1651458740234,
+        571.2163162231445,
+        576.7859268188477,
+        568.3371734619141,
+        575.2787017822266,
+        572.0603179931641,
+        571.9747543334961,
+        577.5811004638672,
+        578.5723114013672
+      ],
+      "mean_us": 573.6635284423828,
+      "median_us": 572.4143409729004,
+      "P90_us": 577.5811004638672
+    },
+    "SDL288/M96": {
+      "samples_us": [
+        623.2144165039062,
+        622.0072174072266,
+        624.8519897460938,
+        626.4751815795898,
+        625.5344009399414,
+        624.5207977294922,
+        625.5960083007812,
+        627.2903823852539,
+        624.2647933959961,
+        626.0720062255859
+      ],
+      "mean_us": 624.9827194213867,
+      "median_us": 625.1931953430176,
+      "P90_us": 626.4751815795898
+    },
+    "SDL304/M96": {
+      "samples_us": [
+        620.0304412841797,
+        623.4080123901367,
+        618.0168914794922,
+        623.0023956298828,
+        622.3839950561523,
+        620.336799621582,
+        618.0064392089844,
+        622.4679946899414,
+        619.9200439453125,
+        624.7784042358398
+      ],
+      "mean_us": 621.2351417541504,
+      "median_us": 621.3603973388672,
+      "P90_us": 623.4080123901367
+    }
+  },
+  "median_latency_reduction_pct": {
+    "SDL288_vs_SERIAL288/M80": 0.22352711579105566,
+    "SDL288_vs_SERIAL288/M96": 10.034248771093202,
+    "SDL304_vs_SDL288/M96": 0.6130581766884857
+  },
+  "E2E_claim": false,
+  "limits": [
+    "Synthetic FFN latency with random weights; sequential source processes may drift.",
+    "100graph total epoch verified; output equality tested by frozen adapter at replay50/100, not saved/compared every replay.",
+    "Hot6 bitmap independently rebuilt from device route payload, not a dump of LDS bitmap."
+  ]
+}

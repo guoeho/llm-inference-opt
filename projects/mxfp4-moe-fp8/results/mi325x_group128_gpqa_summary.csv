@@ -1,0 +1,4 @@
+route,rounds,questions_per_round,accuracy_mean_pct,accuracy_sample_std_pp
+strong_a16,5,198,78.58585858585859,0.8451111379132077
+exact_fp8_token,5,198,75.95959595959596,2.0390534584026616
+exact_fp8_group128,5,198,77.67676767676768,2.124816562420468

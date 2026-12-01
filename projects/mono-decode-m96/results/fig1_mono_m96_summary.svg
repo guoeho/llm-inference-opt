@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+  .title { font-size: 14px; font-weight: 700; }
+  .subtitle { font-size: 11px; fill: #6b7280; }
+  .axis { stroke: #9ca3af; stroke-width: 1; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 11px; fill: #4b5563; }
+  .val { font-size: 11px; font-weight: 600; }
+  .seg { font-size: 10px; fill: #ffffff; font-weight: 600; }
+</style>
+<rect width="960" height="380" fill="#ffffff" rx="8"/>
+<text x="48" y="30" class="title">M96 LDS Hard Budget: 65,536 B / 64 KiB Exact Ceiling</text>
+<text x="48" y="47" class="subtitle">Seam and MoE share LDS. At M97 the seam alone needs 65,920 B.</text>
+<text x="48" y="78" class="tick" font-weight="700">K2 Seam (65,536 B)</text>
+<rect x="48.0" y="86" width="102.5" height="38" fill="#3b82f6" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="99.2" y="109" text-anchor="middle" class="seg">red 16K</text>
+<rect x="150.5" y="86" width="153.8" height="38" fill="#0d9488" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="227.4" y="109" text-anchor="middle" class="seg">rl 24K</text>
+<rect x="304.2" y="86" width="76.9" height="38" fill="#6366f1" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="342.7" y="109" text-anchor="middle" class="seg">fl 12K</text>
+<rect x="381.1" y="86" width="76.9" height="38" fill="#f59e0b" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="419.6" y="109" text-anchor="middle" class="seg">pl 12K</text>
+<text x="48" y="173" class="tick" font-weight="700">MoE Stage (65,536 B)</text>
+<rect x="48.0" y="181" width="51.2" height="38" fill="#3b82f6" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="73.6" y="204" text-anchor="middle" class="seg">red 8K</text>
+<rect x="99.2" y="181" width="61.4" height="38" fill="#8b5cf6" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="129.9" y="204" text-anchor="middle" class="seg">tab 9.6K</text>
+<rect x="160.6" y="181" width="2.4" height="38" fill="#475569" stroke="#ffffff" stroke-width="1" rx="2"/>
+<rect x="163.0" y="181" width="294.9" height="38" fill="#dc2626" stroke="#ffffff" stroke-width="1" rx="2"/>
+<text x="310.5" y="204" text-anchor="middle" class="seg">stage (down) 47,136 B</text>
+<rect x="457.9" y="181" width="0.1" height="38" fill="#334155" stroke="#ffffff" stroke-width="1" rx="2"/>
+<line x1="458" y1="68" x2="458" y2="241" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="48" y="239" class="subtitle">MoE also includes 384 B for pair and 16 B for tls + padding.</text>
+<text x="454" y="256" text-anchor="end" class="val" fill="#b91c1c">64 KiB Limit (65,536 B)</text>
+<rect x="48" y="276" width="410" height="74" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="60" y="298" class="tick" font-weight="700">TP4 shared expert scheduling · 576 / 16 = 36 tasks per tile</text>
+<text x="60" y="317" class="tick">M42 fits in 1 pass (252 ≤ 256). M43 needs 288 tasks.</text>
+<text x="60" y="336" class="tick">M96 fits in 2 passes (576 ≤ 608 tasks at 304 CTA).</text>
+<text x="530" y="30" class="title">M96 FFN Ablation (μs) &amp; TP4 C96 E2E Gain</text>
+<text x="530" y="47" class="subtitle">Synthetic M96 FFN · median of 10 four-rank graph timing windows</text>
+<line x1="530" y1="247.0" x2="920" y2="247.0" class="grid"/>
+<text x="522" y="251.0" text-anchor="end" class="tick">0</text>
+<line x1="530" y1="200.9" x2="920" y2="200.9" class="grid"/>
+<text x="522" y="204.9" text-anchor="end" class="tick">200</text>
+<line x1="530" y1="154.9" x2="920" y2="154.9" class="grid"/>
+<text x="522" y="158.9" text-anchor="end" class="tick">400</text>
+<line x1="530" y1="108.8" x2="920" y2="108.8" class="grid"/>
+<text x="522" y="112.8" text-anchor="end" class="tick">600</text>
+<line x1="530" y1="247" x2="920" y2="247" class="axis"/>
+<line x1="530" y1="72" x2="530" y2="247" class="axis"/>
+<rect x="564.0" y="87.0" width="62" height="160.0" fill="#94a3b8" rx="3"/>
+<text x="595.0" y="81.0" text-anchor="middle" class="val">694.9 μs</text>
+<text x="595.0" y="263" text-anchor="middle" class="tick" font-weight="600">FRESH96</text>
+<text x="595.0" y="276" text-anchor="middle" class="subtitle">1 slot · 288 CTA</text>
+<rect x="694.0" y="103.0" width="62" height="144.0" fill="#2563eb" rx="3"/>
+<text x="725.0" y="97.0" text-anchor="middle" class="val">625.2 μs</text>
+<text x="725.0" y="121.0" text-anchor="middle" class="seg">−10.03%</text>
+<text x="725.0" y="263" text-anchor="middle" class="tick" font-weight="600">SDL288</text>
+<text x="725.0" y="276" text-anchor="middle" class="subtitle">Int16 route + 2 slots</text>
+<rect x="824.0" y="103.9" width="62" height="143.1" fill="#0d9488" rx="3"/>
+<text x="855.0" y="97.9" text-anchor="middle" class="val">621.4 μs</text>
+<text x="855.0" y="121.9" text-anchor="middle" class="seg">−0.61%</text>
+<text x="855.0" y="263" text-anchor="middle" class="tick" font-weight="600">SDL304</text>
+<text x="855.0" y="276" text-anchor="middle" class="subtitle">grid only · 304 CTA</text>
+<rect x="530" y="294" width="390" height="68" fill="#ecfdf5" stroke="#6ee7b7" rx="6"/>
+<text x="542" y="312" class="val" fill="#065f46">4×MI325X · TP4 C96 · 8K/1K · Stock ON → SDL304</text>
+<text x="542" y="332" class="tick">Output throughput  1733.96 → 1911.15 tok/s (+10.22%)</text>
+<text x="542" y="350" class="tick">Mean TPOT  50.69 → 45.53 ms (−10.18%)</text>
+</svg>
