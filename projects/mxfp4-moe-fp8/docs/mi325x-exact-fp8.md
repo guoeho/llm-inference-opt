@@ -1,4 +1,4 @@
-# MI325X 精确 MXFP4 → 寄存器 FP8（保权优先）
+# MI325X 精确 MXFP4 → 寄存器 FP8（零重量化）
 
 核心源码：[mxfp4_fp8.py](../src/mi325x_exact_fp8/mxfp4_fp8.py)、[aiter_fp8_adapter.py](../src/mi325x_exact_fp8/aiter_fp8_adapter.py) · 启动入口：`MOE_MODE=exact_fp8`（见 [scripts/reproduce.md](../scripts/reproduce.md)）。
 

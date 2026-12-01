@@ -1,4 +1,4 @@
-# MI325X Packed INT4 + CK A8W4（吞吐优先）
+# MI325X Packed INT4 + CK A8W4（重量化、吞吐优先）
 
 核心源码：[dsv41_packed_int4.py](../src/mi325x_packed_int4/dsv41_packed_int4.py) · 底层补丁：[aiter-0.1.28-ck-swiglu-clamp.patch](../patches/aiter-0.1.28-ck-swiglu-clamp.patch) · 启动入口：`MOE_MODE=packed_int4`（见 [scripts/reproduce.md](../scripts/reproduce.md)）。
 
