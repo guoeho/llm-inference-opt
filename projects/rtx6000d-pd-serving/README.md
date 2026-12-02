@@ -1,15 +1,10 @@
 # RTX 6000D 多机互联剖析与跨节点 PD 分离调优
 
-在 32×RTX 6000D（4 节点、无 NVLink 的 PCIe Gen5 架构 + 8×400 Gb/s RoCEv2）上，针对 `DeepSeek-V4-Flash-0731-NVFP4` 与 DSpark K5 投机解码，完成了全集群单机/跨机通信实测、24 卡 4P2D（16K/1K）与 16 卡 3P1D（24K/2K）跨机分离式推理（NIXL/UCX 与 Mooncake）拓扑选型及参数调优：
+在 4 节点 32×RTX 6000D（无 NVLink 的 PCIe Gen5 架构 + 8×400 Gb/s RoCEv2）上部署 `DeepSeek-V4-Flash-0731-NVFP4`（DSpark K5 投机解码），机内跨 PCI 主桥带宽骤降、跨机多 P 汇聚衰减以及 P/D 队列耦合是核心瓶颈。本项目完成了 32 卡互联画像、跨机 PD 拓扑选型与参数调优：
 
-- **32 卡 PCIe/RoCE 互联画像**：无 NVLink 机内呈两两 PXB 近邻（单向 53.6 GB/s、双向 79.2 GB/s、0.94 μs），跨 PCI 主桥（NODE）降至 32.5 GB/s、跨 NUMA（SYS）降至 28.9 GB/s；跨机 8 口 RoCEv2 GPUDirect RDMA 稳定 **300–303 GB/s**（64 MiB 峰值 **335.9 GB/s**），但 **3P→1D 同步汇聚出现 −24.3% 衰减**（305.0 → 230.9 GB/s）。
-- **24 卡 4P2D（真实 GovReport 16K/1K，DSpark K5）**：确定四卡 `TP2×DP2`（EP on）+ 双四卡 D 优于 5P1D（−16.2%）与单八卡 D（−8.5%）；通过 **P 调度预算 `16640→8200`**（规避 8192 JIT）与 **P 侧 `NCCL_P2P_LEVEL=PHB`**（跨近邻卡对从 `SHM/direct` 主机内存中转切为 `P2P/CUMEM` PCIe 直访，EP combine 降 22%–28%），同并发 C144 吞吐 **+4.0%**（4,121→4,287 tok/s）、Mean TTFT **−23.7%**（9.19→7.01 s）；最终优工作点 **C160 达 4,482.2 ± 28.2 tok/s**（Mean TTFT 7.995 s、Mean TPOT 25.45 ms、goodput 3.550 req/s）。
-- **16 卡 3P1D（真实 GovReport 24K/2K，DSpark K5）**：同套 P 侧优化在 **C112 达 3,409.3 ± 26.5 tok/s**（Mean TTFT 9.342 s、Mean TPOT 25.97 ms、goodput 1.315 req/s）。
-- **反直觉负结果与拓扑诊断**：D 侧开启 `FULL_AND_PIECEWISE` Graph 使 Mean TPOT 降 **34.5%**（25.41→16.64 ms），但固定并发下提前补发请求冲垮 P 队列，Mean TTFT 恶化至 **14.97 s**、goodput 从 3.537 跌至 **0.309 req/s**（−91.3%）；16 卡 3P1D 对照中，D 采用 DP2 较 PP2 吞吐高 **+15.9%**（16K C128）至 **+28.3%**（24K C80 全 DP2）。
-
-> **工作范围**：vLLM 0.30.0 引擎、FlashInfer/DeepGEMM 算子与 NIXL/Mooncake 传输库为上游组件；本人工作是 32 卡互联测试与拓扑分析、24 卡/16 卡 PD 分离实验设计与端到端调优，以及自研 [v0.30 DSpark 草稿 MXFP4 分派补丁](patches/v030-dspark-mxfp4/README.md)、[NIXL Least-Inflight PD 代理](tools/pd_proxy.py)、[Mooncake PD 代理与计数观测 hook](patches/v030-pd-mooncake/README.md) 及 [GovReport 精确长度压测工具](tools/jsonl_dataset.py)（含 5 项离线单测）。
-
-> 环境：4 节点 × 8 RTX 6000D（单卡 83.64 GiB，PCIe Gen5，8×400 Gb/s RoCEv2），双 Xeon Gold 6530（128 逻辑 CPU，4 NUMA），`vllm/vllm-openai:v0.30.0`（`DeepSeek-V4-Flash-0731-NVFP4`，FP8 KV，关闭本地 prefix cache）。每档 2C 完整请求预热 + 3 轮 × 4C 正式请求，均值 SLO 为三轮 Mean TTFT ≤ 10 s 且 Mean TPOT ≤ 50 ms。公共口径见 [methodology](../../docs/methodology.md)。
+- **32 卡 PCIe/RoCE 互联画像**：机内两两 PXB 近邻达 **79.2 GB/s** 双向，跨 PCI 主桥/跨 NUMA 降至 32.5 / 28.9 GB/s 单向；跨机 8 口 RoCEv2 稳定 **300–303 GB/s**，但 3P→1D 同步汇聚出现 **−24.3%** 衰减。
+- **跨机 PD 最优工作点（真实 GovReport）**：通过 P 侧预算 `16640→8200` 与 `NCCL_P2P_LEVEL=PHB`（C144 吞吐 **+4.0%**、Mean TTFT **−23.7%**），24 卡 4P2D（16K/1K）在 C160 达 **4,482 tok/s**，16 卡 3P1D（24K/2K）在 C112 达 **3,409 tok/s**（均满足均值 SLO）。
+- **反直觉负结果与拓扑诊断**：D 侧开启 `FULL_AND_PIECEWISE` 虽将 TPOT 压降 **34.5%**，但提前补发请求冲垮 P 队列，反使 goodput 暴跌 **91.3%**；16 卡 3P1D 对照中 D 侧 DP2 较 PP2 领先 **+15.9% – +28.3%**。
 
 ![RTX 6000D 24-GPU 4P2D and 16-GPU 3P1D Scaling and SLO Curves](results/fig1_pd_scaling_slo.svg)
 
@@ -33,17 +28,19 @@
 
 ## 2. 跨机 PD 选型与两项核心优化
 
+> **实验环境与压测口径**：4 节点 × 8 RTX 6000D（83.64 GiB/卡，PCIe Gen5，8×400 Gb/s RoCEv2），双 Xeon Gold 6530（128 逻辑 CPU，4 NUMA），`vllm/vllm-openai:v0.30.0`（`DeepSeek-V4-Flash-0731-NVFP4`，DSpark K5，FP8 KV，关闭本地 prefix cache）。每档 2C 预热 + 3 轮 × 4C 正式请求，均值 SLO 为三轮 Mean TTFT ≤ 10 s 且 Mean TPOT ≤ 50 ms。公共口径见 [methodology](../../docs/methodology.md)。
+
 1. **为什么选 4P2D 与双四卡 `TP2×DP2`（EP on，K5）**：
    - 8 卡 decode-only 筛选（共享 16K 前缀，C128）：双独立四卡 `TP2×DP2`（**4,874 ± 139 tok/s**）高于单八卡 `TP2×DP4`（4,242 tok/s）与 `TP4×DP2`（3,920 tok/s）。
    - 24 卡 16K/1K（C144）整机配比：4P2D 双四卡 D（**4,121 tok/s**）高于 5P1D（3,453 tok/s，**−16.2%**）与 4P + 单八卡 D（3,769 tok/s，**−8.5%**）。
    - 四卡 prefill-only（16K/1，C32）：保留 EP 较关闭 EP 高约 **+23%**（1.187 vs 0.962 req/s）。
 2. **P 侧两项同并发实测收益（24 卡 4P2D，16K/1K，C144）**：
 
-| 配置（P budget / P 通信） | 输出吞吐 (tok/s) | Mean / P95 TTFT (s) | Mean TPOT (ms) | Goodput (req/s) | 归因 |
-|---|---:|---:|---:|---:|---|
-| 原始 4P2D（`16640` / 默认） | 4,121.0 ± 8.8 | 9.190 / 26.510 | 23.52 | 3.167 | 大 chunk 排队偏长 |
-| 缩小 P 预算（`8200` / 默认） | 4,216.6 ± 23.2 | 7.866 / 26.074 | 24.16 | 3.305 | 改善 chunked prefill 排队；`8192` 触发正式 JIT，`8196` 预热对齐报错 |
-| **P8200 + P 侧 PHB（`8200` / `PHB`）** | **4,286.5 ± 30.8** | **7.010 / 24.357** | 24.36 | **3.437** | 同 NUMA 跨近邻卡对由 `SHM/direct` 切为 `P2P/CUMEM`，EP combine 降 22%–28% |
+   | 配置（P budget / P 通信） | 输出吞吐 (tok/s) | Mean / P95 TTFT (s) | Mean TPOT (ms) | Goodput (req/s) | 归因 |
+   |---|---:|---:|---:|---:|---|
+   | 原始 4P2D（`16640` / 默认） | 4,121.0 ± 8.8 | 9.190 / 26.510 | 23.52 | 3.167 | 大 chunk 排队偏长 |
+   | 缩小 P 预算（`8200` / 默认） | 4,216.6 ± 23.2 | 7.866 / 26.074 | 24.16 | 3.305 | 改善 chunked prefill 排队；`8192` 触发正式 JIT，`8196` 预热对齐报错 |
+   | **P8200 + P 侧 PHB（`8200` / `PHB`）** | **4,286.5 ± 30.8** | **7.010 / 24.357** | 24.36 | **3.437** | 同 NUMA 跨近邻卡对由 `SHM/direct` 切为 `P2P/CUMEM`，EP combine 降 22%–28% |
 
 > **关键机制澄清**：`NCCL_P2P_LEVEL=PHB` 优化的是 **P 实例内部四卡间**经 PCI 主桥的 GPU 显存直访（绕开 `SHM/direct` 主机内存中转），既不是关闭/开启 RDMA，也未更换跨节点 P→D 的 NIXL/UCX 协议。D 侧加 PHB 在 C160 仅 +0.38%（落在轮间波动内），故仅对 P 侧开启。
 
@@ -68,17 +65,22 @@
 
 ### 3.2 D Graph 加速反而摧毁 Goodput（未采用）
 
-在 24 卡 4P2D（P8200 + PHB）上，将 D 的 Graph 模式从 `FULL_DECODE_ONLY` 改为 `FULL_AND_PIECEWISE` 后，C160 的 D 侧 TPOT 下降 **34.5%**（25.41 → 16.64 ms），但固定并发下更快的 D 完成节奏把请求提前推回 P 队列（P waiting 均值 16.93 → 48.15），导致 **Mean TTFT 从 8.07 s 恶化至 14.97 s，goodput 暴跌 91.3%（3.537 → 0.309 req/s）**；降并发到 C128 虽恢复均值 SLO，吞吐（4,454 tok/s）仍未超过原 C160。这是典型的 PD 耦合排队现象：单侧 decode 加速在 P 侧受限时不能自动转化为整机 SLO 收益。
+- **实测现象**：在 24 卡 4P2D（P8200 + PHB）上，将 D 的 Graph 模式从 `FULL_DECODE_ONLY` 改为 `FULL_AND_PIECEWISE` 后，C160 的 D 侧 TPOT 下降 **34.5%**（25.41 → 16.64 ms），但 **Mean TTFT 从 8.07 s 恶化至 14.97 s，goodput 暴跌 91.3%（3.537 → 0.309 req/s）**。
+- **PD 耦合排队归因**：固定并发下，更快的 D 完成节奏把新请求提前推回 P 队列（P waiting 均值 16.93 → 48.15）；即使降并发到 C128 恢复均值 SLO，吞吐（4,454 tok/s）仍未超过原 C160。单侧 decode 加速在 P 侧受限时不能自动转化为整机 SLO 收益。
 
 ### 3.3 16 卡 3P1D PP2 vs DP2 拓扑诊断
 
-在 16 卡 3P1D 诊断（v0.30 服务端 + v0.29 客户端，[pd_pp2_dp2_topology.csv](results/pd_pp2_dp2_topology.csv)）中，保持 P=PP2 与 Mooncake 不变、仅将 D 从 PP2 改为 DP2，16K/1K C128 吞吐提升 **+15.9%**（2,643 → 3,064 tok/s，TPOT 36.44 → 29.38 ms），与全 DP2+NIXL（3,092 tok/s）接近；24K/2K C32–C80 四档全 DP2 全面领先全 PP2（C80：2,760 vs 2,152 tok/s，**+28.3%**）。同四卡 decode-only 验证（v0.30，C128）复现了 DP2 > PP2 的解码优势（3,570 vs 3,088 tok/s）。
+- **跨机 3P1D 对照**（v0.30 服务端 + v0.29 客户端，[pd_pp2_dp2_topology.csv](results/pd_pp2_dp2_topology.csv)）：保持 P=PP2 与 Mooncake 不变、仅将 D 从 PP2 改为 DP2，16K/1K C128 吞吐提升 **+15.9%**（2,643 → 3,064 tok/s，TPOT 36.44 → 29.38 ms），与全 DP2+NIXL（3,092 tok/s）接近；24K/2K C32–C80 四档全 DP2 全面领先全 PP2（C80：2,760 vs 2,152 tok/s，**+28.3%**）。
+- **单侧复现**：同四卡 decode-only 验证（v0.30，C128）复现了 DP2 > PP2 的解码优势（3,570 vs 3,088 tok/s）。
 
 ![RTX 6000D P-Side Tuning, D-Graph Tradeoff, and PP2 vs DP2 Topology](results/fig3_tuning_and_topology.svg)
 
 ---
 
-## 4. 补丁、工具与专题文档索引
+## 4. 工作范围、补丁与专题文档索引
+
+- **上游已有组件**：vLLM 0.30.0 引擎、FlashInfer/DeepGEMM 算子与 NIXL/Mooncake 传输库。
+- **本人工作**：32 卡互联测试与拓扑分析、24 卡/16 卡 PD 分离实验设计与端到端调优，以及自研 [v0.30 DSpark 草稿 MXFP4 分派补丁](patches/v030-dspark-mxfp4/README.md)、[NIXL Least-Inflight PD 代理](tools/pd_proxy.py)、[Mooncake PD 代理与计数观测 hook](patches/v030-pd-mooncake/README.md) 及 [GovReport 精确长度压测工具](tools/jsonl_dataset.py)（含 5 项离线单测）。
 
 | 模块 / 文档 | 内容 |
 |---|---|
