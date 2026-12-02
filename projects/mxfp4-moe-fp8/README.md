@@ -2,7 +2,7 @@
 
 在没有原生 FP4 矩阵指令的 GPU（AMD MI325X / NVIDIA H200）上，让 DeepSeek-V4.1-Flash 的 MXFP4 路由专家保持 4-bit 压缩存储并利用 FP8 矩阵算力。本文按 **`<HBM 权重存储格式>-<计算精度>`** 统一命名各路径（`MXFP4-W4A16` 基线、`MXFP4-W4A8` 零重量化、`INT4-W4A8` 加载期重量化、`FP8-W8A8` 常驻展开淘汰路径）。在 MI325X（TP2/EP2，8K/1K，C16–C64）下，相对同资源调优的 `MXFP4-W4A16` 基线：
 
-- **`INT4-W4A8`（AITER CK，重量化、吞吐优先）**：加载期 MSE 裁剪重量化为逐通道 INT4，补齐 CK `swiglu_limit=10` 融合与 Expert TP1/2/4/8 的 256 对齐分片；E2E 输出吞吐 **+45.2% – +52.8%**，单卡 `M=8192` 达 **940.4 TFLOPS（1.90×）**，代价是第 0 层 W13 权重重构相对 L2 为 12.91%。
+- **`INT4-W4A8`（AITER CK，重量化、吞吐优先）**：加载期 MSE 裁剪重量化为逐通道 INT4，补齐 CK `swiglu_limit=10` 融合与 Expert TP1/2/4/8 的 256 对齐分片（含 8 卡 TP8 EP-off 完整 E2E，相对默认 `MXFP4-W4A16` 提速 **+12.0%–+21.1%**、C16 TPOT 降至 **14.63 ms**）；主对照 TP2/EP2 下 E2E 输出吞吐 **+45.2% – +52.8%**，单卡 `M=8192` 达 **940.4 TFLOPS（1.90×）**，代价是第 0 层 W13 权重重构相对 L2 为 12.91%。
 - **`MXFP4-W4A8`（自研 Triton SWAR，零重量化）**：审计全模型 40 层 169.9 亿个 E8M0 scale 确认可无损折入 E4M3FNUZ，用 AMDGCN `v_perm_b32` SWAR 内联汇编在寄存器内成对解码；0 新增权重误差，E2E 输出吞吐 **+19.7% – +23.2%**，加载期释放原 scale（7.91 GiB/卡）后可用 KV 与 `MXFP4-W4A16` 持平（79.87 vs 79.92 GiB/卡）且无吞吐损失；单卡 `M=16` 有效 HBM 带宽达 **3.83 TB/s（63.9%）**，`M=8192` 达 **853.2 TFLOPS（1.73×）**。
 - **服务拆解与质量验证**：两卡纯净 Trace 测得 MoE 占 `MXFP4-W4A16` 单步耗时的 **44.5%（8K Prefill）/ 54.3%（C32 Decode）/ 54.9%（C64 Decode）**；EP2 E192 对称调优后 `MXFP4-W4A8` 增 **+1.6%–+2.3%**、`INT4-W4A8` 变化 **−0.2% 至 +5.2%**，不改变排序。固定前缀 Teacher-Forcing 测得 `INT4-W4A8` 平均词表 KL 是 `MXFP4-W4A8` 的 **5.83×**（0.0257 vs 0.0044）；激活切到 `group128` 后 GPQA 5 轮均值升至 77.68%（+1.72 pp，约 1.3σ），但 E2E 吞吐下降 22%–24%，因此默认保留逐 token 激活量化；六项质量评测（含 3 轮 1,782 响应的 GPQA `thinking=on`，均值 89.06% / 88.72% / 89.06%）均未出现退化或循环输出。
 - **H200 跨平台对比**：在 Hopper 上对比完全相同的三条格式组合，四卡 C16 同卡三方对照中 `INT4-W4A8 (CUTLASS)` 低于 `MXFP4-W4A16 (Marlin)` 2.20%，落后原生保留 K32 scale 的 `MXFP4-W4A8 (Humming)`（+15.24%）；1×H200 六档 EP4 单层（`M=16–8192`）Humming 全档最快（Graph 1.19×–2.57×，M=8192 比 CUTLASS 快 310 μs），`ncu` 单次采样显示 M=8192 下两者 GEMM 耗时持平（1,231 vs 1,242 μs），总差 426 μs 主要来自 CUTLASS 拆分的非 GEMM 中间阶段（非 GEMM 差 437 μs）。
@@ -110,7 +110,7 @@ MI325X（gfx942）无 FP4 MFMA，dense FP8 MFMA 峰值是 BF16 的 2 倍。围�
 |---|---|---|
 | **三条路径原理图解** | [docs/moe-gemm-mechanisms.md](docs/moe-gemm-mechanisms.md) | Scale 位置数学对比、三路径数据流图、`MXFP4-W4A8` 逐位手推示例、`INT4-W4A8` MSE 与 CK 字内重排 |
 | **基线与淘汰路径** | [docs/mi325x-baselines.md](docs/mi325x-baselines.md) | `MXFP4-W4A16` tile 调优；`FP8-W8A8` 淘汰分析（+59.47 GiB/卡、Roofline 访存受限） |
-| **`INT4-W4A8` 专题** | [docs/mi325x-packed-int4.md](docs/mi325x-packed-int4.md) | MSE 重量化、CK `swiglu_limit=10` 融合补丁、Expert TP1/2/4/8 256 对齐分片、多拓扑与单层结果 |
+| **`INT4-W4A8` 专题** | [docs/mi325x-packed-int4.md](docs/mi325x-packed-int4.md) | MSE 重量化、CK `swiglu_limit=10` 融合补丁、Expert TP1–TP8 完整 E2E 扩展与单层结果 |
 | **`MXFP4-W4A8` 专题** | [docs/mi325x-exact-fp8.md](docs/mi325x-exact-fp8.md) | 40 层指数跨度审计、AMDGCN `v_perm_b32` SWAR 解码、616→441 μs ISA/计数器迭代、NS2 负结果、CK 后端选型 |
 | **质量与机制专题** | [docs/quality-analysis.md](docs/quality-analysis.md) | 固定前缀 Logits 与 40 层追踪、GPQA 五轮与三轮 `thinking=on`、Omni v1.1/v1.0、AA-LCR / HLE 与机制解释 |
 | **H200 跨平台专题** | [docs/h200-cross-platform.md](docs/h200-cross-platform.md) | 四卡 C16/32/64 对照（Marlin / CUTLASS / Humming）、单卡 EP4 六档 Graph 延迟与 `ncu` 逐 kernel 拆解 |

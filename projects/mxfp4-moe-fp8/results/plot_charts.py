@@ -928,6 +928,155 @@ def generate_moe_three_paths_dataflow_chart() -> None:
     (HERE / "fig7_moe_three_paths_dataflow.svg").write_text("\n".join(svg))
 
 
+def generate_expert_tp_scaling_chart() -> None:
+    rows = list(csv.DictReader((HERE / "mi325x_expert_tp_scaling.csv").open()))
+    topos = ["TP2/EP2", "TP2/EP-off", "TP4/EP-off", "TP8/EP-off"]
+    topo_title = {
+        "TP2/EP2": "TP1 (EP2)",
+        "TP2/EP-off": "TP2 (EP-off)",
+        "TP4/EP-off": "TP4 (EP-off)",
+        "TP8/EP-off": "TP8 (EP-off)",
+    }
+    topo_sub = {
+        "TP2/EP2": "2G · 0% pad",
+        "TP2/EP-off": "2G · +11.1% pad",
+        "TP4/EP-off": "4G · +33.3% pad",
+        "TP8/EP-off": "8G · +77.8% pad",
+    }
+    by_key = {(r["topology"], int(r["C"])): r for r in rows}
+
+    W, H = 1080, 424
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+        '<style>',
+        '  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }',
+        '  .title { font-size: 13.5px; font-weight: 700; }',
+        '  .subtitle { font-size: 10.5px; fill: #6b7280; }',
+        '  .axis { stroke: #9ca3af; stroke-width: 1; }',
+        '  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }',
+        '  .tick { font-size: 10.5px; fill: #4b5563; }',
+        '  .subtick { font-size: 9.5px; fill: #64748b; }',
+        '  .val { font-size: 9.3px; font-weight: 600; }',
+        '  .tpot { font-size: 9.2px; fill: #475569; font-weight: 600; }',
+        '  .note { font-size: 9.8px; fill: #475569; }',
+        '</style>',
+        f'<rect width="{W}" height="{H}" fill="#ffffff" rx="8"/>',
+    ]
+
+    # --- Left panel: Relative speedup (%) across Expert TP1..TP8 ---
+    lx0, ly0, lw, lh = 58, 74, 430, 232
+    ymax_l = 100.0
+    svg.append(f'<text x="{lx0}" y="28" class="title">INT4-W4A8 Gain vs Default MXFP4-W4A16 (Expert TP1–TP8)</text>')
+    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Output throughput gain (%, 8K/1K); plateaus at +12%–+21% on TP8 despite +77.8% pad</text>')
+
+    for yv in (0, 20, 40, 60, 80, 100):
+        yy = ly0 + lh - (yv / ymax_l) * lh
+        svg.append(f'<line x1="{lx0}" y1="{yy:.1f}" x2="{lx0+lw}" y2="{yy:.1f}" class="{"axis" if yv == 0 else "grid"}"/>')
+        svg.append(f'<text x="{lx0-8}" y="{yy+4:.1f}" text-anchor="end" class="tick">{yv}%</text>')
+    svg.append(f'<line x1="{lx0}" y1="{ly0}" x2="{lx0}" y2="{ly0+lh}" class="axis"/>')
+
+    c_list = [16, 32, 64]
+    c_colors = {16: "#94a3b8", 32: "#2563eb", 64: "#d97706"}
+    slot_l = lw / len(topos)
+    bw_l, gap_l = 26, 6
+    grp_l = 3 * bw_l + 2 * gap_l
+
+    for ti, topo in enumerate(topos):
+        gx = lx0 + ti * slot_l + (slot_l - grp_l) / 2
+        for ci, c in enumerate(c_list):
+            val = float(by_key[(topo, c)]["speedup_pct"])
+            bh = (val / ymax_l) * lh
+            bx = gx + ci * (bw_l + gap_l)
+            by = ly0 + lh - bh
+            svg.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw_l}" height="{bh:.1f}" fill="{c_colors[c]}" rx="3"/>')
+            svg.append(f'<text x="{bx+bw_l/2:.1f}" y="{by-5:.1f}" text-anchor="middle" class="val">{val:.1f}%</text>')
+        cx = lx0 + (ti + 0.5) * slot_l
+        svg.append(f'<text x="{cx:.1f}" y="{ly0+lh+18}" text-anchor="middle" class="tick" style="font-weight:600">{topo_title[topo]}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{ly0+lh+33}" text-anchor="middle" class="subtick">{topo_sub[topo]}</text>')
+
+    # Left legend
+    leg_lx = lx0 + 82
+    leg_ly = ly0 + lh + 52
+    for idx, c in enumerate(c_list):
+        xx = leg_lx + idx * 92
+        svg.append(f'<rect x="{xx}" y="{leg_ly-9}" width="11" height="11" fill="{c_colors[c]}" rx="2"/>')
+        svg.append(f'<text x="{xx+16}" y="{leg_ly}" class="tick">C{c}</text>')
+
+    # --- Right panel: C64 Total Throughput + Per-GPU Efficiency + C16 TPOT ---
+    rx0, ry0, rw, rh = 564, 74, 444, 232
+    ymax_r = 2100.0
+    ymax_pg = 700.0
+    svg.append(f'<text x="{rx0}" y="28" class="title">C64 Throughput, Per-GPU Efficiency &amp; C16 TPOT</text>')
+    svg.append(f'<text x="{rx0}" y="45" class="subtitle">Bars: total C64 tok/s (left) · Teal line: INT4 tok/s/GPU (right) · Labels: C16 TPOT</text>')
+
+    for yv in (0, 500, 1000, 1500, 2000):
+        yy = ry0 + rh - (yv / ymax_r) * rh
+        svg.append(f'<line x1="{rx0}" y1="{yy:.1f}" x2="{rx0+rw}" y2="{yy:.1f}" class="{"axis" if yv == 0 else "grid"}"/>')
+        svg.append(f'<text x="{rx0-8}" y="{yy+4:.1f}" text-anchor="end" class="tick">{yv}</text>')
+    svg.append(f'<line x1="{rx0}" y1="{ry0}" x2="{rx0}" y2="{ry0+rh}" class="axis"/>')
+    svg.append(f'<line x1="{rx0+rw}" y1="{ry0}" x2="{rx0+rw}" y2="{ry0+rh}" stroke="#0f766e" stroke-width="1"/>')
+
+    for pv in (0, 175, 350, 525, 700):
+        yy = ry0 + rh - (pv / ymax_pg) * rh
+        svg.append(f'<text x="{rx0+rw+8}" y="{yy+4:.1f}" text-anchor="start" class="tick" style="fill:#0f766e">{pv}</text>')
+
+    slot_r = rw / len(topos)
+    bw_r, gap_r = 32, 6
+    grp_r = 2 * bw_r + gap_r
+    line_pts = []
+
+    for ti, topo in enumerate(topos):
+        r64 = by_key[(topo, 64)]
+        r16 = by_key[(topo, 16)]
+        b_tps = float(r64["w4a16_default_tok_s"])
+        p_tps = float(r64["int4_w4a8_tok_s"])
+        pg = float(r64["int4_tok_s_per_gpu"])
+        tpot16 = float(r16["int4_tpot_ms"])
+
+        gx = rx0 + ti * slot_r + (slot_r - grp_r) / 2
+        for bi, (val, col) in enumerate(((b_tps, "#94a3b8"), (p_tps, "#d97706"))):
+            bh = (val / ymax_r) * rh
+            bx = gx + bi * (bw_r + gap_r)
+            by = ry0 + rh - bh
+            svg.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw_r}" height="{bh:.1f}" fill="{col}" rx="3"/>')
+            svg.append(f'<text x="{bx+bw_r/2:.1f}" y="{by-5:.1f}" text-anchor="middle" class="val">{val:.0f}</text>')
+
+        cx = rx0 + (ti + 0.5) * slot_r
+        py = ry0 + rh - (pg / ymax_pg) * rh
+        line_pts.append((cx, py, pg))
+
+        svg.append(f'<text x="{cx:.1f}" y="{ry0+rh+18}" text-anchor="middle" class="tick" style="font-weight:600">{topo_title[topo]}</text>')
+        svg.append(f'<text x="{cx:.1f}" y="{ry0+rh+33}" text-anchor="middle" class="tpot">C16 TPOT {tpot16:.1f} ms</text>')
+
+    # Teal per-GPU efficiency line + pill labels
+    pts_str = " ".join(f"{x:.1f},{y:.1f}" for x, y, _ in line_pts)
+    svg.append(f'<polyline points="{pts_str}" fill="none" stroke="#0f766e" stroke-width="2.2"/>')
+    for idx, (px, py, pg) in enumerate(line_pts):
+        svg.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>')
+        lbl_y = py - 14 if idx < 2 else py + 17
+        pw, ph = 52, 16
+        svg.append(f'<rect x="{px-pw/2:.1f}" y="{lbl_y-11.5:.1f}" width="{pw}" height="{ph}" fill="#ffffff" fill-opacity="0.94" stroke="#0f766e" stroke-width="0.9" rx="3"/>')
+        svg.append(f'<text x="{px:.1f}" y="{lbl_y:.1f}" text-anchor="middle" class="val" style="fill:#0f766e">{pg:.0f}/G</text>')
+
+    # Right legend
+    leg_rx = rx0 + 18
+    leg_ry = ry0 + rh + 52
+    svg.append(f'<rect x="{leg_rx}" y="{leg_ry-9}" width="11" height="11" fill="#94a3b8" rx="2"/>')
+    svg.append(f'<text x="{leg_rx+16}" y="{leg_ry}" class="tick">MXFP4-W4A16 (default)</text>')
+    svg.append(f'<rect x="{leg_rx+168}" y="{leg_ry-9}" width="11" height="11" fill="#d97706" rx="2"/>')
+    svg.append(f'<text x="{leg_rx+184}" y="{leg_ry}" class="tick">INT4-W4A8 (CK)</text>')
+    svg.append(f'<line x1="{leg_rx+300}" y1="{leg_ry-4}" x2="{leg_rx+316}" y2="{leg_ry-4}" stroke="#0f766e" stroke-width="2.2"/>')
+    svg.append(f'<circle cx="{leg_rx+308}" cy="{leg_ry-4}" r="3.5" fill="#0f766e"/>')
+    svg.append(f'<text x="{leg_rx+322}" y="{leg_ry}" class="tick" style="fill:#0f766e">INT4 tok/s/GPU</text>')
+
+    # Bottom note
+    svg.append('<rect x="32" y="384" width="1016" height="28" fill="#f8fafc" stroke="#e2e8f0" rx="5"/>')
+    svg.append('<text x="44" y="402" class="note">All four topologies compare against default MXFP4-W4A16 (8K/1K, 3 formal rounds). TP1/2/4 ran direct Docker; TP8 ran exclusive Slurm with per-rank NUMA binding.</text>')
+
+    svg.append("</svg>")
+    (HERE / "fig8_mi325x_expert_tp_scaling.svg").write_text("\n".join(svg))
+
+
 if __name__ == "__main__":
     generate_mi325x_chart()
     generate_h200_chart()
@@ -936,4 +1085,5 @@ if __name__ == "__main__":
     generate_pareto_and_thinking_chart()
     generate_h200_ncu_breakdown_chart()
     generate_moe_three_paths_dataflow_chart()
+    generate_expert_tp_scaling_chart()
     print("Generated SVG charts.")
