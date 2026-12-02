@@ -4,13 +4,13 @@ LLM 推理性能优化实践记录。每个项目独立包含源码或补丁、�
 
 ## 项目列表
 
-- **[MXFP4 MoE 走 FP8 MFMA](projects/mxfp4-moe-fp8/README.md)** · `MI325X / H200` · 量化与算子
+- **[MXFP4 MoE 走 FP8 MFMA](projects/mxfp4-moe-fp8/README.md)** · `MI325X / H200` · 量化与算子<br>
   在非 FP4 硬件上让 MXFP4 MoE 用上 FP8 矩阵指令：MI325X 相对调优 `MXFP4-W4A16`，`MXFP4-W4A8`（零重量化）**+19.7%–+23.2%**、`INT4-W4A8`（CK）**+45.2%–+52.8%**；H200 上 `MXFP4-W4A8`（Humming）**+15.2%**。
 
-- **[Mono Decode M42 → M96](projects/mono-decode-m96/README.md)** · `MI325X` · Persistent Kernel / PD 分离
+- **[Mono Decode M42 → M96](projects/mono-decode-m96/README.md)** · `MI325X` · Persistent Kernel / PD 分离<br>
   在 64 KiB LDS 内重排布局将 persistent decode megakernel 扩容至 M96（纯 Decode C48/C96 **+34.2% / +18.1%**），并面向 Decode-only 释放 93.23 GiB/卡冗余原权重（可用 KV 较常规 TP4 **+18.6%**）。
 
-- **[RTX 6000D 跨机 PD 分离](projects/rtx6000d-pd-serving/README.md)** · `32×RTX 6000D` · 集群互联 / 分布式部署
+- **[RTX 6000D 跨机 PD 分离](projects/rtx6000d-pd-serving/README.md)** · `32×RTX 6000D` · 集群互联 / 分布式部署<br>
   32 卡无 NVLink + 8×400G RoCE 互联实测，以及 24 卡 4P2D（**4,482 tok/s**，P8200+PHB 使同并发 TTFT **−23.7%**）与 16 卡 3P1D（**3,409 tok/s**）跨机 PD 调优。
 
 ## 公共约定与目录结构
