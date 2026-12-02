@@ -12,7 +12,7 @@
 - **GEMM1**：$`x_{[M,H]} \times W_{13,[2I,H]}^\top \to [\text{gate}, \text{up}]`$，经 $`\text{SiLU}(\min(\text{gate}, 10)) \times \text{clamp}(\text{up}, -10, 10)`$ 得中间激活 $`h_{[M,I]}`$；
 - **GEMM2**：$`h_{[M,I]} \times W_{2,[H,I]}^\top \to o_{[M,H]}`$，乘路由权重后按 token 求和输出 BF16。
 
-将任一次专家投影统记为 $`Z[m,n] = \sum_{k=0}^{K-1} A[m,k] W[n,k]`$。MXFP4 权重由 **4-bit E2M1 浮点值**与**每 32 个 K 元素共享 1 个 E8M0 scale（纯 2 的幂 $`2^{e_b - 127}`$）**组成：
+将任一次专家投影统记为 $`Z[m,n] = \sum_{k=0}^{K-1} A[m,k] W[n,k]`$。MXFP4 权重由 **4-bit E2M1 浮点值** 与 **每 32 个 K 元素共享 1 个 E8M0 scale**（纯 2 的幂 $`2^{e_b - 127}`$）组成：
 
 $$
 W[n,k] = s_{MX}[n, \lfloor k/32 \rfloor] \cdot Q_{\text{FP4}}[n,k]
