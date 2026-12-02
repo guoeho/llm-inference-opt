@@ -121,5 +121,5 @@
 结合第 1 节 40 层实测数据，单层 MoE 近 19.4% 的向量误差未造成下游评测崩塌由三层机制共同决定：
 
 1. **残差主干与非线性截断的直接稀释**：实测第 0 层真实激活并入 `x + y_shared + Σ p_i y_i` 后，单层 MoE 误差立即被稀释 **3.2×–6.3×**（`MXFP4-W4A8` 4.2%→1.31%，`INT4-W4A8` 19.4%→3.09%），且 `swiglu_limit=10` 抑制了激活异常值放大。
-2. **权重 Frobenius 误差与真实激活主方向不等价**：对线性投影 $y = Wx$，输出均方误差为 $\mathbb{E}[\|\Delta y\|_2^2] = \operatorname{tr}(\Delta W \Sigma_x \Delta W^\top)$。离线 MSE 裁剪搜索抑制了大权重误差，使 40 层末 `INT4-W4A8` 词表余弦仍保持 **0.9843**（`MXFP4-W4A8` **0.9961**）。
+2. **权重 Frobenius 误差与真实激活主方向不等价**：对线性投影 $`y = Wx`$，输出均方误差为 $`\mathbb{E}[\|\Delta y\|_2^2] = \operatorname{tr}(\Delta W \Sigma_x \Delta W^\top)`$。离线 MSE 裁剪搜索抑制了大权重误差，使 40 层末 `INT4-W4A8` 词表余弦仍保持 **0.9843**（`MXFP4-W4A8` **0.9961**）。
 3. **离散 argmax 冗余与正负翻转抵消**：在平均 top-1/top-2 margin 达 **8.10** 的 logits 分布上，多数样本未跨过 argmax 切换点（16 题中 `INT4-W4A8` 与逐 token `MXFP4-W4A8` 均为 15/16 一致）；少数跨界样本在开放题集上正负抵消（HLE 142 进 / 144 退、Omni v1.1 `INT4-W4A8` 6 进 / 4 退），仅在无 judge 的 5 轮 GPQA 均值中稳定显露出相对 `MXFP4-W4A16` 约 1.8–2.6 pp 的真实差距。
