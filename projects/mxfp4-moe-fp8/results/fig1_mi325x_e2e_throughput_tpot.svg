@@ -11,7 +11,7 @@
 </style>
 <rect width="1040" height="390" fill="#ffffff" rx="8"/>
 <text x="64" y="28" class="title">MI325X TP2/EP2 Output Throughput (8K/1K)</text>
-<text x="64" y="45" class="subtitle">Same GPU/CPU/NUMA vs tuned MXFP4-W4A16 baseline (tok/s, higher is better)</text>
+<text x="64" y="45" class="subtitle">Same GPU/CPU/NUMA vs MXFP4-W4A16 (tuned) baseline (tok/s, higher is better)</text>
 <line x1="64" y1="310.0" x2="479" y2="310.0" class="grid"/>
 <text x="56" y="314.0" text-anchor="end" class="tick">0</text>
 <line x1="64" y1="259.2" x2="479" y2="259.2" class="grid"/>

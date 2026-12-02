@@ -5,7 +5,7 @@ LLM 推理性能优化实践记录。每个项目独立包含源码或补丁、�
 ## 项目列表
 
 - **[MXFP4 MoE 走 FP8 MFMA](projects/mxfp4-moe-fp8/README.md)** · `MI325X / H200` · 量化与算子<br>
-  在非 FP4 硬件上让 MXFP4 MoE 用上 FP8 矩阵指令：MI325X 相对调优 `MXFP4-W4A16`，`MXFP4-W4A8`（零重量化）**+19.7%–+23.2%**、`INT4-W4A8`（CK）**+45.2%–+52.8%**；H200 上 `MXFP4-W4A8`（Humming）**+15.2%**。
+  在非 FP4 硬件上让 MXFP4 MoE 用上 FP8 矩阵指令：MI325X 相对 `MXFP4-W4A16 (tuned)`，`MXFP4-W4A8`（零重量化）**+19.7%–+23.2%**、`INT4-W4A8`（CK）**+45.2%–+52.8%**；H200 上 `MXFP4-W4A8`（Humming）**+15.2%**。
 
 - **[Mono Decode M42 → M96](projects/mono-decode-m96/README.md)** · `MI325X` · Persistent Kernel / PD 分离<br>
   在 64 KiB LDS 内重排布局将 persistent decode megakernel 扩容至 M96（纯 Decode C48/C96 **+34.2% / +18.1%**），并面向 Decode-only 释放 93.23 GiB/卡冗余原权重（可用 KV 较常规 TP4 **+18.6%**）。

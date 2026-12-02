@@ -4,18 +4,19 @@
 
 ---
 
-## 1. `MXFP4-W4A16` 基线调优
+## 1. `MXFP4-W4A16 (default)` vs `MXFP4-W4A16 (tuned)`
 
-MI325X（gfx942）无原生 FP4 MFMA。vLLM 原生 `aiter_triton_mxfp4_bf16` 路径在计算期将 MXFP4 解码为 BF16 并执行 BF16 MFMA。
+MI325X（gfx942）无原生 FP4 MFMA。vLLM 原生 `aiter_triton_mxfp4_bf16` 路径在计算期将 MXFP4 解码为 BF16 并执行 BF16 MFMA。两者底层数学与内核完全相同，仅区分 Triton tile 配置：
 
-默认 tile 配置下，`INT4-W4A8` 相对原生 `MXFP4-W4A16` 为 **+71.7% – +88.5%**（TP2/EP2，C32：`464.21 → 875.17 tok/s`）。排查发现原生 `MXFP4-W4A16` 在大 `block_m` 下的默认 Triton tile 配置偏保守。通过 [native_tune_adapter.py](../src/mi325x_strong_a16/native_tune_adapter.py) 在不修改内核数学的前提下，对 `BM ≥ 64` 覆写配置：
+- **`MXFP4-W4A16 (default)`**：vLLM / AITER 原生默认 tile 配置。在该默认基线下，`INT4-W4A8` 相对 `MXFP4-W4A16 (default)` 提升 **+71.7% – +88.5%**（TP2/EP2，C16/C32/C64：`377.29 / 464.21 / 551.34 → 647.87 / 875.17 / 1014.08 tok/s`）。
+- **`MXFP4-W4A16 (tuned)`**：排查发现原生配置在大 `block_m` 下偏保守。通过 [native_tune_adapter.py](../src/mi325x_strong_a16/native_tune_adapter.py) 在不修改内核数学的前提下，仅对 `BM ≥ 64` 覆写配置：
 
 ```text
 BN = 128, BK = 128, num_warps = 4, num_stages = 1, kpack = 2
 （BM=16 / 32 沿用原生路由配置，不改路由 block_m）
 ```
 
-在同资源新基线（并同步统一 `max-num-batched-tokens=8192`、默认 Graph 与同卡 NUMA 绑定）下，C32 调优 `MXFP4-W4A16` 吞吐提升至 **573.67 tok/s**（+23.6%），而 `INT4-W4A8` 绝对吞吐基本不变（**876.80 tok/s**），相对收益收敛为 **+45.18% – +52.84%**。后续全部主对比均以该调优 `MXFP4-W4A16` 为唯一分母。
+在同资源新基线（同步统一 `max-num-batched-tokens=8192`、默认 Graph 与同卡 NUMA 绑定）下，`MXFP4-W4A16 (tuned)` 吞吐提升至 **441.53 / 573.67 / 699.20 tok/s**（相对 `(default)` 提升 **+17.0% / +23.6% / +26.8%**），而 `INT4-W4A8` 绝对吞吐基本不变（C32 `876.80 tok/s`），相对收益收敛为 **+45.18% – +52.84%**。本仓库全部主对照均以 `MXFP4-W4A16 (tuned)` 为唯一分母；仅 Expert TP1–TP8 扩展对照（见 [mi325x-packed-int4.md](mi325x-packed-int4.md) §3）配对 `MXFP4-W4A16 (default)` 并单独标注。
 
 ---
 

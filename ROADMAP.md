@@ -9,6 +9,7 @@
 
 ## 1. MXFP4 MoE（MI325X + H200）
 
+- **EP-off TP2/TP4/TP8 未测 `MXFP4-W4A16 (tuned)`**：Expert TP2/TP4/TP8（EP-off）扩展实测均配对 `MXFP4-W4A16 (default)`，未对 EP-off 拓扑另扫调优基线；参照 EP2 上 `BM≥64` 调优使基线提升 17%–27% 的幅度，不能将 TP4/TP8 相对 `(default)` 的 +12%–+21% 外推为相对 `(tuned)` 的收益。
 - **H200 跨平台实测范围**：H200 C32 / C64 阶段 CUTLASS（GPU 0–3，GPU 2 降频至 1500 MHz）与 Humming（GPU 4–7）各自与本组 Marlin 配对，未做同卡直接对比；H200 未跑端到端质量评测（仅完成第 0 层相对 FP32 数值门禁）。
 - **MI325X 分段后端选型**：大 M（M≥1024）下 `MXFP4-W4A8` 的 CK 成对解码后端与 Triton 后端耗时接近，尚未评估按 M 阈值分段切换后端的收益。
 

@@ -12,7 +12,7 @@
   .note { font-size: 9.8px; fill: #475569; }
 </style>
 <rect width="1080" height="424" fill="#ffffff" rx="8"/>
-<text x="58" y="28" class="title">INT4-W4A8 Gain vs Default MXFP4-W4A16 (Expert TP1–TP8)</text>
+<text x="58" y="28" class="title">INT4-W4A8 Gain vs MXFP4-W4A16 (default) · Expert TP1–TP8</text>
 <text x="58" y="45" class="subtitle">Output throughput gain (%, 8K/1K); plateaus at +12%–+21% on TP8 despite +77.8% pad</text>
 <line x1="58" y1="306.0" x2="488" y2="306.0" class="axis"/>
 <text x="50" y="310.0" text-anchor="end" class="tick">0%</text>
@@ -129,5 +129,5 @@
 <circle cx="890" cy="354" r="3.5" fill="#0f766e"/>
 <text x="904" y="358" class="tick" style="fill:#0f766e">INT4 tok/s/GPU</text>
 <rect x="32" y="384" width="1016" height="28" fill="#f8fafc" stroke="#e2e8f0" rx="5"/>
-<text x="44" y="402" class="note">All four topologies compare against default MXFP4-W4A16 (8K/1K, 3 formal rounds). TP1/2/4 ran direct Docker; TP8 ran exclusive Slurm with per-rank NUMA binding.</text>
+<text x="44" y="402" class="note">All four topologies compare against MXFP4-W4A16 (default) (8K/1K, 3 formal rounds; EP-off not tested vs tuned). TP1/2/4: Docker; TP8: exclusive Slurm.</text>
 </svg>

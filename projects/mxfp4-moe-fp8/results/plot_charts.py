@@ -42,7 +42,7 @@ def generate_mi325x_chart() -> None:
     lx0, ly0, lw, lh = 64, 70, 415, 240
     ymax = 1180
     svg.append(f'<text x="{lx0}" y="28" class="title">MI325X TP2/EP2 Output Throughput (8K/1K)</text>')
-    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Same GPU/CPU/NUMA vs tuned MXFP4-W4A16 baseline (tok/s, higher is better)</text>')
+    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Same GPU/CPU/NUMA vs MXFP4-W4A16 (tuned) baseline (tok/s, higher is better)</text>')
 
     for yv in (0, 250, 500, 750, 1000):
         yy = ly0 + lh - (yv / ymax) * lh
@@ -966,7 +966,7 @@ def generate_expert_tp_scaling_chart() -> None:
     # --- Left panel: Relative speedup (%) across Expert TP1..TP8 ---
     lx0, ly0, lw, lh = 58, 74, 430, 232
     ymax_l = 100.0
-    svg.append(f'<text x="{lx0}" y="28" class="title">INT4-W4A8 Gain vs Default MXFP4-W4A16 (Expert TP1–TP8)</text>')
+    svg.append(f'<text x="{lx0}" y="28" class="title">INT4-W4A8 Gain vs MXFP4-W4A16 (default) · Expert TP1–TP8</text>')
     svg.append(f'<text x="{lx0}" y="45" class="subtitle">Output throughput gain (%, 8K/1K); plateaus at +12%–+21% on TP8 despite +77.8% pad</text>')
 
     for yv in (0, 20, 40, 60, 80, 100):
@@ -1071,7 +1071,7 @@ def generate_expert_tp_scaling_chart() -> None:
 
     # Bottom note
     svg.append('<rect x="32" y="384" width="1016" height="28" fill="#f8fafc" stroke="#e2e8f0" rx="5"/>')
-    svg.append('<text x="44" y="402" class="note">All four topologies compare against default MXFP4-W4A16 (8K/1K, 3 formal rounds). TP1/2/4 ran direct Docker; TP8 ran exclusive Slurm with per-rank NUMA binding.</text>')
+    svg.append('<text x="44" y="402" class="note">All four topologies compare against MXFP4-W4A16 (default) (8K/1K, 3 formal rounds; EP-off not tested vs tuned). TP1/2/4: Docker; TP8: exclusive Slurm.</text>')
 
     svg.append("</svg>")
     (HERE / "fig8_mi325x_expert_tp_scaling.svg").write_text("\n".join(svg))

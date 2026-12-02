@@ -20,7 +20,7 @@ patch -d "$SITE_PKGS" -p1 < projects/mxfp4-moe-fp8/patches/aiter-0.1.28-ck-swigl
 **启动任一路径（默认 TP2/EP2、`max-num-seqs=64`、`max-num-batched-tokens=8192`，客户端压测默认 `thinking=off`、`T=0`）**：
 
 ```bash
-# 1) MXFP4-W4A16 基线（注入 src/mi325x_strong_a16/native_tune_adapter.py）
+# 1) MXFP4-W4A16 (tuned) 主基线（注入 src/mi325x_strong_a16/native_tune_adapter.py）
 MOE_MODE=strong_a16 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models 8000
 
 # 2) MXFP4-W4A8 零重量化（注入 src/mi325x_exact_fp8/aiter_fp8_adapter.py）
@@ -33,7 +33,7 @@ MOE_MODE=packed_int4 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models
 DRY_RUN=1 MOE_MODE=exact_fp8 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models 8000
 ```
 
-如需关闭 EP（测 Expert TP2 / TP4），传 `EP_ENABLE=0 TP_SIZE=2` 或 `EP_ENABLE=0 TP_SIZE=4`；如需切换采样温度与长上下文（如 Omni v1.1 / HLE 的 `524288` 上下文、官方 `T=1.0`），传 `TEMP=1 TOP_P=1 MAX_MODEL_LEN=524288`；如需在 `exact_fp8` 上启用 128 组激活量化，传 `MXFP4_FP8_ACT_GROUP=128`。`exact_fp8` 默认启用 `MXFP4_FP8_RELEASE_SCALE=1`（加载期释放原 E8M0 scale，省 7.91 GiB/卡，设 `0` 可保留原双份常驻）。
+如需关闭 EP（测 Expert TP2 / TP4 / TP8），传 `EP_ENABLE=0 TP_SIZE=2`、`4` 或 `8`；如需切换采样温度与长上下文（如 Omni v1.1 / HLE 的 `524288` 上下文、官方 `T=1.0`），传 `TEMP=1 TOP_P=1 MAX_MODEL_LEN=524288`；如需在 `exact_fp8` 上启用 128 组激活量化，传 `MXFP4_FP8_ACT_GROUP=128`。`exact_fp8` 默认启用 `MXFP4_FP8_RELEASE_SCALE=1`（加载期释放原 E8M0 scale，省 7.91 GiB/卡，设 `0` 可保留原双份常驻）。
 
 ---
 
