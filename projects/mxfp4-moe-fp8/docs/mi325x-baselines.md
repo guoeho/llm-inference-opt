@@ -16,7 +16,7 @@ BN = 128, BK = 128, num_warps = 4, num_stages = 1, kpack = 2
 （BM=16 / 32 沿用原生路由配置，不改路由 block_m）
 ```
 
-在同资源新基线（同步统一 `max-num-batched-tokens=8192`、默认 Graph 与同卡 NUMA 绑定）下，`MXFP4-W4A16 (tuned)` 吞吐提升至 **441.53 / 573.67 / 699.20 tok/s**（相对 `(default)` 提升 **+17.0% / +23.6% / +26.8%**），而 `INT4-W4A8` 绝对吞吐基本不变（C32 `876.80 tok/s`），相对收益收敛为 **+45.18% – +52.84%**。本仓库全部主对照均以 `MXFP4-W4A16 (tuned)` 为唯一分母；仅 Expert TP1–TP8 扩展对照（见 [mi325x-packed-int4.md](mi325x-packed-int4.md) §3）配对 `MXFP4-W4A16 (default)` 并单独标注。
+在同资源新基线（同步统一 `max-num-batched-tokens=8192`、默认 Graph 与同卡 NUMA 绑定）下，`MXFP4-W4A16 (tuned)` 吞吐提升至 **441.53 / 573.67 / 699.20 tok/s**（相对 `(default)` 提升 **+17.0% / +23.6% / +26.8%**），而 `INT4-W4A8` 绝对吞吐基本不变（C32 `876.80 tok/s`），相对收益收敛为 **+45.18% – +52.84%**。本仓库全部主对照均以 `MXFP4-W4A16 (tuned)` 为唯一分母；仅 Expert TP1–TP8 扩展对照（见 [mi325x-int4-w4a8.md](mi325x-int4-w4a8.md) §3）配对 `MXFP4-W4A16 (default)` 并单独标注。
 
 ---
 

@@ -10,18 +10,27 @@ AMD MI325X 与 NVIDIA H200 均没有原生 FP4 矩阵指令，直接运行 `Deep
 
 ---
 
-## 1. 方案对比（4 种实现路径）
+## 1. 核心瓶颈与方案对比（4 种实现路径）
 
-MI325X（gfx942）无 FP4 MFMA，dense FP8 MFMA 峰值是 BF16 的 2 倍。本文按 **`<HBM 权重存储格式>-<计算精度>`** 统一命名各路径（涉及基线调优区分时记为 **`MXFP4-W4A16 (default)`** 与 **`MXFP4-W4A16 (tuned)`**）。
+MI325X（gfx942）无原生 FP4 MFMA，dense FP8 MFMA 峰值是 BF16 的 2 倍。本文按 **`<HBM 权重存储格式>-<计算精度>`** 统一命名各路径（涉及基线调优区分时记为 **`MXFP4-W4A16 (default)`** 与 **`MXFP4-W4A16 (tuned)`**）。
 
-围绕“如何在保持低显存的同时用上 FP8 MFMA”，评估了 4 条路径（三条有效路径的 scale 数学关系、`MXFP4-W4A8` 逐位编码与 CK 字内重排图解见 [docs/moe-gemm-mechanisms.md](docs/moe-gemm-mechanisms.md)）：
+**为什么 MXFP4 不能直接走普通 FP8 MFMA**：MXFP4 权重由 4-bit E2M1 与每 32 个 K 元素共享的 E8M0 块级 scale $`s_b = 2^{e_b - 127}`$ 组成。激活侧动态逐 token 量化产生的 $`s_A[m]`$ 不随 `k` 变化，可以提到 $`\sum_k`$ 外面；而权重侧的 $`s_b`$ 每 32 项一变，普通 MFMA 无法在 K 维连续累加结束后再分别乘回各块 $`s_b`$：
 
-| 路径（`<HBM 存储>-<计算精度>`） | HBM 权重存储 | 计算精度 | MI325X / H200 后端 | 新增权重误差 | MI325X 结论 |
+```text
+No block scale:   Z[m,n] =    P0 +    P1 +    P2 +    P3
+MXFP4 K32 scale:  Z[m,n] = s0·P0 + s1·P1 + s2·P2 + s3·P3
+```
+
+围绕“如何在保持 4-bit 压缩存储的同时处理 $`s_b`$ 并用上 FP8 MFMA”，评估了 4 条路径（两条 W4A8 路线的底层机制详解分别见 [docs/mechanism-mxfp4-w4a8.md](docs/mechanism-mxfp4-w4a8.md) 与 [docs/mechanism-int4-w4a8.md](docs/mechanism-int4-w4a8.md)）：
+
+![MI325X Three MXFP4 MoE GEMM Paths Dataflow](results/fig7_moe_three_paths_dataflow.svg)
+
+| 路径（`<HBM 存储>-<计算精度>`） | HBM 权重存储与 K32 scale 处理 | 计算精度 | MI325X / H200 后端 | 新增权重误差 | MI325X 结论 |
 |---|---|---|---|---|---|
-| **`MXFP4-W4A16`**（基线） | 原 MXFP4 + K32 E8M0 | BF16 MFMA / TC | AITER Triton `(tuned)` / Marlin | 无 | 唯一主基线（`BM≥64` 覆写 BN128/BK128，区别于未调优 `default`） |
+| **`MXFP4-W4A16`**（基线） | 原 MXFP4 + K32 E8M0；留在 K-loop 逐块解成 BF16 | BF16 MFMA / TC | AITER Triton `(tuned)` / Marlin | 无 | 唯一主基线（`BM≥64` 覆写 BN128/BK128，区别于未调优 `default`） |
 | **`FP8-W8A8`**（淘汰） | 加载期常驻展开为 FP8 | FP8 MFMA | AITER FP8 / — | 无 | 单卡多占 **59.47 GiB**，小 M 读字节翻倍，decode TPOT 变化 −0.99% 至 +0.43%，淘汰 |
-| **`INT4-W4A8`**（重量化） | 逐通道对称 INT4 | FP8 MFMA / TC | AITER CK / CUTLASS | 有（W13 12.91% L2） | **+45.2% – +52.8%**（吞吐最高） |
-| **`MXFP4-W4A8`**（零重量化） | 原 MXFP4 + K32 base（释放原 scale） | FP8 MFMA / TC | 自研 Triton SWAR / Humming | **无**（激活仍为 FP8） | **+19.7% – +23.2%**（可用 KV 与基线持平） |
+| **`INT4-W4A8`**（重量化） | 加载期将整行 K32 scale 压成逐通道单 scale + 对称 INT4 | FP8 MFMA / TC | AITER CK / CUTLASS | 有（W13 12.91% L2） | **+45.2% – +52.8%**（吞吐最高；[机制详解](docs/mechanism-int4-w4a8.md)） |
+| **`MXFP4-W4A8`**（零重量化） | 原 MXFP4 + K32 `base`（释放原 scale）；块内差折进 FP8 指数域 | FP8 MFMA / TC | 自研 Triton SWAR / Humming | **无**（激活仍为 FP8） | **+19.7% – +23.2%**（可用 KV 与基线持平；[机制详解](docs/mechanism-mxfp4-w4a8.md)） |
 
 ---
 
@@ -73,8 +82,8 @@ MI325X（gfx942）无 FP4 MFMA，dense FP8 MFMA 峰值是 BF16 的 2 倍。本�
 
 三项补充核验：
 - **EP2 E192 对称 Tile 调优**：分别对两边补做对称调优后，`MXFP4-W4A8` 在 C16/32/64 再提 **+2.29% / +1.62% / +2.14%**（[e2e](results/mi325x_bonus1_exact_fp8_e2e.csv)），`INT4-W4A8` 变化 **+0.90% / −0.15% / +5.24%**（C64 中位 TPOT 降 5.50%，[e2e](results/mi325x_bonus1_ck_e2e.csv)），不改变主表排序。
-- **释放原 scale 消除显存冗余**：`MXFP4-W4A8` 在加载期释放原 E8M0 scale（7.91 GiB/卡）后，可用 KV 预算由 71.41 恢复至 **79.87 GiB/卡**，与 `MXFP4-W4A16`（79.92 GiB/卡）持平，C64/C96 吞吐变化 −0.65% / +0.06%（详见 [docs/mi325x-exact-fp8.md](docs/mi325x-exact-fp8.md)）。
-- **Expert TP1–TP8 扩展验证**：`INT4-W4A8` 的 256 对齐分片已在 EP-off TP2/TP4/TP8 跑通完整 E2E，其中 8 卡 TP8 相对 `MXFP4-W4A16 (default)` 提速 **+12.0%–+21.1%**、C16 TPOT 降至 **14.63 ms**（详见 [docs/mi325x-packed-int4.md](docs/mi325x-packed-int4.md)）。
+- **释放原 scale 消除显存冗余**：`MXFP4-W4A8` 在加载期释放原 E8M0 scale（7.91 GiB/卡）后，可用 KV 预算由 71.41 恢复至 **79.87 GiB/卡**，与 `MXFP4-W4A16`（79.92 GiB/卡）持平，C64/C96 吞吐变化 −0.65% / +0.06%（详见 [docs/mi325x-mxfp4-w4a8.md](docs/mi325x-mxfp4-w4a8.md)）。
+- **Expert TP1–TP8 扩展验证**：`INT4-W4A8` 的 256 对齐分片已在 EP-off TP2/TP4/TP8 跑通完整 E2E，其中 8 卡 TP8 相对 `MXFP4-W4A16 (default)` 提速 **+12.0%–+21.1%**、C16 TPOT 降至 **14.63 ms**（详见 [docs/mi325x-int4-w4a8.md](docs/mi325x-int4-w4a8.md)）。
 
 ---
 
@@ -119,10 +128,11 @@ MI325X（gfx942）无 FP4 MFMA，dense FP8 MFMA 峰值是 BF16 的 2 倍。本�
 
 | 模块 | 文档 / 脚本 | 核心内容 |
 |---|---|---|
-| **三条路径原理图解** | [docs/moe-gemm-mechanisms.md](docs/moe-gemm-mechanisms.md) | Scale 位置数学对比、三路径数据流图、`MXFP4-W4A8` 逐位手推示例、`INT4-W4A8` MSE 与 CK 字内重排 |
+| **`MXFP4-W4A8` 机制详解** | [docs/mechanism-mxfp4-w4a8.md](docs/mechanism-mxfp4-w4a8.md) | E2M1 / E4M3FNUZ / E8M0 编码、指数拆分与跨度 `≤ 11` 推导、SWAR 消借位与 16 条 `v_perm_b32` 汇编逐位手推 |
+| **`INT4-W4A8` 机制详解** | [docs/mechanism-int4-w4a8.md](docs/mechanism-int4-w4a8.md) | 逐通道 MSE 重量化、`[16, 32]` MFMA 分块与字内预排、CK 13 条指令寄存器解包（含 `1/16` 补偿）与两阶段融合数据流 |
 | **基线与淘汰路径** | [docs/mi325x-baselines.md](docs/mi325x-baselines.md) | `MXFP4-W4A16 (default)` vs `(tuned)`；`FP8-W8A8` 淘汰分析（+59.47 GiB/卡、Roofline 访存受限） |
-| **`INT4-W4A8` 专题** | [docs/mi325x-packed-int4.md](docs/mi325x-packed-int4.md) | MSE 重量化、CK `swiglu_limit=10` 融合补丁、EP2 主基线结果与 Expert TP1–TP8 扩展分析 |
-| **`MXFP4-W4A8` 专题** | [docs/mi325x-exact-fp8.md](docs/mi325x-exact-fp8.md) | 40 层指数跨度审计、AMDGCN `v_perm_b32` SWAR 解码、616→441 μs ISA/计数器迭代、NS2 负结果、CK 后端选型 |
+| **`MXFP4-W4A8` 实测专题** | [docs/mi325x-mxfp4-w4a8.md](docs/mi325x-mxfp4-w4a8.md) | 40 层指数跨度审计、616→441 μs ISA/计数器迭代、NS2 负结果、Triton vs CK 后端选型、Roofline 与 scale 释放 |
+| **`INT4-W4A8` 实测专题** | [docs/mi325x-int4-w4a8.md](docs/mi325x-int4-w4a8.md) | 加载适配与 CK `swiglu_limit=10` 融合补丁、EP2 主基线与对称调优、Expert TP1–TP8 扩展分析 |
 | **质量与机制专题** | [docs/quality-analysis.md](docs/quality-analysis.md) | 固定前缀 Logits 与 40 层追踪、GPQA 五轮与三轮 `thinking=on`、Omni v1.1/v1.0、AA-LCR / HLE 与机制解释 |
 | **H200 跨平台专题** | [docs/h200-cross-platform.md](docs/h200-cross-platform.md) | 四卡 C16/32/64 对照（Marlin / CUTLASS / Humming）、单卡 EP4 六档 Graph 延迟与 `ncu` 逐 kernel 拆解 |
 | **统一启动与复现** | [scripts/reproduce.md](scripts/reproduce.md) | 通过 `MOE_MODE=strong_a16\|exact_fp8\|packed_int4` 加载本仓库 `src/` 的原生 `vllm serve`、压测、评测与 profiling 命令 |

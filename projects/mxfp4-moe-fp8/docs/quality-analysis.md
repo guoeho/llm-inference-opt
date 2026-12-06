@@ -45,7 +45,7 @@
 | **`INT4-W4A8`** | 149、157、155、148、151 | 76.77% ± 1.96% | 24.5 题（14–28） | 26 题（18–35） |
 
 - 关闭随机采样（T=0）后，同一实例自身复跑仍有 ~12% 题目翻转，单轮评测不足以裁决 1–2 pp 差异。
-- **激活粒度消融（per-token vs group128）**：切换 `MXFP4_FP8_ACT_GROUP=128` 后，`MXFP4-W4A8` 五轮 GPQA 均值从 75.96% 升至 77.68% ± 2.12%（+1.72 pp，约 1.3σ；[汇总](../results/mi325x_group128_gpqa_summary.csv)），方向与固定前缀 KL 下降一致，但单凭 5 轮差值本身不足以定论。同时同卡 E2E 吞吐（C16/C32/C64）下降 **22.08% / 24.23% / 23.48%**（低于 `MXFP4-W4A16`，详见 [mi325x-exact-fp8.md](mi325x-exact-fp8.md#5-六档单层-roofline显存优化与调优分析)），因此默认主线保持 `ACT_GROUP=0`。
+- **激活粒度消融（per-token vs group128）**：切换 `MXFP4_FP8_ACT_GROUP=128` 后，`MXFP4-W4A8` 五轮 GPQA 均值从 75.96% 升至 77.68% ± 2.12%（+1.72 pp，约 1.3σ；[汇总](../results/mi325x_group128_gpqa_summary.csv)），方向与固定前缀 KL 下降一致，但单凭 5 轮差值本身不足以定论。同时同卡 E2E 吞吐（C16/C32/C64）下降 **22.08% / 24.23% / 23.48%**（低于 `MXFP4-W4A16`，详见 [mi325x-mxfp4-w4a8.md](mi325x-mxfp4-w4a8.md#4-六档单层-roofline显存优化与调优分析)），因此默认主线保持 `ACT_GROUP=0`。
 - 逐题一致性仍偏向 `MXFP4-W4A8`：相对 `MXFP4-W4A16` 的跨路径中位翻转更低（23 vs 26 题），在重点追踪题 `doc 57` 上保持 4/5（`MXFP4-W4A16` 5/5、`INT4-W4A8` 1/5）。
 
 ![MI325X Precision-Throughput Pareto and GPQA Thinking-On](../results/fig5_mi325x_group128_and_thinking.svg)

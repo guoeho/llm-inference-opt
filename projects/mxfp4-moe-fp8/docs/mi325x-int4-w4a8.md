@@ -1,6 +1,6 @@
 # MI325X `INT4-W4A8`（AITER CK，重量化、吞吐优先）
 
-核心源码：[dsv41_packed_int4.py](../src/mi325x_packed_int4/dsv41_packed_int4.py) · 底层补丁：[aiter-0.1.28-ck-swiglu-clamp.patch](../patches/aiter-0.1.28-ck-swiglu-clamp.patch) · 启动入口：`MOE_MODE=packed_int4`（见 [scripts/reproduce.md](../scripts/reproduce.md)）。加载期 MSE 搜索与字内重排原理见 [moe-gemm-mechanisms.md](moe-gemm-mechanisms.md)。
+核心源码：[dsv41_packed_int4.py](../src/mi325x_packed_int4/dsv41_packed_int4.py) · 底层补丁：[aiter-0.1.28-ck-swiglu-clamp.patch](../patches/aiter-0.1.28-ck-swiglu-clamp.patch) · 启动入口：`MOE_MODE=packed_int4`（见 [scripts/reproduce.md](../scripts/reproduce.md)）。加载期 MSE 搜索、`[16, 32]` 分块与字内预排、CK 13 条指令寄存器解包及两阶段融合数据流详见 [mechanism-int4-w4a8.md](mechanism-int4-w4a8.md)。
 
 ---
 
@@ -16,7 +16,7 @@ AITER Composable Kernel（CK）在 gfx942 上已有成熟的 INT4 权重 × FP8 
    - 原版 CK stage1 仅支持普通 SiLU 或 `swiglu_oai`（`alpha=1.702, limit=7`），不消费 DeepSeek-V4.1 的 `swiglu_limit=10`。
    - 通过 [aiter-0.1.28-ck-swiglu-clamp.patch](../patches/aiter-0.1.28-ck-swiglu-clamp.patch) 在 `gridwise_moe_gemm.hpp` 与代码生成链中新增 `silu_clamp_and_mul`（`gate = min(gate, 10)`，`up = clamp(up, -10, 10)`），与 GEMM1 融合，避免额外写回再激活的带宽浪费。
 3. **Expert TP1/2/4/8 分片与 256 对齐 Padding**：
-   - 保留原生 checkpoint 的无 padding 切分偏移，仅将本地专家中间维向上对齐到 CK 要求的 256 宽度（尾部补零），复用 vLLM 原生 TP SUM 归约：
+   - 保留原生 checkpoint 的无 padding 切分偏移，仅将本地专家中间维尾部补零向上对齐到 256 的倍数（满足 CK Stage 2 `KPerBlock = 128` 的整除约束，并与原生 `MXFP4-W4A16` 基线的 256 对齐物理宽度一致），复用 vLLM 原生 TP SUM 归约：
 
 | Expert TP | 每卡逻辑中间宽度 | 每卡物理宽度（256 对齐） | 补零浪费 | 验证状态 |
 |---:|---:|---:|---:|---|
@@ -39,7 +39,7 @@ AITER Composable Kernel（CK）在 gfx942 上已有成熟的 INT4 权重 × FP8 
 
 ![MI325X Expert TP1-TP8 Scaling](../results/fig8_mi325x_expert_tp_scaling.svg)
 
-为验证 256 对齐分片在关闭 EP 下的分布式扩展表现，我们在单节点独占 8×MI325X 上补齐了 **TP8 / DP1 / EP-off 完整 E2E**（Slurm 独占分配 + 逐 rank NUMA CPU/内存绑定，8K/1K，每档 1 预热 + 3 正式，18/18 正式轮 2,688 请求零失败，无 OOM 或抢占，两臂均观测到 PPT 功耗限制且无温度限频；原始逐轮：[mi325x_tp8_epoff_rounds.csv](../results/mi325x_tp8_epoff_rounds.csv)，四档汇总：[mi325x_expert_tp_scaling.csv](../results/mi325x_expert_tp_scaling.csv)）：
+为验证 256 对齐分片在关闭 EP 下的分布式扩展表现，我们在单节点独占 8×MI325X 上补齐了 **TP8 / DP1 / EP-off 完整 E2E**（Slurm 独占分配 + 逐 rank NUMA CPU/内存绑定，8K/1K，每档 1 预热 + 3 正式，18/18 正式轮 2,688 请求零失败，无 OOM 或抢占，两组均观测到 PPT 功耗限制且无温度限频；原始逐轮：[mi325x_tp8_epoff_rounds.csv](../results/mi325x_tp8_epoff_rounds.csv)，四档汇总：[mi325x_expert_tp_scaling.csv](../results/mi325x_expert_tp_scaling.csv)）：
 
 | 并发（TP8 / EP-off） | `MXFP4-W4A16 (default)` (tok/s) | `INT4-W4A8` (tok/s) | 输出吞吐变化 | Mean TTFT 变化 | Mean TPOT (ms) |
 |---:|---:|---:|---:|---:|---|
@@ -47,7 +47,7 @@ AITER Composable Kernel（CK）在 gfx942 上已有成熟的 INT4 权重 × FP8 
 | **C32** | 1,223.98 ± 6.76 | **1,451.22 ± 1.33** | **+18.57%** | **−19.18%**（2,700 → 2,182 ms） | 23.50 → **19.91**（−15.26%） |
 | **C64** | 1,570.58 ± 5.88 | **1,901.34 ± 1.97** | **+21.06%** | **−20.20%**（3,951 → 3,153 ms） | 36.85 → **30.55**（−17.11%） |
 
-- **显存与粗筛**：两臂加载显存均为 **64.41 GiB/卡**（8 rank 一致），TP0 可用 KV 从 **155.91** 略增至 **156.37 GiB**（61.30M → 61.82M tokens）；GSM8K-128 为 `126/128 → 125/128`（差 −1 题）。
+- **显存与粗筛**：两组加载显存均为 **64.41 GiB/卡**（8 rank 一致），TP0 可用 KV 从 **155.91** 略增至 **156.37 GiB**（61.30M → 61.82M tokens）；GSM8K-128 为 `126/128 → 125/128`（差 −1 题）。
 - **四档扩展规律与归因**：
   1. **TP8 77.8% 补零未打崩相对 `(default)` 收益**：`MXFP4-W4A16 (default)` 与 `INT4-W4A8` 在加载期共用相同的 256 对齐物理宽度（`288 → 512`，显存占用相同），因此 `INT4-W4A8` 相对 `MXFP4-W4A16 (default)` 的收益在 TP4（+13.4%–20.9%）后未继续趋零，而是在 TP8 企稳于 **+12.0%–+21.1%**（Mean TTFT 降 19.2%–21.4%）。
   2. **维度切碎与 TP AllReduce 压低单卡扩展效率**：不含通信的单卡 E384 第 0 层算子对照（39 组规模）中，`INT4-W4A8` 相对 `MXFP4-W4A16 (default)` 的 Graph 延迟最高降幅在 TP1 为 **77.8%**、TP2 为 **76.7%**，到 TP4 骤降至 **37.2%**；端到端叠加每层全量 TP AllReduce 后，C64 单卡输出吞吐从 EP2 的 **507** 降至 TP4 **390**、TP8 **238 tok/s/卡**。
