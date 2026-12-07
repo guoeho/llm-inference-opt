@@ -130,15 +130,15 @@ $$
 
 - **上界**（防溢出）：E2M1 最大非零值 `6.0`，E4M3FNUZ 上限 `240`（取 $`\Delta_b = 5`$ 时最大为 $`6.0 \times 2^5 = 192 \le 240`$，若取 $`\Delta_b = 6`$ 则为 `384` 溢出）：
 
-  $$
+  ```math
   6.0 \times 2^{\Delta_b} \le 240 \implies 2^{\Delta_b} \le 40 \implies \Delta_b \le 5
-  $$
+  ```
 
 - **下界**（保 E4M3FNUZ normal）：E2M1 最小非零值 `0.5`（$`2^{-1}`$），E4M3FNUZ 最小正 normal 为 $`2^{-7}`$：
 
-  $$
+  ```math
   2^{-1} \times 2^{\Delta_b} \ge 2^{-7} \implies \Delta_b \ge -6
-  $$
+  ```
 
 **2. 直接得出与 `ref` 无关的行内指数跨度条件**
 
