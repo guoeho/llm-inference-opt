@@ -128,17 +128,17 @@ $$
 
 要让 $`2^{\Delta_b} \cdot Q_{\text{FP4}}`$ 对整行所有非零元素**不溢出且始终留在 E4M3FNUZ normal 区间**，只需卡住两头边界（虽然 E4M3FNUZ subnormal 也能表示更小的数，但掉进 subnormal 后无法沿用 [3.1 节](#31-指数缩放等价于对指数域做整数加法) 的指数位整数加法，因此这里直接收紧到 normal 区间）。
 
-- **上界**（防溢出）：E2M1 最大非零值 `6.0`，E4M3FNUZ 上限 `240`（取 $`\Delta_b = 5`$ 时最大为 $`6.0 \times 2^5 = 192 \le 240`$，若取 $`\Delta_b = 6`$ 则为 `384` 溢出）：
+**上界**（防溢出）：E2M1 最大非零值 `6.0`，E4M3FNUZ 上限 `240`（取 $`\Delta_b = 5`$ 时最大为 $`6.0 \times 2^5 = 192 \le 240`$，若取 $`\Delta_b = 6`$ 则为 `384` 溢出）：
 
-  ```math
-  6.0 \times 2^{\Delta_b} \le 240 \implies 2^{\Delta_b} \le 40 \implies \Delta_b \le 5
-  ```
+$$
+6.0 \times 2^{\Delta_b} \le 240 \implies 2^{\Delta_b} \le 40 \implies \Delta_b \le 5
+$$
 
-- **下界**（保 E4M3FNUZ normal）：E2M1 最小非零值 `0.5`（$`2^{-1}`$），E4M3FNUZ 最小正 normal 为 $`2^{-7}`$：
+**下界**（保 E4M3FNUZ normal）：E2M1 最小非零值 `0.5`（$`2^{-1}`$），E4M3FNUZ 最小正 normal 为 $`2^{-7}`$：
 
-  ```math
-  2^{-1} \times 2^{\Delta_b} \ge 2^{-7} \implies \Delta_b \ge -6
-  ```
+$$
+2^{-1} \times 2^{\Delta_b} \ge 2^{-7} \implies \Delta_b \ge -6
+$$
 
 **2. 直接得出与 `ref` 无关的行内指数跨度条件**
 
