@@ -11,7 +11,10 @@
 
 - **EP-off TP2/TP4/TP8 未测 `MXFP4-W4A16 (tuned)`**：Expert TP2/TP4/TP8（EP-off）扩展实测均配对 `MXFP4-W4A16 (default)`，未对 EP-off 拓扑另扫调优基线；参照 EP2 上 `BM≥64` 调优使基线提升 17%–27% 的幅度，不能将 TP4/TP8 相对 `(default)` 的 +12%–+21% 外推为相对 `(tuned)` 的收益。
 - **H200 跨平台实测范围**：H200 C32 / C64 阶段 CUTLASS（GPU 0–3，GPU 2 降频至 1500 MHz）与 Humming（GPU 4–7）各自与本组 Marlin 配对，未做同卡直接对比；H200 未跑端到端质量评测（仅完成第 0 层相对 FP32 数值门禁）。
-- **MI325X 分段后端选型**：大 M（M≥1024）下 `MXFP4-W4A8` 的 CK 成对解码后端与 Triton 后端耗时接近，尚未评估按 M 阈值分段切换后端的收益。
+- **MI325X `MXFP4-W4A8` kernel 深度优化空间（对照 Humming 与 AITER CK）**：当前 Triton 实现虽已融合 `swiglu_limit=10` 且在全形状稳定领先 `MXFP4-W4A16 (tuned)`，但与手写 C++ 模板的 `INT4-W4A8 (CK)` 及 Hopper 上成熟的 `MXFP4-W4A8 (Humming)` 相比，仍有三块明确的优化空间：
+  1. **突破 Triton `num_stages=1` 的软件流水限制**：当前 Triton 开启 `num_stages=2` 时，编译器会把解包后的 FP8 权重放进 LDS（VGPR 108/98 → 162/168、LDS 16 → 36 KiB、完整 MoE 慢 54%），只能停在 `num_stages=1` 无法隐藏访存延迟。后续可参照 Humming（4-bit 权重在共享内存做多级预取，仅在进 MMA 前于寄存器解包为 FP8）与 AITER CK 的手写 C++ 模板，把双缓冲严格限制在 **4-bit 压缩权重 + K32 `base`** 上，在寄存器内再做 SWAR 解码，避免撑爆 LDS 与 VGPR。
+  2. **优化 `MXFP4-W4A8 (CK)` 小 M 调度或按 `M` 阈值分段切换**：已实现的 `MXFP4-W4A8 (CK)` 成对解码后端在大 M（`M = 1024`）已追平 Triton（2613.6 vs 2616.5 μs），但小 M（`M = 16/32/64`）仍慢 2.0%–4.3%。后续可针对小 M 优化 CK 的 tile 与访存流水（类似 Humming 按小/大 M 切换不同执行策略），或先评估按 `M` 阈值在小 M 走 Triton、大 M 切 CK。
+  3. **交错指令调度与 W13 epilogue 融合激活量化**：大 M 下 `MXFP4-W4A8` 比 `INT4-W4A8 (CK)` 慢约 10%，对应 `VALU/MFMA` 高出 21%（4.58 vs 3.78）；可在 C++/汇编层将 `v_perm_b32` / `v_add_u32` 解码与 MFMA 发射更紧密地穿插以掩盖解码延迟，并在 W13 epilogue（已融合 `swiglu_limit=10`）中进一步融合 W2 所需的动态 FP8 激活量化，省去 W13 到 W2 之间的 BF16 中间写回（对标 Humming 的 SwiGLU + 量化融合）。
 
 ## 2. Mono Decode M96（MI325X）
 

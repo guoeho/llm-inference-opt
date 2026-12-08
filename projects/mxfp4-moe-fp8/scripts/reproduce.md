@@ -20,7 +20,7 @@ patch -d "$SITE_PKGS" -p1 < projects/mxfp4-moe-fp8/patches/aiter-0.1.28-ck-swigl
 **启动任一路径（默认 TP2/EP2、`max-num-seqs=64`、`max-num-batched-tokens=8192`，客户端压测默认 `thinking=off`、`T=0`）**：
 
 ```bash
-# 1) MXFP4-W4A16 (tuned) 主基线（注入 src/mi325x_strong_a16/native_tune_adapter.py）
+# 1) MXFP4-W4A16 (tuned) 调优基线（注入 src/mi325x_strong_a16/native_tune_adapter.py）
 MOE_MODE=strong_a16 bash projects/mxfp4-moe-fp8/scripts/serve-mi325x.sh /models 8000
 
 # 2) MXFP4-W4A8 零重量化（注入 src/mi325x_exact_fp8/aiter_fp8_adapter.py）
@@ -70,7 +70,7 @@ done
 
 ## 3. 质量评测命令
 
-### GPQA Diamond（198 题，T=0，5 轮同实例复跑，规则提取选项、零 judge 噪声）
+### GPQA Diamond（198 题，T=0，5 轮同实例复跑，规则提取选项、无 LLM judge）
 
 服务以默认 `TEMP=0 TOP_P=1` 启动后，使用 OpenAI 兼容评测客户端（如 `bench` / `lm-eval`）向 `http://127.0.0.1:8000/v1/chat/completions` 连续跑 5 轮，固定 `seed=0`、`max_tokens=8192`、`concurrency=16`，按 A–D 选项规则提取计分并记录每题 5 轮对错。
 
@@ -94,10 +94,10 @@ bench aa-omniscience --phase score --result-dir ./out/omniscience
 
 ---
 
-## 4. 单卡三组算子门禁、Roofline 扫描与 Profiling
+## 4. 单卡三路径数值校验、Roofline 扫描与 Profiling
 
 ```bash
-# 单卡三组数值门禁（相对 FP32 原权重）+ 多档 M Graph/Eager 计时
+# 单卡三路径数值校验（相对 FP32 原权重）+ 多档 M Graph/Eager 计时
 python3 projects/mxfp4-moe-fp8/bench/bench_mi325x_three_arm.py \
   --model /models \
   --output-dir /tmp/mi325x_roofline \
