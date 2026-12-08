@@ -11,119 +11,128 @@
   .note { font-size: 10px; fill: #475569; }
 </style>
 <rect width="1080" height="420" fill="#ffffff" rx="8"/>
-<text x="32" y="28" class="title">2×MI325X TP2/EP2 Serving Step Breakdown (Normalized)</text>
-<text x="32" y="45" class="subtitle">Isolated Prefill 8K, Decode C32, Decode C64; each group scaled to MXFP4-W4A16</text>
-<text x="32" y="84" class="tick" font-weight="700">Prefill 8K</text>
-<text x="130" y="105" text-anchor="end" class="tick">MXFP4-W4A16</text>
-<rect x="138.0" y="92" width="132.6" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="270.6" y="92" width="2.3" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="273.0" y="92" width="39.3" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="312.3" y="92" width="117.7" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="436.0" y="104.5" class="val">626.0 ms</text>
-<text x="130" y="127" text-anchor="end" class="tick">MXFP4-W4A8</text>
-<rect x="138.0" y="114" width="85.6" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="223.6" y="114" width="5.6" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="229.3" y="114" width="37.8" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="267.1" y="114" width="118.5" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="391.6" y="126.5" class="val">530.9 ms (1.18×)</text>
-<text x="130" y="149" text-anchor="end" class="tick">INT4-W4A8</text>
-<rect x="138.0" y="136" width="41.8" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="179.8" y="136" width="3.7" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="183.5" y="136" width="47.1" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="230.6" y="136" width="118.5" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="355.1" y="148.5" class="val">452.6 ms (1.38×)</text>
-<line x1="32" y1="162" x2="538" y2="162" class="grid"/>
-<text x="32" y="182" class="tick" font-weight="700">Decode C32</text>
-<text x="130" y="203" text-anchor="end" class="tick">MXFP4-W4A16</text>
-<rect x="138.0" y="190" width="149.1" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="287.1" y="190" width="7.8" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="295.0" y="190" width="11.6" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="306.5" y="190" width="123.5" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="436.0" y="202.5" class="val">31.52 ms</text>
-<text x="130" y="225" text-anchor="end" class="tick">MXFP4-W4A8</text>
-<rect x="138.0" y="212" width="105.5" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="243.5" y="212" width="11.3" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="254.8" y="212" width="11.7" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="266.5" y="212" width="123.1" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="395.6" y="224.5" class="val">27.16 ms (1.16×)</text>
-<text x="130" y="247" text-anchor="end" class="tick">INT4-W4A8</text>
-<rect x="138.0" y="234" width="66.4" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="204.4" y="234" width="12.1" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="216.5" y="234" width="16.4" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="233.0" y="234" width="117.9" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="356.9" y="246.5" class="val">22.97 ms (1.37×)</text>
-<line x1="32" y1="260" x2="538" y2="260" class="grid"/>
-<text x="32" y="280" class="tick" font-weight="700">Decode C64</text>
-<text x="130" y="301" text-anchor="end" class="tick">MXFP4-W4A16</text>
-<rect x="138.0" y="288" width="152.7" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="290.7" y="288" width="6.1" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="296.8" y="288" width="13.6" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="310.3" y="288" width="119.7" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="436.0" y="300.5" class="val">43.41 ms</text>
-<text x="130" y="323" text-anchor="end" class="tick">MXFP4-W4A8</text>
-<rect x="138.0" y="310" width="105.5" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="243.5" y="310" width="8.6" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="252.1" y="310" width="13.5" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="265.6" y="310" width="119.2" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="390.9" y="322.5" class="val">36.70 ms (1.18×)</text>
-<text x="130" y="345" text-anchor="end" class="tick">INT4-W4A8</text>
-<rect x="138.0" y="332" width="81.6" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="219.6" y="332" width="8.8" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="228.4" y="332" width="18.5" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
-<rect x="246.9" y="332" width="115.0" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
-<text x="367.9" y="344.5" class="val">33.29 ms (1.30×)</text>
+<text x="32" y="28" class="title">2×MI325X TP2/EP2 Serving Step Breakdown (Relative to Baseline)</text>
+<text x="32" y="45" class="subtitle">Each window scaled so MXFP4-W4A16 = 100% (actual step ms shown on right)</text>
+<line x1="138.0" y1="66" x2="138.0" y2="348" class="axis"/>
+<text x="138.0" y="363" text-anchor="middle" class="note">0%</text>
+<line x1="278.0" y1="66" x2="278.0" y2="348" class="grid"/>
+<text x="278.0" y="363" text-anchor="middle" class="note">50%</text>
+<line x1="418.0" y1="66" x2="418.0" y2="348" class="grid"/>
+<text x="418.0" y="363" text-anchor="middle" class="note">100% (baseline)</text>
+<text x="32" y="80" class="tick" font-weight="700">Prefill 8K</text>
+<text x="130" y="100" text-anchor="end" class="tick">MXFP4-W4A16</text>
+<rect x="138.0" y="87" width="127.2" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="265.2" y="87" width="2.2" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="267.4" y="87" width="37.7" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="305.1" y="87" width="112.9" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="424.0" y="99.5" class="val">626.0 ms</text>
+<text x="130" y="122" text-anchor="end" class="tick">MXFP4-W4A8</text>
+<rect x="138.0" y="109" width="82.1" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="220.1" y="109" width="5.4" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="225.5" y="109" width="36.3" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="261.8" y="109" width="113.7" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="381.5" y="121.5" class="val">530.9 ms (1.18×)</text>
+<text x="130" y="144" text-anchor="end" class="tick">INT4-W4A8</text>
+<rect x="138.0" y="131" width="40.1" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="178.1" y="131" width="3.5" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="181.6" y="131" width="45.2" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="226.8" y="131" width="113.6" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="346.4" y="143.5" class="val">452.6 ms (1.38×)</text>
+<line x1="32" y1="156" x2="538" y2="156" class="grid"/>
+<text x="32" y="175" class="tick" font-weight="700">Decode C32</text>
+<text x="130" y="195" text-anchor="end" class="tick">MXFP4-W4A16</text>
+<rect x="138.0" y="182" width="143.0" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="281.0" y="182" width="7.5" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="288.5" y="182" width="11.1" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="299.6" y="182" width="118.4" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="424.0" y="194.5" class="val">31.52 ms</text>
+<text x="130" y="217" text-anchor="end" class="tick">MXFP4-W4A8</text>
+<rect x="138.0" y="204" width="101.2" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="239.2" y="204" width="10.8" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="250.0" y="204" width="11.3" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="261.2" y="204" width="118.1" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="385.3" y="216.5" class="val">27.16 ms (1.16×)</text>
+<text x="130" y="239" text-anchor="end" class="tick">INT4-W4A8</text>
+<rect x="138.0" y="226" width="63.7" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="201.7" y="226" width="11.6" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="213.3" y="226" width="15.8" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="229.1" y="226" width="113.1" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="348.1" y="238.5" class="val">22.97 ms (1.37×)</text>
+<line x1="32" y1="251" x2="538" y2="251" class="grid"/>
+<text x="32" y="270" class="tick" font-weight="700">Decode C64</text>
+<text x="130" y="290" text-anchor="end" class="tick">MXFP4-W4A16</text>
+<rect x="138.0" y="277" width="146.5" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="284.5" y="277" width="5.8" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="290.3" y="277" width="13.0" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="303.3" y="277" width="114.7" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="424.0" y="289.5" class="val">43.41 ms</text>
+<text x="130" y="312" text-anchor="end" class="tick">MXFP4-W4A8</text>
+<rect x="138.0" y="299" width="101.2" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="239.2" y="299" width="8.2" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="247.4" y="299" width="13.0" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="260.4" y="299" width="114.3" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="380.7" y="311.5" class="val">36.70 ms (1.18×)</text>
+<text x="130" y="334" text-anchor="end" class="tick">INT4-W4A8</text>
+<rect x="138.0" y="321" width="78.3" height="17" fill="#dc2626" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="216.3" y="321" width="8.4" height="17" fill="#f59e0b" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="224.7" y="321" width="17.7" height="17" fill="#8b5cf6" stroke="#ffffff" stroke-width="0.6"/>
+<rect x="242.4" y="321" width="110.3" height="17" fill="#94a3b8" stroke="#ffffff" stroke-width="0.6"/>
+<text x="358.7" y="333.5" class="val">33.29 ms (1.30×)</text>
 <rect x="32" y="387" width="11" height="11" fill="#dc2626" rx="2"/>
 <text x="47" y="396" class="tick">MoE W13+W2</text>
-<rect x="128" y="387" width="11" height="11" fill="#f59e0b" rx="2"/>
-<text x="143" y="396" class="tick">MoE Quant+Route</text>
-<rect x="256" y="387" width="11" height="11" fill="#8b5cf6" rx="2"/>
-<text x="271" y="396" class="tick">Comm</text>
-<rect x="352" y="387" width="11" height="11" fill="#94a3b8" rx="2"/>
-<text x="367" y="396" class="tick">Attn+Dense+Other</text>
-<text x="574" y="28" class="title">Step Gap Attribution: MXFP4-W4A8 − INT4-W4A8</text>
-<text x="574" y="45" class="subtitle">Positive = MXFP4-W4A8 slower · Gap comes from W13/W2 GEMM, not quant</text>
-<text x="574" y="74" class="sec">Prefill 8K (Net +78.27 ms)</text>
-<line x1="808" y1="83" x2="808" y2="175" class="axis"/>
-<text x="678" y="97" text-anchor="end" class="tick">W13 GEMM</text>
-<rect x="808.0" y="85" width="160.8" height="15" fill="#dc2626" rx="2.5"/>
-<text x="974.8" y="96.5" class="val">+46.61 ms</text>
-<text x="678" y="121" text-anchor="end" class="tick">W2 GEMM</text>
-<rect x="808.0" y="109" width="152.6" height="15" fill="#ea580c" rx="2.5"/>
-<text x="966.6" y="120.5" class="val">+44.23 ms</text>
-<text x="678" y="145" text-anchor="end" class="tick">Act Quant</text>
-<rect x="808.0" y="133" width="8.2" height="15" fill="#f59e0b" rx="2.5"/>
-<text x="822.2" y="144.5" class="val">+2.38 ms</text>
-<text x="678" y="169" text-anchor="end" class="tick">Comm (wait)</text>
-<rect x="745.5" y="157" width="62.5" height="15" fill="#8b5cf6" rx="2.5"/>
-<text x="739.5" y="168.5" text-anchor="end" class="val">-18.11 ms</text>
-<line x1="574" y1="190" x2="1056" y2="190" class="grid"/>
-<text x="574" y="210" class="sec">Steady Decode: C32 (+4.19 ms) &amp; C64 (+3.42 ms)</text>
-<rect x="932" y="201" width="10" height="9" fill="#334155" rx="1.5"/>
-<text x="946" y="209" class="note">C32</text>
-<rect x="984" y="201" width="10" height="9" fill="#334155" fill-opacity="0.45" rx="1.5"/>
-<text x="998" y="209" class="note">C64</text>
-<line x1="808" y1="220" x2="808" y2="344" class="axis"/>
-<text x="678" y="237" text-anchor="end" class="tick">W13 GEMM</text>
-<rect x="808.0" y="222" width="150.0" height="10" fill="#dc2626" fill-opacity="1.0" rx="2"/>
-<text x="964.0" y="230.5" class="val" style="font-size:9.5px">+3.12 ms</text>
-<rect x="808.0" y="234" width="137.6" height="10" fill="#dc2626" fill-opacity="0.45" rx="2"/>
-<text x="951.6" y="242.5" class="val" style="font-size:9.5px">+2.87 ms</text>
-<text x="678" y="269" text-anchor="end" class="tick">W2 GEMM</text>
-<rect x="808.0" y="254" width="53.3" height="10" fill="#ea580c" fill-opacity="1.0" rx="2"/>
-<text x="867.3" y="262.5" class="val" style="font-size:9.5px">+1.11 ms</text>
-<rect x="808.0" y="266" width="34.2" height="10" fill="#ea580c" fill-opacity="0.45" rx="2"/>
-<text x="848.2" y="274.5" class="val" style="font-size:9.5px">+0.71 ms</text>
-<text x="678" y="301" text-anchor="end" class="tick">Act Quant</text>
-<rect x="808.0" y="286" width="2.0" height="10" fill="#f59e0b" fill-opacity="1.0" rx="2"/>
-<text x="816.0" y="294.5" class="val" style="font-size:9.5px">+0.03 ms</text>
-<rect x="808.0" y="298" width="2.0" height="10" fill="#f59e0b" fill-opacity="0.45" rx="2"/>
-<text x="816.0" y="306.5" class="val" style="font-size:9.5px">+0.03 ms</text>
-<text x="678" y="333" text-anchor="end" class="tick">Comm (wait)</text>
-<rect x="782.9" y="318" width="25.1" height="10" fill="#8b5cf6" fill-opacity="1.0" rx="2"/>
-<text x="776.9" y="326.5" text-anchor="end" class="val" style="font-size:9.5px">-0.52 ms</text>
-<rect x="771.8" y="330" width="36.2" height="10" fill="#8b5cf6" fill-opacity="0.45" rx="2"/>
-<text x="765.8" y="338.5" text-anchor="end" class="val" style="font-size:9.5px">-0.75 ms</text>
+<rect x="138" y="387" width="11" height="11" fill="#f59e0b" rx="2"/>
+<text x="153" y="396" class="tick">MoE Quant+Route</text>
+<rect x="270" y="387" width="11" height="11" fill="#8b5cf6" rx="2"/>
+<text x="285" y="396" class="tick">Comm</text>
+<rect x="338" y="387" width="11" height="11" fill="#94a3b8" rx="2"/>
+<text x="353" y="396" class="tick">Attn+Dense+Other</text>
+<line x1="554" y1="20" x2="554" y2="402" stroke="#e2e8f0" stroke-width="1"/>
+<text x="574" y="28" class="title">Step Gap Breakdown: MXFP4-W4A8 − INT4-W4A8</text>
+<text x="574" y="45" class="subtitle">Right (+): MXFP4-W4A8 slower · Left (−): INT4-W4A8 slower</text>
+<rect x="574" y="65" width="10" height="10" fill="#ea580c" rx="2"/>
+<text x="589" y="74" class="sec">Prefill 8K (Net +78.27 ms)</text>
+<text x="800" y="74" text-anchor="middle" class="note">0</text>
+<line x1="800" y1="82" x2="800" y2="174" class="axis"/>
+<text x="668" y="97" text-anchor="end" class="tick">W13 GEMM</text>
+<rect x="800.0" y="85" width="149.2" height="15" fill="#ea580c" rx="2.5"/>
+<text x="955.2" y="96.5" class="val">+46.61 ms</text>
+<text x="668" y="121" text-anchor="end" class="tick">W2 GEMM</text>
+<rect x="800.0" y="109" width="141.5" height="15" fill="#ea580c" rx="2.5"/>
+<text x="947.5" y="120.5" class="val">+44.23 ms</text>
+<text x="668" y="145" text-anchor="end" class="tick">Act Quant</text>
+<rect x="800.0" y="133" width="7.6" height="15" fill="#ea580c" rx="2.5"/>
+<text x="813.6" y="144.5" class="val">+2.38 ms</text>
+<text x="668" y="169" text-anchor="end" class="tick">Comm (wait)</text>
+<rect x="742.0" y="157" width="58.0" height="15" fill="#ea580c" rx="2.5"/>
+<text x="736.0" y="168.5" text-anchor="end" class="val">-18.11 ms</text>
+<line x1="574" y1="188" x2="1056" y2="188" class="grid"/>
+<text x="574" y="208" class="sec">Steady Decode: C32 (+4.19 ms) &amp; C64 (+3.42 ms)</text>
+<rect x="930" y="199" width="10" height="10" fill="#2563eb" rx="2"/>
+<text x="945" y="208" class="note" font-weight="600">C32</text>
+<rect x="984" y="199" width="10" height="10" fill="#0d9488" rx="2"/>
+<text x="999" y="208" class="note" font-weight="600">C64</text>
+<line x1="800" y1="218" x2="800" y2="342" class="axis"/>
+<text x="668" y="235" text-anchor="end" class="tick">W13 GEMM</text>
+<rect x="800.0" y="220" width="150.0" height="10" fill="#2563eb" rx="2"/>
+<text x="956.0" y="228.5" class="val" style="font-size:9.5px">+3.12 ms</text>
+<rect x="800.0" y="232" width="137.6" height="10" fill="#0d9488" rx="2"/>
+<text x="943.6" y="240.5" class="val" style="font-size:9.5px">+2.87 ms</text>
+<text x="668" y="267" text-anchor="end" class="tick">W2 GEMM</text>
+<rect x="800.0" y="252" width="53.3" height="10" fill="#2563eb" rx="2"/>
+<text x="859.3" y="260.5" class="val" style="font-size:9.5px">+1.11 ms</text>
+<rect x="800.0" y="264" width="34.2" height="10" fill="#0d9488" rx="2"/>
+<text x="840.2" y="272.5" class="val" style="font-size:9.5px">+0.71 ms</text>
+<text x="668" y="299" text-anchor="end" class="tick">Act Quant</text>
+<rect x="800.0" y="284" width="2.5" height="10" fill="#2563eb" rx="2"/>
+<text x="808.5" y="292.5" class="val" style="font-size:9.5px">+0.03 ms</text>
+<rect x="800.0" y="296" width="2.5" height="10" fill="#0d9488" rx="2"/>
+<text x="808.5" y="304.5" class="val" style="font-size:9.5px">+0.03 ms</text>
+<text x="668" y="331" text-anchor="end" class="tick">Comm (wait)</text>
+<rect x="774.9" y="316" width="25.1" height="10" fill="#2563eb" rx="2"/>
+<text x="768.9" y="324.5" text-anchor="end" class="val" style="font-size:9.5px">-0.52 ms</text>
+<rect x="763.8" y="328" width="36.2" height="10" fill="#0d9488" rx="2"/>
+<text x="757.8" y="336.5" text-anchor="end" class="val" style="font-size:9.5px">-0.75 ms</text>
 <rect x="574" y="356" width="482" height="44" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
-<text x="584" y="374" class="note">• EP2 C64 W13+W2: W4A16 22.93 → INT4 12.31 ms (E384 M64 dip vanishes).</text>
+<text x="584" y="374" class="note">• EP2 C64 MoE W13+W2: W4A16 22.93 → INT4 12.31 ms (no E384 M64 dip).</text>
 <text x="584" y="391" class="note">• Decode quant gap is only +0.03 ms; negative Comm = extra INT4 wait.</text>
 </svg>
