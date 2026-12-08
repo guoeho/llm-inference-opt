@@ -250,7 +250,7 @@ def generate_h200_chart() -> None:
     (HERE / "fig2_h200_cross_platform.svg").write_text("\n".join(svg))
 
 
-def generate_roofline_and_trace_chart() -> None:
+def generate_roofline_pmc_chart() -> None:
     timing = {}
     with (HERE / "mi325x_roofline_timing_6m.csv").open() as f:
         for r in csv.DictReader(f):
@@ -261,6 +261,135 @@ def generate_roofline_and_trace_chart() -> None:
         for r in csv.DictReader(f):
             pmc[(int(r["M"]), r["arm"])] = r
 
+    W, H = 1060, 405
+    svg = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
+        "<style>",
+        '  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }',
+        "  .title { font-size: 13.5px; font-weight: 700; }",
+        "  .subtitle { font-size: 10.5px; fill: #6b7280; }",
+        "  .sec { font-size: 11px; font-weight: 700; fill: #334155; }",
+        "  .axis { stroke: #6b7280; stroke-width: 1.1; }",
+        "  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }",
+        "  .ref { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,4; }",
+        "  .tick { font-size: 10.5px; fill: #4b5563; }",
+        "  .val { font-size: 10px; font-weight: 600; }",
+        "  .note { font-size: 10px; fill: #475569; }",
+        "</style>",
+        f'<rect width="{W}" height="{H}" fill="#ffffff" rx="8"/>',
+    ]
+
+    # --- Left panel: 6-point Single-Layer E384 Speedup ---
+    lx0, ly0, lw, lh = 58, 70, 434, 240
+    ms = [16, 64, 256, 1024, 4096, 8192]
+    ymin, ymax = 0.6, 2.05
+
+    def ly_of(v: float) -> float:
+        return ly0 + (ymax - v) / (ymax - ymin) * lh
+
+    svg.append(f'<text x="{lx0}" y="28" class="title">Single-Layer E384 Speedup vs MXFP4-W4A16 (1×MI325X)</text>')
+    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Real Layer-0 weights (384 experts), HIP Graph replay across M = 16–8192</text>')
+
+    for yv in (0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0):
+        yy = ly_of(yv)
+        cls = "ref" if abs(yv - 1.0) < 1e-6 else "grid"
+        svg.append(f'<line x1="{lx0}" y1="{yy:.1f}" x2="{lx0+lw}" y2="{yy:.1f}" class="{cls}"/>')
+        svg.append(f'<text x="{lx0-8}" y="{yy+3.5:.1f}" text-anchor="end" class="tick">{yv:.1f}×</text>')
+    svg.append(f'<line x1="{lx0}" y1="{ly0+lh}" x2="{lx0+lw}" y2="{ly0+lh}" class="axis"/>')
+    svg.append(f'<line x1="{lx0}" y1="{ly0}" x2="{lx0}" y2="{ly0+lh}" class="axis"/>')
+
+    xs = [lx0 + 28 + i * ((lw - 56) / (len(ms) - 1)) for i in range(len(ms))]
+    for x, m in zip(xs, ms):
+        svg.append(f'<text x="{x:.1f}" y="{ly0+lh+18}" text-anchor="middle" class="tick" font-weight="600">M{m}</text>')
+
+    # Regime hint labels cleanly below x-axis ticks
+    svg.append(f'<text x="{xs[0]-12:.1f}" y="{ly0+lh+34}" class="subtitle" style="font-size:9.5px">← Memory-bound</text>')
+    svg.append(f'<text x="{xs[-1]+12:.1f}" y="{ly0+lh+34}" text-anchor="end" class="subtitle" style="font-size:9.5px">Compute-bound →</text>')
+
+    for arm, col, dy_map in [
+        ("mxfp4_fp8", "#2563eb", {16: -10, 64: -10, 256: -10, 1024: -10, 4096: 16, 8192: 16}),
+        ("int4_a8w4", "#d97706", {16: 16, 64: 16, 256: 16, 1024: 16, 4096: -10, 8192: -10}),
+    ]:
+        pts = [(x, ly_of(timing[(m, arm)])) for x, m in zip(xs, ms)]
+        path_d = " ".join(f"{'M' if i == 0 else 'L'}{px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
+        svg.append(f'<path d="{path_d}" fill="none" stroke="{col}" stroke-width="2.4"/>')
+        for (px, py), m in zip(pts, ms):
+            v = timing[(m, arm)]
+            svg.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="{col}" stroke="#ffffff" stroke-width="1.2"/>')
+            svg.append(f'<text x="{px:.1f}" y="{py+dy_map[m]:.1f}" text-anchor="middle" class="val" fill="{col}">{v:.2f}×</text>')
+
+    # Callout for E384 CK dip
+    mid_dip_x = (xs[1] + xs[2]) / 2
+    svg.append(f'<text x="{mid_dip_x:.1f}" y="{ly_of(0.86)+30:.1f}" text-anchor="middle" class="note" style="font-size:9.5px;fill:#b45309">CK default tile dip (E384 only)</text>')
+
+    # Left legend
+    leg_y = 368
+    svg.append(f'<line x1="{lx0}" y1="{leg_y}" x2="{lx0+18}" y2="{leg_y}" stroke="#2563eb" stroke-width="2.6"/>')
+    svg.append(f'<text x="{lx0+24}" y="{leg_y+4}" class="tick">MXFP4-W4A8</text>')
+    svg.append(f'<line x1="{lx0+142}" y1="{leg_y}" x2="{lx0+160}" y2="{leg_y}" stroke="#d97706" stroke-width="2.6"/>')
+    svg.append(f'<text x="{lx0+166}" y="{leg_y+4}" class="tick">INT4-W4A8 (CK)</text>')
+    svg.append(f'<line x1="{lx0+292}" y1="{leg_y}" x2="{lx0+310}" y2="{leg_y}" class="ref"/>')
+    svg.append(f'<text x="{lx0+316}" y="{leg_y+4}" class="tick">MXFP4-W4A16 (1.0×)</text>')
+
+    # --- Right panel: rocprofv3 Hardware Counters (M=16 BW & M=8192 TFLOPS) ---
+    rx0 = 548
+    bar_x = 650
+    max_bw = 195
+    arm_meta = [
+        ("a16w4", "MXFP4-W4A16", "#64748b"),
+        ("mxfp4_fp8", "MXFP4-W4A8", "#2563eb"),
+        ("int4_a8w4", "INT4-W4A8", "#d97706"),
+    ]
+
+    svg.append(f'<text x="{rx0}" y="28" class="title">rocprofv3 Hardware Counters (M=16 &amp; M=8192)</text>')
+    svg.append(f'<text x="{rx0}" y="45" class="subtitle">Same GPU, 4-pass PMC · Peak ref: 6.0 TB/s HBM, 1,307 / 2,615 TFLOPS (BF16 / FP8)</text>')
+
+    # Top sub-panel: M=16 Effective HBM Bandwidth
+    y_top = 78
+    svg.append(f'<text x="{rx0}" y="{y_top}" class="sec">M = 16 (Memory-Bound): Effective HBM Bandwidth &amp; Total VALU</text>')
+    bw_max_ref = 4.2
+    for idx, (akey, albl, col) in enumerate(arm_meta):
+        row = pmc[(16, akey)]
+        bw_tbs = float(row["eff_hbm_bw_gbs"]) / 1000.0
+        pct = float(row["hbm_peak_util_pct"])
+        valu_m = float(row["sq_insts_valu"]) / 1e6
+        ry = y_top + 14 + idx * 30
+        bw_px = (bw_tbs / bw_max_ref) * max_bw
+        svg.append(f'<text x="{bar_x-8}" y="{ry+14}" text-anchor="end" class="tick">{albl}</text>')
+        svg.append(f'<rect x="{bar_x}" y="{ry}" width="{bw_px:.1f}" height="19" fill="{col}" rx="3"/>')
+        svg.append(
+            f'<text x="{bar_x+bw_px+7:.1f}" y="{ry+13.5}" class="val">{bw_tbs:.2f} TB/s ({pct:.1f}%) · {valu_m:.0f}M VALU</text>'
+        )
+
+    # Divider
+    svg.append(f'<line x1="{rx0}" y1="194" x2="{W-24}" y2="194" class="grid"/>')
+
+    # Bottom sub-panel: M=8192 Effective MFMA Compute
+    y_bot = 216
+    svg.append(f'<text x="{rx0}" y="{y_bot}" class="sec">M = 8192 (Compute-Bound): Effective TFLOPS &amp; VALU / MFMA</text>')
+    tf_max_ref = 1050.0
+    for idx, (akey, albl, col) in enumerate(arm_meta):
+        row = pmc[(8192, akey)]
+        tf = float(row["eff_tflops"])
+        vm = float(row["valu_to_mfma_ratio"])
+        ry = y_bot + 14 + idx * 30
+        tf_px = (tf / tf_max_ref) * max_bw
+        svg.append(f'<text x="{bar_x-8}" y="{ry+14}" text-anchor="end" class="tick">{albl}</text>')
+        svg.append(f'<rect x="{bar_x}" y="{ry}" width="{tf_px:.1f}" height="19" fill="{col}" rx="3"/>')
+        svg.append(
+            f'<text x="{bar_x+tf_px+7:.1f}" y="{ry+13.5}" class="val">{tf:.0f} TFLOPS · VALU/MFMA {vm:.2f}</text>'
+        )
+
+    # Bottom note card on right
+    svg.append(f'<rect x="{rx0}" y="346" width="{W-rx0-24}" height="40" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>')
+    svg.append(f'<text x="{rx0+10}" y="363" class="note">• M=16: W4A16 uses 253M VALU (1.8×–2.3× vs W4A8), capping BW at 44.2%.</text>')
+    svg.append(f'<text x="{rx0+10}" y="379" class="note">• M=8192: identical 5,200.3 GFLOPs MFMA; SWAR adds +21% VALU/MFMA vs CK.</text>')
+
+    svg.append("</svg>")
+    (HERE / "fig3a_mi325x_roofline_pmc.svg").write_text("\n".join(svg))
+
+
+def generate_serving_trace_chart() -> None:
     trace = {}
     with (HERE / "mi325x_trace_per_step.csv").open() as f:
         for r in csv.DictReader(f):
@@ -281,87 +410,29 @@ def generate_roofline_and_trace_chart() -> None:
                 )
             }
 
-    W, H = 1080, 440
+    W, H = 1080, 420
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">',
         "<style>",
         '  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif; fill: #1f2937; }',
         "  .title { font-size: 13.5px; font-weight: 700; }",
         "  .subtitle { font-size: 10.5px; fill: #6b7280; }",
-        "  .axis { stroke: #6b7280; stroke-width: 1.1; }",
+        "  .sec { font-size: 11px; font-weight: 700; fill: #334155; }",
+        "  .axis { stroke: #64748b; stroke-width: 1.2; }",
         "  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }",
-        "  .ref { stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5,4; }",
         "  .tick { font-size: 10.5px; fill: #4b5563; }",
         "  .val { font-size: 10px; font-weight: 600; }",
+        "  .note { font-size: 10px; fill: #475569; }",
         "</style>",
         f'<rect width="{W}" height="{H}" fill="#ffffff" rx="8"/>',
     ]
 
-    # --- Left panel: 6-point Single-Layer Speedup + PMC callout ---
-    lx0, ly0, lw, lh = 60, 68, 430, 224
-    ms = [16, 64, 256, 1024, 4096, 8192]
-    ymin, ymax = 0.6, 2.05
-
-    def ly_of(v: float) -> float:
-        return ly0 + (ymax - v) / (ymax - ymin) * lh
-
-    svg.append(f'<text x="{lx0}" y="28" class="title">Single-Layer E384 Speedup vs MXFP4-W4A16 (1×MI325X)</text>')
-    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Real Layer-0 weights, Graph replay; rocprofv3 PMC at M=16 &amp; M=8192</text>')
-
-    for yv in (0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0):
-        yy = ly_of(yv)
-        cls = "ref" if abs(yv - 1.0) < 1e-6 else "grid"
-        svg.append(f'<line x1="{lx0}" y1="{yy:.1f}" x2="{lx0+lw}" y2="{yy:.1f}" class="{cls}"/>')
-        svg.append(f'<text x="{lx0-8}" y="{yy+3.5:.1f}" text-anchor="end" class="tick">{yv:.1f}×</text>')
-    svg.append(f'<line x1="{lx0}" y1="{ly0+lh}" x2="{lx0+lw}" y2="{ly0+lh}" class="axis"/>')
-    svg.append(f'<line x1="{lx0}" y1="{ly0}" x2="{lx0}" y2="{ly0+lh}" class="axis"/>')
-
-    xs = [lx0 + 28 + i * ((lw - 56) / (len(ms) - 1)) for i in range(len(ms))]
-    for x, m in zip(xs, ms):
-        svg.append(f'<text x="{x:.1f}" y="{ly0+lh+18}" text-anchor="middle" class="tick" font-weight="600">M{m}</text>')
-
-    for arm, col, dy_map in [
-        ("mxfp4_fp8", "#2563eb", {16: -10, 64: -10, 256: -10, 1024: -10, 4096: 16, 8192: 16}),
-        ("int4_a8w4", "#d97706", {16: 16, 64: 16, 256: 16, 1024: 16, 4096: -10, 8192: -10}),
-    ]:
-        pts = [(x, ly_of(timing[(m, arm)])) for x, m in zip(xs, ms)]
-        path_d = " ".join(f"{'M' if i == 0 else 'L'}{px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
-        svg.append(f'<path d="{path_d}" fill="none" stroke="{col}" stroke-width="2.4"/>')
-        for (px, py), m in zip(pts, ms):
-            v = timing[(m, arm)]
-            svg.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4" fill="{col}" stroke="#ffffff" stroke-width="1.2"/>')
-            svg.append(f'<text x="{px:.1f}" y="{py+dy_map[m]:.1f}" text-anchor="middle" class="val" fill="{col}">{v:.2f}×</text>')
-
-    # Legend left
-    svg.append(f'<line x1="{lx0}" y1="326" x2="{lx0+18}" y2="326" stroke="#2563eb" stroke-width="2.6"/>')
-    svg.append(f'<text x="{lx0+24}" y="330" class="tick">MXFP4-W4A8</text>')
-    svg.append(f'<line x1="{lx0+145}" y1="326" x2="{lx0+163}" y2="326" stroke="#d97706" stroke-width="2.6"/>')
-    svg.append(f'<text x="{lx0+169}" y="330" class="tick">INT4-W4A8 (CK)</text>')
-    svg.append(f'<line x1="{lx0+295}" y1="326" x2="{lx0+313}" y2="326" class="ref"/>')
-    svg.append(f'<text x="{lx0+319}" y="330" class="tick">MXFP4-W4A16 (1.0×)</text>')
-
-    # PMC summary box
-    m16_a, m16_f, m16_i = pmc[(16, "a16w4")], pmc[(16, "mxfp4_fp8")], pmc[(16, "int4_a8w4")]
-    m8_a, m8_f, m8_i = pmc[(8192, "a16w4")], pmc[(8192, "mxfp4_fp8")], pmc[(8192, "int4_a8w4")]
-    svg.append(f'<rect x="{lx0}" y="346" width="{lw}" height="74" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>')
-    svg.append(f'<text x="{lx0+10}" y="365" class="val">rocprofv3 Hardware Counters (same GPU, 4-pass PMC):</text>')
-    svg.append(
-        f'<text x="{lx0+10}" y="384" class="subtitle">• M16 BW: A16 {float(m16_a["eff_hbm_bw_gbs"])/1000:.2f} TB/s ({float(m16_a["hbm_peak_util_pct"]):.1f}%) → '
-        f'FP8 {float(m16_f["eff_hbm_bw_gbs"])/1000:.2f} ({float(m16_f["hbm_peak_util_pct"]):.1f}%) | '
-        f'INT4 {float(m16_i["eff_hbm_bw_gbs"])/1000:.2f} ({float(m16_i["hbm_peak_util_pct"]):.1f}%)</text>'
-    )
-    svg.append(
-        f'<text x="{lx0+10}" y="403" class="subtitle">• M8192: A16 {float(m8_a["eff_tflops"]):.0f} TF → '
-        f'FP8 {float(m8_f["eff_tflops"]):.0f} TF (VALU/MFMA {float(m8_f["valu_to_mfma_ratio"]):.2f}) | '
-        f'INT4 {float(m8_i["eff_tflops"]):.0f} TF ({float(m8_i["valu_to_mfma_ratio"]):.2f})</text>'
-    )
-
-    # --- Right panel: 2-GPU EP2 Serving Step Breakdown ---
-    rx0, ry0 = 545, 68
-    bar_x = rx0 + 108
-    max_bw = 290
-    svg.append(f'<text x="{rx0}" y="28" class="title">2×MI325X TP2/EP2 Serving Step Breakdown (Normalized)</text>')
-    svg.append(f'<text x="{rx0}" y="45" class="subtitle">Isolated Prefill 8K, Decode C32, Decode C64; each group scaled to MXFP4-W4A16</text>')
+    # --- Left panel: 2-GPU EP2 Serving Step Breakdown (Normalized) ---
+    lx0, ly0 = 32, 68
+    bar_x = lx0 + 106
+    max_bw = 292
+    svg.append(f'<text x="{lx0}" y="28" class="title">2×MI325X TP2/EP2 Serving Step Breakdown (Normalized)</text>')
+    svg.append(f'<text x="{lx0}" y="45" class="subtitle">Isolated Prefill 8K, Decode C32, Decode C64; each group scaled to MXFP4-W4A16</text>')
 
     windows = [
         ("prefill_8k", "Prefill 8K"),
@@ -376,16 +447,15 @@ def generate_roofline_and_trace_chart() -> None:
         ("Attn+Dense+Other", "#94a3b8"),
     ]
 
-    cur_y = ry0 + 4
+    cur_y = ly0 + 4
     for w_idx, (wkey, wtitle) in enumerate(windows):
         base_wall = trace[(wkey, "strong_a16")]["step_wall_ms"]
-        svg.append(f'<text x="{rx0}" y="{cur_y+12}" class="tick" font-weight="700">{wtitle}</text>')
+        svg.append(f'<text x="{lx0}" y="{cur_y+12}" class="tick" font-weight="700">{wtitle}</text>')
         cur_y += 20
         for akey, albl in arm_rows:
             d = trace[(wkey, akey)]
             wall = d["step_wall_ms"]
             k_tot = d["step_kernel_ms"]
-            # Scale kernel segments proportionally to fit wall bar cleanly
             scale = (wall / base_wall) * max_bw / max(k_tot, 1e-6)
             segs = [
                 (d["moe_w13_ms"] + d["moe_w2_ms"], "#dc2626"),
@@ -406,19 +476,111 @@ def generate_roofline_and_trace_chart() -> None:
             svg.append(f'<text x="{sx+6:.1f}" y="{cur_y+12.5}" class="val">{unit_txt}{sp_txt}</text>')
             cur_y += 22
         if w_idx < 2:
-            svg.append(f'<line x1="{rx0}" y1="{cur_y+4}" x2="{W-24}" y2="{cur_y+4}" class="grid"/>')
+            svg.append(f'<line x1="{lx0}" y1="{cur_y+4}" x2="538" y2="{cur_y+4}" class="grid"/>')
             cur_y += 12
 
-    # Legend right
-    leg_x = rx0
-    leg_y = 398
+    leg_x = lx0
+    leg_y = 396
     for lbl, col in seg_colors:
         svg.append(f'<rect x="{leg_x}" y="{leg_y-9}" width="11" height="11" fill="{col}" rx="2"/>')
         svg.append(f'<text x="{leg_x+15}" y="{leg_y}" class="tick">{lbl}</text>')
-        leg_x += 126 if len(lbl) > 10 else 95
+        leg_x += 128 if len(lbl) > 10 else 96
+
+    # --- Right panel: Step Gap Attribution (MXFP4-W4A8 − INT4-W4A8) ---
+    rx0 = 574
+    lbl_x = 678
+    zero_x = 808
+    svg.append(f'<text x="{rx0}" y="28" class="title">Step Gap Attribution: MXFP4-W4A8 − INT4-W4A8</text>')
+    svg.append(f'<text x="{rx0}" y="45" class="subtitle">Positive = MXFP4-W4A8 slower · Gap comes from W13/W2 GEMM, not quant</text>')
+
+    def delta_comp(wkey: str):
+        e = trace[(wkey, "exact_fp8")]
+        i = trace[(wkey, "packed_int4")]
+        return {
+            "net": e["step_wall_ms"] - i["step_wall_ms"],
+            "w13": e["moe_w13_ms"] - i["moe_w13_ms"],
+            "w2": e["moe_w2_ms"] - i["moe_w2_ms"],
+            "quant": e["moe_quant_ms"] - i["moe_quant_ms"],
+            "comm": e["comm_ms"] - i["comm_ms"],
+        }
+
+    dp = delta_comp("prefill_8k")
+    d32 = delta_comp("decode_c32")
+    d64 = delta_comp("decode_c64")
+
+    # Top sub-panel: Prefill 8K diverging bars
+    py_top = 74
+    svg.append(f'<text x="{rx0}" y="{py_top}" class="sec">Prefill 8K (Net {dp["net"]:+.2f} ms)</text>')
+    p_scale = 3.45  # px per ms
+    p_rows = [
+        ("W13 GEMM", dp["w13"], "#dc2626"),
+        ("W2 GEMM", dp["w2"], "#ea580c"),
+        ("Act Quant", dp["quant"], "#f59e0b"),
+        ("Comm (wait)", dp["comm"], "#8b5cf6"),
+    ]
+    y_axis_top = py_top + 9
+    y_axis_bot = py_top + 9 + len(p_rows) * 24 - 4
+    svg.append(f'<line x1="{zero_x}" y1="{y_axis_top}" x2="{zero_x}" y2="{y_axis_bot}" class="axis"/>')
+    for idx, (clbl, val, col) in enumerate(p_rows):
+        ry = py_top + 11 + idx * 24
+        svg.append(f'<text x="{lbl_x}" y="{ry+12}" text-anchor="end" class="tick">{clbl}</text>')
+        bw = abs(val) * p_scale
+        if val >= 0:
+            svg.append(f'<rect x="{zero_x:.1f}" y="{ry}" width="{max(bw, 2.0):.1f}" height="15" fill="{col}" rx="2.5"/>')
+            svg.append(f'<text x="{zero_x + max(bw, 2.0) + 6:.1f}" y="{ry+11.5}" class="val">{val:+.2f} ms</text>')
+        else:
+            bx = zero_x - bw
+            svg.append(f'<rect x="{bx:.1f}" y="{ry}" width="{bw:.1f}" height="15" fill="{col}" rx="2.5"/>')
+            svg.append(f'<text x="{bx - 6:.1f}" y="{ry+11.5}" text-anchor="end" class="val">{val:+.2f} ms</text>')
+
+    # Divider
+    svg.append(f'<line x1="{rx0}" y1="190" x2="{W-24}" y2="190" class="grid"/>')
+
+    # Bottom sub-panel: Decode C32 & C64 paired diverging bars
+    dy_top = 210
+    svg.append(f'<text x="{rx0}" y="{dy_top}" class="sec">Steady Decode: C32 ({d32["net"]:+.2f} ms) &amp; C64 ({d64["net"]:+.2f} ms)</text>')
+    # Inline legend for C32 vs C64 bars
+    svg.append(f'<rect x="932" y="{dy_top-9}" width="10" height="9" fill="#334155" rx="1.5"/>')
+    svg.append(f'<text x="946" y="{dy_top-1}" class="note">C32</text>')
+    svg.append(f'<rect x="984" y="{dy_top-9}" width="10" height="9" fill="#334155" fill-opacity="0.45" rx="1.5"/>')
+    svg.append(f'<text x="998" y="{dy_top-1}" class="note">C64</text>')
+
+    d_scale = 48.0  # px per ms
+    d_rows = [
+        ("W13 GEMM", d32["w13"], d64["w13"], "#dc2626"),
+        ("W2 GEMM", d32["w2"], d64["w2"], "#ea580c"),
+        ("Act Quant", d32["quant"], d64["quant"], "#f59e0b"),
+        ("Comm (wait)", d32["comm"], d64["comm"], "#8b5cf6"),
+    ]
+    dy_axis_top = dy_top + 10
+    dy_axis_bot = dy_top + 10 + len(d_rows) * 32 - 4
+    svg.append(f'<line x1="{zero_x}" y1="{dy_axis_top}" x2="{zero_x}" y2="{dy_axis_bot}" class="axis"/>')
+    for idx, (clbl, v32, v64, col) in enumerate(d_rows):
+        ry = dy_top + 12 + idx * 32
+        svg.append(f'<text x="{lbl_x}" y="{ry+15}" text-anchor="end" class="tick">{clbl}</text>')
+        for sub_i, (val, opac) in enumerate(((v32, "1.0"), (v64, "0.45"))):
+            by = ry + sub_i * 12
+            bw = abs(val) * d_scale
+            if val >= 0:
+                w_draw = max(bw, 2.0)
+                svg.append(f'<rect x="{zero_x:.1f}" y="{by}" width="{w_draw:.1f}" height="10" fill="{col}" fill-opacity="{opac}" rx="2"/>')
+                svg.append(f'<text x="{zero_x + w_draw + 6:.1f}" y="{by+8.5}" class="val" style="font-size:9.5px">{val:+.2f} ms</text>')
+            else:
+                bx = zero_x - bw
+                svg.append(f'<rect x="{bx:.1f}" y="{by}" width="{bw:.1f}" height="10" fill="{col}" fill-opacity="{opac}" rx="2"/>')
+                svg.append(f'<text x="{bx - 6:.1f}" y="{by+8.5}" text-anchor="end" class="val" style="font-size:9.5px">{val:+.2f} ms</text>')
+
+    # Bottom note card on right
+    c64_a16_gemm = trace[("decode_c64", "strong_a16")]["moe_w13_ms"] + trace[("decode_c64", "strong_a16")]["moe_w2_ms"]
+    c64_i4_gemm = trace[("decode_c64", "packed_int4")]["moe_w13_ms"] + trace[("decode_c64", "packed_int4")]["moe_w2_ms"]
+    svg.append(f'<rect x="{rx0}" y="356" width="{W-rx0-24}" height="44" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>')
+    svg.append(
+        f'<text x="{rx0+10}" y="374" class="note">• EP2 C64 W13+W2: W4A16 {c64_a16_gemm:.2f} → INT4 {c64_i4_gemm:.2f} ms (E384 M64 dip vanishes).</text>'
+    )
+    svg.append(f'<text x="{rx0+10}" y="391" class="note">• Decode quant gap is only +0.03 ms; negative Comm = extra INT4 wait.</text>')
 
     svg.append("</svg>")
-    (HERE / "fig3_mi325x_roofline_and_trace.svg").write_text("\n".join(svg))
+    (HERE / "fig3b_mi325x_serving_trace.svg").write_text("\n".join(svg))
 
 
 def generate_teacher_forcing_chart() -> None:
@@ -1080,7 +1242,8 @@ def generate_expert_tp_scaling_chart() -> None:
 if __name__ == "__main__":
     generate_mi325x_chart()
     generate_h200_chart()
-    generate_roofline_and_trace_chart()
+    generate_roofline_pmc_chart()
+    generate_serving_trace_chart()
     generate_teacher_forcing_chart()
     generate_pareto_and_thinking_chart()
     generate_h200_ncu_breakdown_chart()

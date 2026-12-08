@@ -6,7 +6,7 @@
 
 | 层级 | `MXFP4-W4A8`（逐 token） | `INT4-W4A8`（逐通道） | 说明 |
 |---|---:|---:|---|
-| 权重本身重构（第 0 层相对 L2） | **0.00%** | W13 12.91% / W2 8.93%–11.62% | 离线权重格式转换引入的静态误差 |
+| 权重本身重构（第 0 层相对 L2） | **0.00%** | W13 12.91% / W2 8.93%–11.62% | 加载期权重格式转换引入的静态误差 |
 | 单层 MoE 输出（第 0 层相对 L2） | ~4.2% | MI325X ~19.4% / H200 20.34% | 含激活 FP8 量化与权重误差（INT4 对自身权重 FP32 参考为 4.52%） |
 | 整模型残差与词表 Logits（16 题） | L0 1.31% / L39 8.44% · KL 0.0044 | L0 3.09% / L39 17.64% · KL 0.0257 | 并入 mHC（多分支残差连接）主干后的端到端偏差 |
 
@@ -14,7 +14,7 @@
 
 ## 1. 固定前缀 Teacher-Forcing Logits 与 40 层逐层误差（激活量化消融）
 
-同一对 MI325X（TP2/DP1/EP2）上选取 16 条 GPQA Diamond 真实长前缀（含 `doc 57`、`doc 59` 及 11 条稳定答对对照），冻结为完全一致的 `1×352` 输入形状，以 `MXFP4-W4A16` 第一次运行的完整词表 next-token logits、40 层末 token settled mHC residual 与 MoE 实际 top-6 专家 ID 为参考（原始数据：[summary](../results/mi325x_teacher_forcing_summary.csv)、[questions](../results/mi325x_teacher_forcing_questions.csv)、[layers](../results/mi325x_teacher_forcing_layers.csv)）：
+同一对 MI325X（TP2/DP1/EP2）上，选取 16 条 GPQA Diamond 真实长前缀（含 `doc 57`、`doc 59` 及 11 条稳定答对对照），冻结为统一 `1×352` 输入。以 `MXFP4-W4A16` 首次运行的完整词表 next-token logits、40 层末 token 残差与 MoE 实际 top-6 路由为参考（原始数据：[summary](../results/mi325x_teacher_forcing_summary.csv)、[questions](../results/mi325x_teacher_forcing_questions.csv)、[layers](../results/mi325x_teacher_forcing_layers.csv)）：
 
 | 配置 | 平均 KL | 最大 KL | 平均余弦 | Top-1 一致 | 平均 Margin | L0 / L39 Residual 相对 L2 | 40 层平均 Top-6 重合率 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -26,10 +26,10 @@
 ![MI325X 40-Layer Residual L2, Top-6 Route Overlap, and Final Logits KL](../results/fig4_mi325x_teacher_forcing.svg)
 
 四项实测结论：
-1. **固定 batch 下基线零抖动**：`MXFP4-W4A16` 两次执行的 40 层 hidden state、top-6 路由与词表 logits 逐值一致（KL = 0），证实多轮 GPQA 服务测试中约 12% 的同实例翻转来自并发 dynamic batching 的归约顺序变化，而非单次前向非确定性。
-2. **权重误差主导单步词表 KL**：`INT4-W4A8` 的平均 KL（`0.025719`）是 `MXFP4-W4A8` 逐 token（`0.004411`）的 **5.83×**（最大 KL 为 8.31×），第 39 层 residual 相对 L2 为 **17.64% vs 8.44%**（2.09×），全 40 层平均路由重合率降至 **91.22%**（在 `doc 59` 上 33/40 层偏离，平均重合率仅 63.3%）。
-3. **残差流稀释作用得到实测验证**：第 0 层真实激活上，单层 MoE 自身输出误差（`MXFP4-W4A8` ~4.2%、`INT4-W4A8` ~19.4%）并入残差主干后，L0 residual 相对 L2 分别被稀释至 **1.31%（3.2× 稀释）** 与 **3.09%（6.3× 稀释）**。
-4. **激活组量化压低单步 logits 误差**：将 `MXFP4-W4A8` 切换为 `MXFP4_FP8_ACT_GROUP=128`（沿用随组大小变化的 BK 选择）后，平均 KL 再降 **20.4%**（`0.004411 → 0.003509`），并消除逐 token FP8 在参考 margin = `0.0` 样本（`doc 14`，第 38 层首次路由偏移）上的 top-1 翻转，恢复 **16/16**。`INT4-W4A8` 则在参考 margin = `0.5` 的 `doc 20` 发生翻转（第 4 层首次路由偏移）；`doc 57` 与 `doc 59` 上三路径均维持 top-1（`doc 57` 三路径首次路由变化均在第 1 层，层号从 0 计）。该固定前缀测试用于度量当前部署配置的逐层与单步 logits 误差，不直接拆分多步自回归全量 GPQA 分差的独立占比。
+1. **固定 batch 下基线零抖动**：`MXFP4-W4A16` 两次执行的 40 层 hidden state、top-6 路由与词表 logits 逐值一致（`KL = 0`）。这证实多轮 GPQA 服务中 ~12% 的同实例翻转（见下节）来自并发 dynamic batching 的累加顺序变化，而非单次前向非确定性。
+2. **权重误差主导单步词表 KL**：`INT4-W4A8` 的平均 KL 是 `MXFP4-W4A8` 逐 token 的 **5.83×**（最大 KL 8.31×），第 39 层残差 L2 达 **2.09×**，40 层平均路由重合降至 **91.22%**（`doc 59` 上 33/40 层偏离，重合率仅 63.3%）。
+3. **残差主干将单层误差稀释 3.2×–6.3×**：第 0 层真实激活上，单层 MoE 自身误差（`MXFP4-W4A8` ~4.2%、`INT4-W4A8` ~19.4%）并入残差主干后，L0 残差 L2 分别降至 **1.31%** 与 **3.09%**。
+4. **激活组量化压低单步 logits 误差**：切到 `ACT_GROUP=128` 后，`MXFP4-W4A8` 的平均 KL 再降 **20.4%**（`0.004411 → 0.003509`），消除了逐 token 在参考 margin = `0.0` 的 `doc 14`（L38 首次路由偏移）上的 top-1 翻转，恢复 **16/16**。相比之下，`INT4-W4A8` 在 margin = `0.5` 的 `doc 20`（L4 首次偏移）就发生翻转。该测试仅度量单步与逐层偏差，不直接等价于多步自回归全量 GPQA 分差。
 
 ---
 
@@ -41,18 +41,20 @@
 |---|---|---:|---:|---:|
 | **`MXFP4-W4A16`** | 155、153、157、157、156 | **78.59% ± 0.85%** | 23.5 题（21–32） | — |
 | **`MXFP4-W4A8`（逐 token）** | 156、151、146、152、147 | 75.96% ± 2.04% | 26.0 题（19–31） | **23 题**（19–32，始终错 0 题） |
-| **`MXFP4-W4A8`（group128）** | 五轮均值（同口径复跑） | **77.68% ± 2.12%** | — | **23 题**（相对逐 token 为 24 题） |
+| **`MXFP4-W4A8`（group128）** | —（仅归档五轮汇总） | **77.68% ± 2.12%** | — | **23 题**（相对逐 token 为 24 题） |
 | **`INT4-W4A8`** | 149、157、155、148、151 | 76.77% ± 1.96% | 24.5 题（14–28） | 26 题（18–35） |
 
 - 关闭随机采样（T=0）后，同一实例自身复跑仍有 ~12% 题目翻转，单轮评测不足以裁决 1–2 pp 差异。
-- **激活粒度消融（per-token vs group128）**：切换 `MXFP4_FP8_ACT_GROUP=128` 后，`MXFP4-W4A8` 五轮 GPQA 均值从 75.96% 升至 77.68% ± 2.12%（+1.72 pp，约 1.3σ；[汇总](../results/mi325x_group128_gpqa_summary.csv)），方向与固定前缀 KL 下降一致，但单凭 5 轮差值本身不足以定论。同时同卡 E2E 吞吐（C16/C32/C64）下降 **22.08% / 24.23% / 23.48%**（低于 `MXFP4-W4A16`，详见 [mi325x-mxfp4-w4a8.md](mi325x-mxfp4-w4a8.md#4-六档单层-roofline显存优化与调优分析)），因此默认主线保持 `ACT_GROUP=0`。
+- **激活粒度消融（per-token vs group128）**：切换 `MXFP4_FP8_ACT_GROUP=128` 后，`MXFP4-W4A8` 五轮 GPQA 均值从 75.96% 升至 77.68% ± 2.12%（+1.72 pp，约 1.3σ；[汇总](../results/mi325x_group128_gpqa_summary.csv)），方向与固定前缀 KL 下降一致，但单凭 5 轮差值本身不足以定论。同时同卡 E2E 吞吐（C16/C32/C64）下降 **22.08% / 24.23% / 23.48%**（低于 `MXFP4-W4A16`，详见 [mi325x-mxfp4-w4a8.md](mi325x-mxfp4-w4a8.md#43-激活组量化act_group128代价实测)），因此默认主线保持 `ACT_GROUP=0`。
 - 逐题一致性仍偏向 `MXFP4-W4A8`：相对 `MXFP4-W4A16` 的跨路径中位翻转更低（23 vs 26 题），在重点追踪题 `doc 57` 上保持 4/5（`MXFP4-W4A16` 5/5、`INT4-W4A8` 1/5）。
 
 ![MI325X Precision-Throughput Pareto and GPQA Thinking-On](../results/fig5_mi325x_group128_and_thinking.svg)
 
 ### 2.1 长链思考模式：GPQA Diamond `thinking=on`（198 题 × 3 轮，T=1.0，32K 上限）
 
-验证长思维链自回归下低比特路径是否发生发散或死循环（TP2/DP1/EP2，C32，官方 T=1.0、top_p=1.0、三轮对齐基础 seed `0 / 1000 / 2000`、`max_tokens=32768`、`MAX_MODEL_LEN=131072`，共 1,782 条响应，规则提取选项；[summary](../results/mi325x_gpqa_thinking_summary.csv)、[rounds](../results/mi325x_gpqa_thinking_rounds.csv)、[pairwise](../results/mi325x_gpqa_thinking_pairwise.csv)）：
+验证长思维链自回归下低比特路径是否发散或死循环。三条路径各自运行 3 轮、共 1,782 条响应（原始数据：[summary](../results/mi325x_gpqa_thinking_summary.csv)、[rounds](../results/mi325x_gpqa_thinking_rounds.csv)、[pairwise](../results/mi325x_gpqa_thinking_pairwise.csv)）。
+
+> **评测口径**：TP2/DP1/EP2，C32，官方 `T = 1.0`、`top_p = 1.0`，三轮基础 seed `0 / 1000 / 2000`，`max_tokens = 32768`，`MAX_MODEL_LEN = 131072`，规则提取选项。
 
 | 路径 | 第 1–3 轮答对数（/198） | 三轮均值（± std） | 32K 截断合计（/594） | 三轮平均 completion tokens | 精确周期重复 |
 |---|---|---:|---:|---:|---:|
@@ -68,25 +70,29 @@
 
 ### 3.1 AA-Omniscience Public v1.1（300 题，T=1.0）
 
-冻结 revision `1f9cbcec472000b28f9782205f1ef9498b45bd21`，三路径各 300/300 题完整生成与评分（TP2/DP1/EP2，官方采样 T=1.0、top_p=1.0、thinking off、C16、seed 0 派生逐题 seed、输出预算 262,144、judge `gpt-6-luna` medium；原始数据：[summary](../results/mi325x_omniscience_v11_summary.csv)、[confusion](../results/mi325x_omniscience_v11_confusion.csv)、[questions](../results/mi325x_omniscience_v11_questions.csv)）：
+三条路径在冻结 revision `1f9cbcec472000b28f9782205f1ef9498b45bd21` 上各完成 300/300 题生成与评分（原始数据：[summary](../results/mi325x_omniscience_v11_summary.csv)、[confusion](../results/mi325x_omniscience_v11_confusion.csv)、[questions](../results/mi325x_omniscience_v11_questions.csv)）。
+
+> **评测口径**：TP2/DP1/EP2，C16，官方 `T = 1.0`、`top_p = 1.0`，thinking off，seed 0 派生逐题 seed，输出预算 262,144，judge `gpt-6-luna` medium。
 
 | 路径 | 正确 | 错误 | 部分回答 | 未作答 | Accuracy | Hallucination Rate | Omniscience Index | 相对 `MXFP4-W4A16` 翻转（四分类 / 极端对↔错） |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **`MXFP4-W4A16`** | 60 | 60 | 8 | 172 | 20.00% | 25.00% | 0.00 | — |
-| **`MXFP4-W4A8`** | 61 | 53 | 17 | 169 | 20.33% | **22.18%** | **2.67** | **33/300** · **3 题**（2 退 / 1 进） |
-| **`INT4-W4A8`** | 66 | 64 | 7 | 163 | **22.00%** | 27.35% | 0.67 | 47/300 · 10 题（4 退 / 6 进） |
+| **`MXFP4-W4A8`** | 61 | 53 | 17 | 169 | 20.33% | **22.18%** | **2.67** | **33/300** · **3 题**（2 对→错 / 1 错→对） |
+| **`INT4-W4A8`** | 66 | 64 | 7 | 163 | **22.00%** | 27.35% | 0.67 | 47/300 · 10 题（4 对→错 / 6 错→对） |
 
-*口径*：Accuracy = 正确 / 300，Hallucination Rate = 错误 / (300 − 正确)，Index = `100 × (正确 − 错误) / 300`。本轮单次评测中，`INT4-W4A8` 正确数最高（22.00%），`MXFP4-W4A8` 幻觉率最低（22.18%）且 Index 最高（2.67）；逐题行为上，`MXFP4-W4A8` 相对 `MXFP4-W4A16` 的极端对↔错翻转仅 3 题，明显少于 `INT4-W4A8` 的 10 题。
+*口径*：Accuracy = 正确 / 300，Hallucination Rate = 错误 / (300 − 正确)，Index = `100 × (正确 − 错误) / 300`。本轮单次评测中，`INT4-W4A8` 正确数最高（22.00%），`MXFP4-W4A8` 幻觉率最低（22.18%）且 Index 最高（2.67）；逐题行为上，`MXFP4-W4A8` 相对 `MXFP4-W4A16` 的极端对↔错翻转仅 3 题，少于 `INT4-W4A8` 的 10 题。
 
 ### 3.2 AA-Omniscience Public v1.0（600 题，T=0）
 
-公开题集 revision `e4883edb`（600 题，T=0、top_p=1、seed=0、C16、thinking off、`gpt-6-luna` medium，并附一组 `MXFP4-W4A16` 同配置重跑作逐字匹配参考；[mi325x_omni600_stability.csv](../results/mi325x_omni600_stability.csv)）。因题集与温度均不同于 v1.1，两组各自独立比较：
+公开题集 revision `e4883edb`，额外加入一组 `MXFP4-W4A16` 同配置重跑作为逐字匹配基线（[mi325x_omni600_stability.csv](../results/mi325x_omni600_stability.csv)）。因题集与温度均不同于 v1.1，两组各自独立比较。
+
+> **评测口径**：600 题，`T = 0`、`top_p = 1`、`seed = 0`，C16，thinking off，judge `gpt-6-luna` medium。
 
 | 配对比较（均相对 `MXFP4-W4A16`） | 单层 MoE 相对 L2 | 逐字完全一致 (/600) | 四分类标签翻转 (/600) | 极端翻转（对↔错） | 净 Index 差 |
 |---|---:|---:|---:|---:|---:|
-| **`MXFP4-W4A16` 同配置两次重跑** | — | **311 (51.8%)** | **33 (5.5%)** | **5 题**（5 退 / 0 进） | −2.67 |
-| **`MXFP4-W4A8`** | ~4.2% | **157 (26.2%)** | **54 (9.0%)** | **9 题**（5 退 / 4 进） | −1.00 |
-| **`INT4-W4A8`** | ~19.4% | **106 (17.7%)** | **85 (14.2%)** | **28 题**（15 退 / 13 进） | −1.00 |
+| **`MXFP4-W4A16` 同配置两次重跑** | — | **311 (51.8%)** | **33 (5.5%)** | **5 题**（5 对→错 / 0 错→对） | −2.67 |
+| **`MXFP4-W4A8`** | ~4.2% | **157 (26.2%)** | **54 (9.0%)** | **9 题**（5 对→错 / 4 错→对） | −1.00 |
+| **`INT4-W4A8`** | ~19.4% | **106 (17.7%)** | **85 (14.2%)** | **28 题**（15 对→错 / 13 错→对） | −1.00 |
 
 两条候选在 v1.0 上总分均为 **10.83**（基线 11.83，直接配对差 `0.00`，95% CI `[−4.17, +4.17]`），其中极端翻转分布为 `INT4-W4A8` 独有 25 题、`MXFP4-W4A8` 独有 6 题、两者共有 3 题。v1.0 与 v1.1 在不同题集和温度下呈现一致的逐题一致性排序：**`MXFP4-W4A8` 更贴近 `MXFP4-W4A16`**。
 
@@ -112,14 +118,14 @@
 | HLE · 相对 `MXFP4-W4A16` | 142 | 144 | 286 | −0.09 pp |
 | HLE · 相对 `INT4-W4A8` | 146 | 150 | 296 | −0.19 pp |
 
-在长文档（AA-LCR）与 2,158 题难题集（HLE）上，三条路径未出现崩塌式退化：AA-LCR 中 `MXFP4-W4A8` 相对基线翻转 16 题（少于 `INT4-W4A8` 的 26 题），HLE 三路径总分极差仅 0.19 pp、正负翻转大致对称（142 进 / 144 退）。
+在长文档（AA-LCR）与 2,158 题难题集（HLE）上，三条路径均未出现质量退化：AA-LCR 中 `MXFP4-W4A8` 相对基线翻转 16 题（少于 `INT4-W4A8` 的 26 题），HLE 三路径总分极差仅 0.19 pp、正负翻转大致对称（142 错→对 / 144 对→错）。
 
 ---
 
 ## 5. 为什么 ~19% 单层输出 L2 未造成任务总分明显下降？
 
-结合第 1 节 40 层实测数据，单层 MoE 近 19.4% 的向量误差未造成下游评测崩塌由三层机制共同决定：
+结合第 1 节 40 层实测数据，单层 MoE 近 19.4% 的向量误差未导致下游任务明显掉分，核心由三层缓冲共同决定：
 
-1. **残差主干与非线性截断的直接稀释**：实测第 0 层真实激活并入 `x + y_shared + Σ p_i y_i` 后，单层 MoE 误差立即被稀释 **3.2×–6.3×**（`MXFP4-W4A8` 4.2%→1.31%，`INT4-W4A8` 19.4%→3.09%），且 `swiglu_limit=10` 抑制了激活异常值放大。
-2. **权重 Frobenius 误差与真实激活主方向不等价**：对线性投影 $`y = Wx`$，输出均方误差为 $`\mathbb{E}[\|\Delta y\|_2^2] = \operatorname{tr}(\Delta W \Sigma_x \Delta W^\top)`$。离线 MSE 裁剪搜索抑制了大权重误差，使 40 层末 `INT4-W4A8` 词表余弦仍保持 **0.9843**（`MXFP4-W4A8` **0.9961**）。
-3. **离散 argmax 冗余与正负翻转抵消**：在平均 top-1/top-2 margin 达 **8.10** 的 logits 分布上，多数样本未跨过 argmax 切换点（16 题中 `INT4-W4A8` 与逐 token `MXFP4-W4A8` 均为 15/16 一致）；少数跨界样本在开放题集上正负抵消（HLE 142 进 / 144 退、Omni v1.1 `INT4-W4A8` 6 进 / 4 退），仅在无 judge 的 5 轮 GPQA 均值中稳定显露出相对 `MXFP4-W4A16` 约 1.8–2.6 pp 的真实差距。
+1. **残差主干直接稀释 + 激活裁剪限幅**：路由专家输出并入 `x + y_shared + Σ p_i y_i` 后，单层 MoE 误差在 L0 就被稀释了 **3.2×–6.3×**（`MXFP4-W4A8` 4.2% → 1.31%，`INT4-W4A8` 19.4% → 3.09%）；同时 `swiglu_limit = 10` 抑制了激活异常值被逐层放大。
+2. **权重 L2 误差不等于输出误差**：对线性层 $`y = Wx`$，输出均方误差取决于权重误差在真实激活协方差方向上的投影 $`\mathbb{E}[\|\Delta y\|_2^2] = \operatorname{tr}(\Delta W \Sigma_x \Delta W^\top)`$。加载期 MSE 裁剪搜索优先压低了大权重误差，使 40 层末 `INT4-W4A8` 的词表 logits 余弦仍达 **0.9843**（`MXFP4-W4A8` 为 **0.9961**）。
+3. **Logits margin 留出 argmax 冗余，开放题正负翻转抵消**：样本平均 top-1/top-2 margin 高达 **8.10**，大多数 token 不会跨过 argmax 翻转线（16 题中两条 W4A8 路径均为 15/16 一致）；少数跨界样本在开放题集上正负相抵（如 HLE 142 错→对 / 144 对→错、Omni v1.1 `INT4-W4A8` 6 错→对 / 4 对→错），仅在无 judge 的 5 轮 GPQA 均值中稳定显露出相对基线约 1.8–2.6 pp 的真实差距。
