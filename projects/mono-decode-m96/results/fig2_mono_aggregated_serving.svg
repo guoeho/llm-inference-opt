@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 405" width="1040" height="405">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .axis-label { font-size: 10.5px; fill: #4b5563; font-weight: 600; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 10.5px; fill: #4b5563; }
+  .note { font-size: 10px; fill: #374151; }
+  .val { font-size: 10px; font-weight: 600; }
+  .gain { font-size: 9.5px; fill: #065f46; font-weight: 700; }
+  .loss { font-size: 9.5px; fill: #b91c1c; font-weight: 700; }
+  .seg { font-size: 9.5px; fill: #ffffff; font-weight: 600; }
+</style>
+<rect width="1040" height="405" fill="#ffffff" rx="8"/>
+<text x="36" y="28" class="title">Aggregated 8K/512 Threshold Sweep (4×MI325X TP4)</text>
+<text x="36" y="45" class="subtitle">Stock drops off M42 at C48 (1.3% mono hit); SDL304 sustains 100% hit (C96: 2 rounds)</text>
+<line x1="68" y1="296.0" x2="498" y2="296.0" class="grid"/>
+<text x="60" y="299.5" text-anchor="end" class="tick">800</text>
+<line x1="68" y1="254.5" x2="498" y2="254.5" class="grid"/>
+<text x="60" y="258.0" text-anchor="end" class="tick">900</text>
+<line x1="68" y1="213.0" x2="498" y2="213.0" class="grid"/>
+<text x="60" y="216.5" text-anchor="end" class="tick">1000</text>
+<line x1="68" y1="171.6" x2="498" y2="171.6" class="grid"/>
+<text x="60" y="175.1" text-anchor="end" class="tick">1100</text>
+<line x1="68" y1="130.1" x2="498" y2="130.1" class="grid"/>
+<text x="60" y="133.6" text-anchor="end" class="tick">1200</text>
+<line x1="68" y1="88.6" x2="498" y2="88.6" class="grid"/>
+<text x="60" y="92.1" text-anchor="end" class="tick">1300</text>
+<line x1="68" y1="296" x2="498" y2="296" class="axis"/>
+<line x1="68" y1="72" x2="68" y2="296" class="axis"/>
+<text x="20" y="184.0" text-anchor="middle" class="axis-label" transform="rotate(-90 20 184.0)">Output Throughput (tok/s)</text>
+<text x="121.8" y="313" text-anchor="middle" class="tick" font-weight="700">C42</text>
+<text x="121.8" y="327" text-anchor="middle" class="subtitle">31.6→31.6 ms</text>
+<rect x="84.8" y="172.9" width="34" height="123.1" fill="#64748b" rx="3"/>
+<text x="101.8" y="167.9" text-anchor="middle" class="val">1097</text>
+<rect x="124.8" y="170.5" width="34" height="125.5" fill="#0d9488" rx="3"/>
+<text x="141.8" y="165.5" text-anchor="middle" class="val">1103</text>
+<text x="141.8" y="153.5" text-anchor="middle" class="gain">+0.5%</text>
+<text x="229.2" y="313" text-anchor="middle" class="tick" font-weight="700">C48</text>
+<text x="229.2" y="327" text-anchor="middle" class="subtitle">45.7→36.8 ms</text>
+<rect x="192.2" y="233.0" width="34" height="63.0" fill="#64748b" rx="3"/>
+<text x="209.2" y="228.0" text-anchor="middle" class="val">952</text>
+<rect x="232.2" y="162.0" width="34" height="134.0" fill="#0d9488" rx="3"/>
+<text x="249.2" y="157.0" text-anchor="middle" class="val">1123</text>
+<text x="249.2" y="145.0" text-anchor="middle" class="gain">+18.0%</text>
+<text x="336.8" y="313" text-anchor="middle" class="tick" font-weight="700">C80</text>
+<text x="336.8" y="327" text-anchor="middle" class="subtitle">71.7→62.7 ms</text>
+<rect x="299.8" y="194.1" width="34" height="101.9" fill="#64748b" rx="3"/>
+<text x="316.8" y="189.1" text-anchor="middle" class="val">1046</text>
+<rect x="339.8" y="141.5" width="34" height="154.5" fill="#0d9488" rx="3"/>
+<text x="356.8" y="136.5" text-anchor="middle" class="val">1173</text>
+<text x="356.8" y="124.5" text-anchor="middle" class="gain">+12.1%</text>
+<text x="444.2" y="313" text-anchor="middle" class="tick" font-weight="700">C96</text>
+<text x="444.2" y="327" text-anchor="middle" class="subtitle">79.1→72.1 ms</text>
+<rect x="407.2" y="152.6" width="34" height="143.4" fill="#64748b" rx="3"/>
+<text x="424.2" y="147.6" text-anchor="middle" class="val">1146</text>
+<rect x="447.2" y="112.2" width="34" height="183.8" fill="#0d9488" rx="3"/>
+<text x="464.2" y="107.2" text-anchor="middle" class="val">1243</text>
+<text x="464.2" y="95.2" text-anchor="middle" class="gain">+8.5%</text>
+<rect x="68" y="352" width="11" height="11" fill="#64748b" rx="2"/>
+<text x="84" y="361" class="tick">Stock Mono (M≤42)</text>
+<rect x="218" y="352" width="11" height="11" fill="#0d9488" rx="2"/>
+<text x="234" y="361" class="tick">SDL304 (M≤96, 100% hit)</text>
+<text x="68" y="381" class="subtitle">Sub-labels under C42–C96 show median TPOT (Stock → SDL304)</text>
+<text x="552" y="28" class="title">Aggregated 8K/1K High-Concurrency C96 (3×384 Reqs)</text>
+<text x="552" y="45" class="subtitle">Matched 4×MI325X TP4 run (0 failures); pooled P90/P99 TPOT across 1,152 requests</text>
+<line x1="576" y1="257.0" x2="1000" y2="257.0" class="grid"/>
+<text x="568" y="260.5" text-anchor="end" class="tick">0</text>
+<line x1="576" y1="213.6" x2="1000" y2="213.6" class="grid"/>
+<text x="568" y="217.1" text-anchor="end" class="tick">15</text>
+<line x1="576" y1="170.3" x2="1000" y2="170.3" class="grid"/>
+<text x="568" y="173.8" text-anchor="end" class="tick">30</text>
+<line x1="576" y1="126.9" x2="1000" y2="126.9" class="grid"/>
+<text x="568" y="130.4" text-anchor="end" class="tick">45</text>
+<line x1="576" y1="83.6" x2="1000" y2="83.6" class="grid"/>
+<text x="568" y="87.1" text-anchor="end" class="tick">60</text>
+<line x1="576" y1="257" x2="1000" y2="257" class="axis"/>
+<line x1="576" y1="72" x2="576" y2="257" class="axis"/>
+<text x="538" y="164.5" text-anchor="middle" class="axis-label" transform="rotate(-90 538 164.5)">TPOT Latency (ms)</text>
+<text x="646.7" y="274" text-anchor="middle" class="tick" font-weight="700">Mean TPOT</text>
+<rect x="604.7" y="110.5" width="38" height="146.5" fill="#64748b" rx="3"/>
+<text x="623.7" y="105.5" text-anchor="middle" class="val">50.7</text>
+<rect x="650.7" y="125.4" width="38" height="131.6" fill="#0d9488" rx="3"/>
+<text x="669.7" y="120.4" text-anchor="middle" class="val">45.5</text>
+<text x="669.7" y="108.4" text-anchor="middle" class="gain">−10.2%</text>
+<text x="788.0" y="274" text-anchor="middle" class="tick" font-weight="700">P90 TPOT</text>
+<rect x="746.0" y="96.3" width="38" height="160.7" fill="#64748b" rx="3"/>
+<text x="765.0" y="91.3" text-anchor="middle" class="val">55.6</text>
+<rect x="792.0" y="113.7" width="38" height="143.3" fill="#0d9488" rx="3"/>
+<text x="811.0" y="108.7" text-anchor="middle" class="val">49.6</text>
+<text x="811.0" y="96.7" text-anchor="middle" class="gain">−10.8%</text>
+<text x="929.3" y="274" text-anchor="middle" class="tick" font-weight="700">P99 TPOT</text>
+<rect x="887.3" y="95.3" width="38" height="161.7" fill="#64748b" rx="3"/>
+<text x="906.3" y="90.3" text-anchor="middle" class="val">55.9</text>
+<rect x="933.3" y="112.3" width="38" height="144.7" fill="#0d9488" rx="3"/>
+<text x="952.3" y="107.3" text-anchor="middle" class="val">50.1</text>
+<text x="952.3" y="95.3" text-anchor="middle" class="gain">−10.5%</text>
+<rect x="552" y="290" width="448" height="92" fill="#f8fafc" stroke="#cbd5e1" rx="6"/>
+<text x="564" y="310" class="val" fill="#065f46">8K/1K C96 Throughput &amp; Aggregated Trade-Off:</text>
+<text x="564" y="329" class="note">• Output throughput: 1733.96 → 1911.15 tok/s (+10.22%) · Mean TTFT +0.51%</text>
+<text x="564" y="348" class="note">• Aggregated must retain dual weights for prefill/fallback: 165.81 GiB/GPU</text>
+<text x="564" y="367" class="note">• Remaining KV budget drops to 53.24 GiB/GPU → motivates Decode-only dedup</text>
+</svg>

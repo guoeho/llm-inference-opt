@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 415" width="1080" height="415">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #1f2937; }
+  .title { font-size: 13.5px; font-weight: 700; }
+  .subtitle { font-size: 10.5px; fill: #6b7280; }
+  .axis { stroke: #6b7280; stroke-width: 1.1; }
+  .axis-label { font-size: 10.5px; fill: #4b5563; font-weight: 600; }
+  .grid { stroke: #e5e7eb; stroke-width: 1; stroke-dasharray: 3,3; }
+  .tick { font-size: 10.5px; fill: #4b5563; }
+  .note { font-size: 10px; fill: #374151; }
+  .val { font-size: 10px; font-weight: 600; }
+  .gain { font-size: 9.5px; fill: #065f46; font-weight: 700; }
+  .loss { font-size: 9.5px; fill: #b91c1c; font-weight: 700; }
+  .seg { font-size: 9.5px; fill: #ffffff; font-weight: 600; }
+</style>
+<rect width="1080" height="415" fill="#ffffff" rx="8"/>
+<text x="36" y="28" class="title">C96 Pure Decode Context Scaling (8K → 544K, Same-NUMA 1)</text>
+<text x="36" y="45" class="subtitle">SDL304 Dedup vs No Mono: +22.7% at 8K; widens +20.6% → +26.8% over 32K–544K (544K: 1 round)</text>
+<line x1="68" y1="304.0" x2="516" y2="304.0" class="grid"/>
+<text x="60" y="307.5" text-anchor="end" class="tick">800</text>
+<line x1="68" y1="258.7" x2="516" y2="258.7" class="grid"/>
+<text x="60" y="262.2" text-anchor="end" class="tick">1200</text>
+<line x1="68" y1="213.5" x2="516" y2="213.5" class="grid"/>
+<text x="60" y="217.0" text-anchor="end" class="tick">1600</text>
+<line x1="68" y1="168.2" x2="516" y2="168.2" class="grid"/>
+<text x="60" y="171.7" text-anchor="end" class="tick">2000</text>
+<line x1="68" y1="122.9" x2="516" y2="122.9" class="grid"/>
+<text x="60" y="126.4" text-anchor="end" class="tick">2400</text>
+<line x1="68" y1="77.7" x2="516" y2="77.7" class="grid"/>
+<text x="60" y="81.2" text-anchor="end" class="tick">2800</text>
+<line x1="68" y1="304" x2="516" y2="304" class="axis"/>
+<line x1="68" y1="72" x2="68" y2="304" class="axis"/>
+<text x="20" y="188.0" text-anchor="middle" class="axis-label" transform="rotate(-90 20 188.0)">Output Throughput (tok/s)</text>
+<polyline fill="none" stroke="#64748b" stroke-width="2.4" points="96.0,161.2 172.8,163.8 249.6,179.0 326.4,206.3 403.2,242.8 480.0,284.8"/>
+<polyline fill="none" stroke="#0d9488" stroke-width="2.6" points="96.0,108.3 172.8,116.2 249.6,132.0 326.4,161.7 403.2,203.6 480.0,255.4"/>
+<circle cx="96.0" cy="161.2" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="96.0" cy="108.3" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+<text x="96.0" y="98.3" text-anchor="middle" class="gain">+22.7%</text>
+<text x="96.0" y="176.2" text-anchor="middle" class="subtitle">2062</text>
+<text x="96.0" y="322" text-anchor="middle" class="tick" font-weight="700">8K</text>
+<circle cx="172.8" cy="163.8" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="172.8" cy="116.2" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+<text x="172.8" y="106.2" text-anchor="middle" class="gain">+20.6%</text>
+<text x="172.8" y="178.8" text-anchor="middle" class="subtitle">2039</text>
+<text x="172.8" y="322" text-anchor="middle" class="tick" font-weight="700">32K</text>
+<circle cx="249.6" cy="179.0" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="249.6" cy="132.0" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+<text x="253.6" y="122.0" text-anchor="middle" class="gain">+21.8%</text>
+<text x="245.6" y="194.0" text-anchor="middle" class="subtitle">1904</text>
+<text x="249.6" y="322" text-anchor="middle" class="tick" font-weight="700">64K</text>
+<circle cx="326.4" cy="206.3" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="326.4" cy="161.7" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+<text x="334.4" y="150.7" text-anchor="start" class="gain">+23.7%</text>
+<text x="320.4" y="221.3" text-anchor="end" class="subtitle">1663</text>
+<text x="326.4" y="322" text-anchor="middle" class="tick" font-weight="700">128K</text>
+<circle cx="403.2" cy="242.8" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="403.2" cy="203.6" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+<text x="411.2" y="193.6" text-anchor="start" class="gain">+25.8%</text>
+<text x="397.2" y="257.8" text-anchor="end" class="subtitle">1341</text>
+<text x="403.2" y="322" text-anchor="middle" class="tick" font-weight="700">256K</text>
+<circle cx="480.0" cy="284.8" r="4.2" fill="#64748b" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="480.0" cy="255.4" r="4.5" fill="#0d9488" stroke="#ffffff" stroke-width="1.2"/>
+<text x="488.0" y="247.4" text-anchor="start" class="gain">+26.8%</text>
+<text x="480.0" y="299.8" text-anchor="middle" class="subtitle">970</text>
+<text x="480.0" y="322" text-anchor="middle" class="tick" font-weight="700">544K</text>
+<line x1="68" y1="346" x2="88" y2="346" stroke="#0d9488" stroke-width="2.6"/>
+<text x="94" y="350" class="tick">SDL304 Dedup (NUMA 1, 100% 304-CTA)</text>
+<line x1="330" y1="346" x2="350" y2="346" stroke="#64748b" stroke-width="2.4"/>
+<text x="356" y="350" class="tick">No Mono (TP4, NUMA 1)</text>
+<text x="68" y="372" class="subtitle">Engine mean TPOT reduction widens from −18.8% (32K) to −30.0% (544K: 68.4 → 47.9 ms)</text>
+<text x="560" y="28" class="title">Weight-Dedup Isolation: Peak KV Usage (C96, 32K–544K)</text>
+<text x="560" y="45" class="subtitle">Same-NUMA 0 SDL304 (Dual Weights vs Dedup): zero throughput cost, 2.73× KV headroom</text>
+<line x1="594" y1="304.0" x2="1046" y2="304.0" class="grid"/>
+<text x="586" y="307.5" text-anchor="end" class="tick">0%</text>
+<line x1="594" y1="257.6" x2="1046" y2="257.6" class="grid"/>
+<text x="586" y="261.1" text-anchor="end" class="tick">20%</text>
+<line x1="594" y1="211.2" x2="1046" y2="211.2" class="grid"/>
+<text x="586" y="214.7" text-anchor="end" class="tick">40%</text>
+<line x1="594" y1="164.8" x2="1046" y2="164.8" class="grid"/>
+<text x="586" y="168.3" text-anchor="end" class="tick">60%</text>
+<line x1="594" y1="118.4" x2="1046" y2="118.4" class="grid"/>
+<text x="586" y="121.9" text-anchor="end" class="tick">80%</text>
+<line x1="594" y1="72.0" x2="1046" y2="72.0" class="grid"/>
+<text x="586" y="75.5" text-anchor="end" class="tick">100%</text>
+<line x1="594" y1="304" x2="1046" y2="304" class="axis"/>
+<line x1="594" y1="72" x2="594" y2="304" class="axis"/>
+<text x="552" y="188.0" text-anchor="middle" class="axis-label" transform="rotate(-90 552 188.0)">Peak KV Cache Usage (%)</text>
+<text x="639.2" y="322" text-anchor="middle" class="tick" font-weight="700">32K</text>
+<text x="639.2" y="336" text-anchor="middle" class="subtitle">Δtps −0.00%</text>
+<rect x="608.2" y="278.7" width="28" height="25.3" fill="#dc2626" rx="2.5"/>
+<text x="622.2" y="273.7" text-anchor="middle" class="val">10.9%</text>
+<rect x="642.2" y="294.7" width="28" height="9.3" fill="#0d9488" rx="2.5"/>
+<text x="656.2" y="289.7" text-anchor="middle" class="val">4.0%</text>
+<text x="729.6" y="322" text-anchor="middle" class="tick" font-weight="700">64K</text>
+<text x="729.6" y="336" text-anchor="middle" class="subtitle">Δtps +0.02%</text>
+<rect x="698.6" y="255.3" width="28" height="48.7" fill="#dc2626" rx="2.5"/>
+<text x="712.6" y="250.3" text-anchor="middle" class="val">21.0%</text>
+<rect x="732.6" y="286.2" width="28" height="17.8" fill="#0d9488" rx="2.5"/>
+<text x="746.6" y="281.2" text-anchor="middle" class="val">7.7%</text>
+<text x="820.0" y="322" text-anchor="middle" class="tick" font-weight="700">128K</text>
+<text x="820.0" y="336" text-anchor="middle" class="subtitle">Δtps −0.01%</text>
+<rect x="789.0" y="208.7" width="28" height="95.3" fill="#dc2626" rx="2.5"/>
+<text x="803.0" y="203.7" text-anchor="middle" class="val">41.1%</text>
+<rect x="823.0" y="269.1" width="28" height="34.9" fill="#0d9488" rx="2.5"/>
+<text x="837.0" y="264.1" text-anchor="middle" class="val">15.1%</text>
+<text x="910.4" y="322" text-anchor="middle" class="tick" font-weight="700">256K</text>
+<text x="910.4" y="336" text-anchor="middle" class="subtitle">Δtps −0.01%</text>
+<rect x="879.4" y="115.3" width="28" height="188.7" fill="#dc2626" rx="2.5"/>
+<text x="893.4" y="110.3" text-anchor="middle" class="val">81.3%</text>
+<rect x="913.4" y="234.9" width="28" height="69.1" fill="#0d9488" rx="2.5"/>
+<text x="927.4" y="229.9" text-anchor="middle" class="val">29.8%</text>
+<text x="1000.8" y="322" text-anchor="middle" class="tick" font-weight="700">544K</text>
+<text x="1000.8" y="336" text-anchor="middle" class="loss">Dual OOM</text>
+<rect x="969.8" y="76.0" width="28" height="228.0" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="3,2" rx="2.5"/>
+<text x="983.8" y="69.0" text-anchor="middle" class="loss">&gt;100%</text>
+<rect x="1003.8" y="158.0" width="28" height="146.0" fill="#0d9488" rx="2.5"/>
+<text x="1017.8" y="153.0" text-anchor="middle" class="val">62.9%</text>
+<rect x="594" y="352" width="11" height="11" fill="#dc2626" rx="2"/>
+<text x="610" y="361" class="tick">SDL304 Dual Weights (25.6M KV)</text>
+<rect x="808" y="352" width="11" height="11" fill="#0d9488" rx="2"/>
+<text x="824" y="361" class="tick">SDL304 Dedup (69.9M KV)</text>
+<text x="594" y="382" class="subtitle">Δtps = Same-NUMA 0 throughput delta (−0.01% to +0.02%); 544K Dedup peak from NUMA 1 run</text>
+</svg>
