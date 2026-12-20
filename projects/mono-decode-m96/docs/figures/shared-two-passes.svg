@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="292" viewBox="0 0 900 292">
+  <title>M48: two workgroups execute two shared gate/up tasks each</title>
+  <rect width="900" height="292" fill="#ffffff" />
+  <text x="308" y="29" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">First task</text>
+  <text x="710" y="29" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Second task</text>
+  <text x="83" y="87" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Workgroup A</text>
+  <rect x="163" y="50" width="290" height="62" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="308" y="75" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Task 0</text>
+  <text x="308" y="98" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Rows 0-5, columns 0-15</text>
+  <rect x="565" y="50" width="290" height="62" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="710" y="75" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Task 256</text>
+  <text x="710" y="98" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Rows 42-47, columns 64-79</text>
+  <line x1="453" y1="81" x2="556" y2="81" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="565,81 556,86 556,76" />
+  <text x="83" y="244" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Workgroup B</text>
+  <rect x="163" y="207" width="290" height="62" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="308" y="232" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Task 1</text>
+  <text x="308" y="255" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Rows 0-5, columns 16-31</text>
+  <rect x="565" y="207" width="290" height="62" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="710" y="232" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Task 257</text>
+  <text x="710" y="255" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Rows 42-47, columns 80-95</text>
+  <line x1="453" y1="238" x2="556" y2="238" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#205999" points="565,238 556,243 556,233" />
+  <line x1="202" y1="112" x2="202" y2="198" stroke="#914919" stroke-width="2" stroke-dasharray="5 4" />
+  <polygon fill="#914919" points="202,207 197,198 207,198" />
+  <text x="322" y="152" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Read columns 0-15</text>
+  <text x="322" y="177" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Quantize 32 columns</text>
+  <line x1="604" y1="112" x2="604" y2="198" stroke="#914919" stroke-width="2" stroke-dasharray="5 4" />
+  <polygon fill="#914919" points="604,207 599,198 609,198" />
+  <text x="724" y="152" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Read columns 64-79</text>
+  <text x="724" y="177" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Quantize 32 columns</text>
+</svg>

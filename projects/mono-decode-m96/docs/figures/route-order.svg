@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="306" viewBox="0 0 900 306">
+  <title>Pick 26 keeps its identity across two different layouts</title>
+  <rect width="900" height="306" fill="#ffffff" />
+  <text x="450" y="28" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">One routing choice in two orders</text>
+  <text x="109" y="70" fill="#914919" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 4</text>
+  <text x="109" y="93" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">In top-6 order</text>
+  <rect x="214" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="265" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 0</text>
+  <text x="265" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 24</text>
+  <rect x="325" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="376" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 1</text>
+  <text x="376" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 25</text>
+  <rect x="436" y="46" width="102" height="60" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
+  <text x="487" y="68" fill="#914919" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 2</text>
+  <text x="487" y="94" fill="#914919" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 26</text>
+  <rect x="547" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="598" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 3</text>
+  <text x="598" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 27</text>
+  <rect x="658" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="709" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 4</text>
+  <text x="709" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 28</text>
+  <rect x="769" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="820" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 5</text>
+  <text x="820" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 29</text>
+  <line x1="487" y1="108" x2="487" y2="139" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#914919" points="487,148 482,139 492,139" />
+  <text x="657" y="133" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 2 selects expert 7</text>
+  <text x="109" y="174" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Expert 7</text>
+  <text x="109" y="197" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">In token order</text>
+  <rect x="214" y="151" width="174" height="59" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="301" y="174" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 1</text>
+  <text x="301" y="198" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">First</text>
+  <rect x="400" y="151" width="174" height="59" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
+  <text x="487" y="174" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 4</text>
+  <text x="487" y="198" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Second: ID 26</text>
+  <rect x="586" y="151" width="174" height="59" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="673" y="174" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 6</text>
+  <text x="673" y="198" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Third</text>
+  <line x1="487" y1="211" x2="487" y2="230" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#914919" points="487,239 482,230 492,230" />
+  <rect x="20" y="241" width="860" height="50" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="234" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate / up reads row 4 of X</text>
+  <text x="674" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Down writes token 4, pick 2</text>
+</svg>

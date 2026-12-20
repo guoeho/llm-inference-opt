@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="228" viewBox="0 0 900 228">
+  <title>Workgroup synchronization before reading and reusing the LDS buffer</title>
+  <rect width="900" height="228" fill="#ffffff" />
+  <rect x="10" y="12" width="754" height="141" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="387" y="40" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">One LDS buffer for partial sums   (8,192 B)</text>
+  <rect x="22" y="74" width="118" height="62" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="81" y="99" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Write gate</text>
+  <text x="81" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">8 waves</text>
+  <line x1="140" y1="111" x2="209" y2="111" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="218,111 209,116 209,106" />
+  <text x="179" y="81" fill="#07685e" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">All writes</text>
+  <text x="179" y="99" fill="#07685e" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">done</text>
+  <rect x="218" y="74" width="126" height="62" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
+  <text x="281" y="99" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Reduce gate</text>
+  <text x="281" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">96 threads</text>
+  <rect x="430" y="74" width="118" height="62" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="489" y="99" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Write up</text>
+  <text x="489" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">8 waves</text>
+  <line x1="548" y1="111" x2="617" y2="111" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#205999" points="626,111 617,116 617,106" />
+  <text x="587" y="81" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">All writes</text>
+  <text x="587" y="99" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">done</text>
+  <rect x="626" y="74" width="126" height="62" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
+  <text x="689" y="99" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Reduce up</text>
+  <text x="689" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">96 threads</text>
+  <line x1="344" y1="111" x2="421" y2="111" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#183349" points="430,111 421,116 421,106" />
+  <text x="387" y="81" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">All reads</text>
+  <text x="387" y="99" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">done</text>
+  <rect x="792" y="74" width="98" height="62" rx="9" fill="#183349" stroke="#183349" stroke-width="1.5" />
+  <text x="841" y="112" fill="#ffffff" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">SwiGLU</text>
+  <line x1="752" y1="111" x2="783" y2="111" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#205999" points="792,111 783,116 783,106" />
+  <path d="M281 136 V203" fill="none" stroke="#07685e" stroke-width="2" />
+  <path d="M281 203 H841" fill="none" stroke="#07685e" stroke-width="2" />
+  <line x1="841" y1="203" x2="841" y2="145" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="841,136 846,145 836,145" />
+  <text x="561" y="191" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate values stay in registers</text>
+</svg>

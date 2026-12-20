@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="334" viewBox="0 0 900 334">
+  <title>One decoder layer on a TP4 rank</title>
+  <rect width="900" height="334" fill="#ffffff" />
+  <text x="450" y="27" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400">From the previous layer: residuals, MoE output and mixing coefficients</text>
+  <rect x="14" y="46" width="872" height="78" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="58" y="92" fill="#205999" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="700">K1</text>
+  <rect x="14" y="210" width="872" height="78" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="58" y="256" fill="#07685e" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="700">K2</text>
+  <rect x="108" y="54" width="209" height="62" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
+  <text x="212" y="79" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Attention seam</text>
+  <text x="212" y="102" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Update and normalize</text>
+  <rect x="359" y="54" width="182" height="62" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
+  <text x="450" y="79" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">QKV projection</text>
+  <text x="450" y="102" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">16 query heads</text>
+  <rect x="583" y="54" width="278" height="62" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
+  <text x="722" y="79" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">RoPE and KV cache write</text>
+  <text x="722" y="102" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pass the query to K2</text>
+  <line x1="317" y1="85" x2="350" y2="85" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#205999" points="359,85 350,90 350,80" />
+  <line x1="541" y1="85" x2="574" y2="85" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#205999" points="583,85 574,90 574,80" />
+  <path d="M722 116 V167 H686" fill="none" stroke="#183349" stroke-width="2" />
+  <line x1="686" y1="167" x2="657" y2="167" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#183349" points="648,167 657,162 657,172" />
+  <path d="M276 167 H208" fill="none" stroke="#183349" stroke-width="2" />
+  <line x1="208" y1="167" x2="208" y2="209" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#183349" points="208,218 203,209 213,209" />
+  <rect x="276" y="144" width="372" height="46" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
+  <text x="462" y="173" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Optional KV compression or selection</text>
+  <rect x="108" y="218" width="164" height="62" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
+  <text x="190" y="243" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Attention</text>
+  <text x="190" y="266" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Then O-proj</text>
+  <rect x="300" y="218" width="124" height="62" rx="9" fill="#ffffff" stroke="#183349" stroke-width="1.5" />
+  <text x="362" y="243" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">All-Reduce</text>
+  <text x="362" y="266" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Attention sum</text>
+  <rect x="452" y="218" width="118" height="62" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
+  <text x="511" y="243" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">FFN seam</text>
+  <text x="511" y="266" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">MoE input</text>
+  <rect x="598" y="218" width="126" height="62" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
+  <text x="661" y="243" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">MoE</text>
+  <text x="661" y="266" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Expert outputs</text>
+  <rect x="752" y="218" width="122" height="62" rx="9" fill="#ffffff" stroke="#183349" stroke-width="1.5" />
+  <text x="813" y="243" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">All-Reduce</text>
+  <text x="813" y="266" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">MoE sum</text>
+  <line x1="272" y1="249" x2="291" y2="249" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="300,249 291,254 291,244" />
+  <line x1="424" y1="249" x2="443" y2="249" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="452,249 443,254 443,244" />
+  <line x1="570" y1="249" x2="589" y2="249" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="598,249 589,254 589,244" />
+  <line x1="724" y1="249" x2="743" y2="249" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#07685e" points="752,249 743,254 743,244" />
+  <text x="450" y="319" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400">To the next layer: updated residuals, MoE output and new coefficients</text>
+</svg>

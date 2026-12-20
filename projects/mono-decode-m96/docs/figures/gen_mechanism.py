@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Generate the figures in mechanism-m96-kernel.md using the Python standard library."""
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+INK, SHARED, ROUTED, ROUTER = "#183349", "#07685e", "#205999", "#914919"
+WHITE, PALE, MINT, SKY, SAND = "#ffffff", "#eff4f8", "#eaf7f3", "#edf5ff", "#fff5e9"
+
+
+def canvas(height, title):
+    root = ET.Element("svg", xmlns="http://www.w3.org/2000/svg",
+                      width="900", height=str(height), viewBox=f"0 0 900 {height}")
+    ET.SubElement(root, "title").text = title
+    ET.SubElement(root, "rect", width="900", height=str(height), fill=WHITE)
+    return root
+
+
+def save(filename):
+    ET.indent(svg)
+    ET.ElementTree(svg).write(Path(__file__).with_name(filename), encoding="utf-8")
+
+
+def draw(tag, **attrs):
+    return ET.SubElement(svg, tag, {k.replace("_", "-"): str(v) for k, v in attrs.items()})
+
+
+def box(x, y, w, h, fill, color):
+    draw("rect", x=x, y=y, width=w, height=h, rx=9, fill=fill, stroke=color, stroke_width=1.5)
+
+
+def label(x, y, text, color=INK, size=16, bold=False):
+    draw("text", x=x, y=y, fill=color, text_anchor="middle", font_size=size,
+         font_family="Arial, Helvetica, sans-serif", font_weight=700 if bold else 400).text = text
+
+
+def arrow(x, y, end_x, end_y, color=INK, dashed=False):
+    assert (x == end_x) != (y == end_y)
+    dx = (end_x > x) - (end_x < x)
+    dy = (end_y > y) - (end_y < y)
+    a, b = end_x - 9 * dx, end_y - 9 * dy
+    draw("line", x1=x, y1=y, x2=a, y2=b, stroke=color, stroke_width=2,
+         stroke_dasharray="5 4" if dashed else "none")
+    draw("polygon", fill=color, points=f"{end_x},{end_y} {a-5*dy},{b+5*dx} {a+5*dy},{b-5*dx}")
+
+
+def node(x, y, w, title, caption, color=INK, fill=PALE):
+    box(x, y, w, 62, fill, color)
+    label(x+w//2, y+25, title, color, 18, True)
+    label(x+w//2, y+48, caption)
+
+
+svg = canvas(672, "MoE on one TP4 rank and the final All-Reduce")
+box(18, 16, 632, 54, "#eff4f8", INK)
+label(334, 49, "X after RMSNorm     [M, 5120]     BF16", size=19, bold=True)
+
+for x, name, rows, weight, color, tint in [
+    (170, "Shared expert", "M", "MXFP8", SHARED, MINT),
+    (498, "One routed expert", "R", "MXFP4", ROUTED, SKY),
+]:
+    arrow(x, 70, x, 96, color)
+    box(x-152, 96, 304, 58, tint, color)
+    label(x, 119, name, color, 19, True)
+    label(x, 142, f"Quantized X    [{rows}, 5120]    MXFP8")
+    for y, op, result in [
+        (180, f"Gate and up   ({weight} weights)", f"FP32 sums    [{rows}, 576] each"),
+        (280, f"SwiGLU    [{rows}, 576]", "Quantize BF16 to MXFP8"),
+        (358, f"Down   ({weight} weights)", f"Partial sum   [{rows}, 5120]"),
+    ]:
+        arrow(x, y-26, x, y, color)
+        product = {180: f"[{rows}, 5120] x [576, 5120]^T",
+                   358: f"[{rows}, 576] x [5120, 576]^T"}.get(y)
+        height = 74 if product else 52
+        box(x-152, y, 304, height, WHITE if product else tint, color)
+        label(x, y+21, op, color, 17, True)
+        if product:
+            label(x, y+43, product)
+        label(x, y+height-10, result)
+
+# Router scores select rows. Weights are consumed only after down.
+arrow(650, 43, 694, 43, ROUTER)
+box(694, 16, 188, 54, "#fff5e9", ROUTER)
+label(788, 39, "Router", ROUTER, 18, True)
+label(788, 59, "Scores   [M, 384]")
+arrow(788, 70, 788, 96, ROUTER)
+box(694, 96, 188, 58, "#fff5e9", ROUTER)
+label(788, 119, "Top 6 per token", ROUTER, 17, True)
+label(788, 142, "Expert IDs   [M, 6]")
+arrow(694, 125, 650, 125, ROUTER, True)
+arrow(788, 154, 788, 273, ROUTER, True)
+label(788, 295, "Routing weights", ROUTER, 17, True)
+label(788, 317, "[M, 6]", ROUTER)
+arrow(788, 329, 788, 458, ROUTER, True)
+arrow(498, 432, 498, 458, ROUTED)
+box(346, 458, 536, 58, "#edf5ff", ROUTED)
+label(614, 482, "Weighted sum of 6 routed outputs per token", ROUTED, 17, True)
+label(614, 504, "Combine 6M routed rows into one partial sum   [M, 5120]")
+
+arrow(170, 432, 170, 544, SHARED)
+arrow(498, 516, 498, 544, ROUTED)
+box(18, 544, 632, 46, "#eff4f8", INK)
+label(334, 573, "Add on this rank     [M, 5120]", INK, 18, True)
+arrow(334, 590, 334, 614)
+box(18, 614, 632, 42, INK, INK)
+label(334, 641, "TP4 All-Reduce", "#ffffff", 18, True)
+arrow(650, 635, 694, 635)
+box(694, 614, 188, 42, "#eff4f8", INK)
+label(788, 641, "Output   [M, 5120]", INK, 17, True)
+
+save("moe-tp4.svg")
+
+# Each wave accumulates five K steps before sharing its tile with other waves.
+svg = canvas(286, "Shared gate projection from 40 K steps to 8 FP32 partial sums in LDS")
+box(10, 10, 880, 66, SKY, ROUTED)
+label(76, 37, "LDS", ROUTED, 19, True)
+label(76, 60, "8,192 B", ROUTED, 17)
+label(76, 119, "40 K steps", size=17, bold=True)
+label(76, 144, "5 per wave", size=16)
+label(76, 213, "VGPRs", SHARED, 19, True)
+label(76, 235, "16 x 16", SHARED, 16)
+label(76, 255, "FP32", SHARED, 16)
+for wave in range(8):
+    x = 171 + 93 * wave
+    box(x-31, 21, 84, 44, WHITE, ROUTED)
+    label(x+11, 49, "1,024 B", ROUTED, 16, True)
+    label(x, 118, f"Wave {wave}", size=16, bold=True)
+    for step in range(5):
+        draw("rect", x=x-31+13*step, y=132, width=10, height=16, rx=2, fill=SHARED)
+    arrow(x, 154, x, 195, SHARED)
+    draw("rect", x=x-32, y=195, width=64, height=64, fill=SHARED)
+    grid = " ".join(f"M{x-32+i} 195v64 M{x-32} {195+i}h64" for i in range(4, 64, 4))
+    draw("path", d=grid, stroke=WHITE, stroke_width=0.6)
+    for path in (f"M{x+32} 227 h10 q6 0 6 -6 V98", f"M{x+48} 98 q0 -6 -6 -6 H{x+17} q-6 0 -6 -6"):
+        draw("path", d=path, fill="none", stroke=ROUTED, stroke_width=2)
+    arrow(x+11, 86, x+11, 65, ROUTED)
+save("shared-gate-lds.svg")
+
+# Reads finish before the next projection overwrites the same LDS buffer.
+svg = canvas(228, "Workgroup synchronization before reading and reusing the LDS buffer")
+box(10, 12, 754, 141, PALE, INK)
+label(387, 40, "One LDS buffer for partial sums   (8,192 B)", size=18, bold=True)
+for x, op, ink, fill in [(22, "gate", SHARED, MINT), (430, "up", ROUTED, SKY)]:
+    node(x, 74, 118, "Write " + op, "8 waves", ink, fill)
+    arrow(x+118, 111, x+196, 111, ink)
+    label(x+157, 81, "All writes", ink, 15)
+    label(x+157, 99, "done", ink, 15)
+    node(x+196, 74, 126, "Reduce " + op, "96 threads", ink, WHITE)
+arrow(344, 111, 430, 111)
+label(387, 81, "All reads", size=15)
+label(387, 99, "done", size=15)
+box(792, 74, 98, 62, INK, INK)
+label(841, 112, "SwiGLU", WHITE, 19, True)
+arrow(752, 111, 792, 111, ROUTED)
+for path in ("M281 136 V203", "M281 203 H841"):
+    draw("path", d=path, fill="none", stroke=SHARED, stroke_width=2)
+arrow(841, 203, 841, 136, SHARED)
+label(561, 191, "Gate values stay in registers", SHARED, 17, True)
+save("shared-wave-reduction.svg")
+
+# Data used to quantize the first 32 columns of six SwiGLU rows.
+svg = canvas(352, "Two workgroups supply 16 columns each for row-wise MXFP8 quantization")
+box(10, 10, 880, 99, PALE, INK)
+label(450, 35, "Global memory (HBM)", INK, 18, True)
+box(24, 47, 438, 48, WHITE, SHARED)
+label(243, 77, "Mailbox     |     Columns 0-15 and tags", SHARED, 17, True)
+box(482, 47, 394, 48, WHITE, ROUTER)
+label(679, 77, "MXFP8 for down     |     [6, 32] + 6 scales", ROUTER, 17, True)
+
+box(10, 168, 249, 172, MINT, SHARED)
+box(277, 168, 613, 172, SKY, ROUTED)
+label(134, 197, "Workgroup A on one CU", SHARED, 17, True)
+label(583, 197, "Workgroup B on another CU", ROUTED, 17, True)
+arrow(134, 168, 134, 95, SHARED)
+label(174, 144, "Write", SHARED, 16, True)
+arrow(378, 95, 378, 168, SHARED)
+label(480, 144, "Read when ready", SHARED, 16, True)
+arrow(780, 168, 780, 95, ROUTER)
+label(742, 144, "Store", ROUTER, 16, True)
+
+for x, title, cols, color in [
+    (54, "SwiGLU output", "Columns 0-15", SHARED),
+    (298, "From A", "Columns 0-15", SHARED),
+    (458, "From B's LDS", "Columns 16-31", ROUTED),
+]:
+    label(x+80, 228, title, color, 16, True)
+    draw("rect", x=x, y=240, width=160, height=60, fill=color)
+    grid = [f"M{x+i} 240v60" for i in range(0, 161, 10)]
+    grid.extend(f"M{x} {240+i}h160" for i in range(10, 60, 10))
+    draw("path", d=" ".join(grid), stroke=WHITE, stroke_width=1)
+    label(x+80, 323, cols, color, 16)
+arrow(624, 270, 680, 270, ROUTER)
+box(680, 222, 192, 96, SAND, ROUTER)
+label(776, 248, "Quantize each row", ROUTER, 17, True)
+label(776, 274, "32 FP8 values", size=16)
+label(776, 298, "1 shared scale", size=16)
+save("shared-mxfp8.svg")
+
+# The connector between the launches may include extra kernels.
+svg = canvas(334, "One decoder layer on a TP4 rank")
+label(450, 27, "From the previous layer: residuals, MoE output and mixing coefficients", size=17)
+for y, name, color, tint in [(46, "K1", ROUTED, SKY), (210, "K2", SHARED, MINT)]:
+    box(14, y, 872, 78, tint, color)
+    label(58, y+46, name, color, 22, True)
+node(108, 54, 209, "Attention seam", "Update and normalize", ROUTED, WHITE)
+node(359, 54, 182, "QKV projection", "16 query heads", ROUTED, WHITE)
+node(583, 54, 278, "RoPE and KV cache write", "Pass the query to K2", ROUTED, WHITE)
+for a, b in [(317, 359), (541, 583)]:
+    arrow(a, 85, b, 85, ROUTED)
+draw("path", d="M722 116 V167 H686", fill="none", stroke=INK, stroke_width=2)
+arrow(686, 167, 648, 167)
+draw("path", d="M276 167 H208", fill="none", stroke=INK, stroke_width=2)
+arrow(208, 167, 208, 218)
+box(276, 144, 372, 46, SAND, ROUTER)
+label(462, 173, "Optional KV compression or selection", ROUTER, 17, True)
+node(108, 218, 164, "Attention", "Then O-proj", SHARED, WHITE)
+node(300, 218, 124, "All-Reduce", "Attention sum", INK, WHITE)
+node(452, 218, 118, "FFN seam", "MoE input", SHARED, WHITE)
+node(598, 218, 126, "MoE", "Expert outputs", SHARED, WHITE)
+node(752, 218, 122, "All-Reduce", "MoE sum", INK, WHITE)
+for a, b in [(272, 300), (424, 452), (570, 598), (724, 752)]:
+    arrow(a, 249, b, 249, SHARED)
+label(450, 319, "To the next layer: updated residuals, MoE output and new coefficients", size=17)
+save("layer-launches.svg")
+
+# Solid arrows indicate execution order. Dashed arrows carry FP8 quantization inputs.
+svg = canvas(292, "M48: two workgroups execute two shared gate/up tasks each")
+for x, title in [(308, "First task"), (710, "Second task")]:
+    label(x, 29, title, size=18, bold=True)
+for y, group, color, tint, first, second, col in [
+    (50, "A", SHARED, MINT, 0, 256, 0),
+    (207, "B", ROUTED, SKY, 1, 257, 16),
+]:
+    label(83, y+37, "Workgroup " + group, color, 18, True)
+    for x, task, rows, start in [(163, first, "0-5", col), (565, second, "42-47", 64+col)]:
+        node(x, y, 290, f"Task {task}", f"Rows {rows}, columns {start}-{start+15}", color, tint)
+    arrow(453, y+31, 565, y+31, color)
+for x, cols in [(308, "0-15"), (710, "64-79")]:
+    arrow(x-106, 112, x-106, 207, ROUTER, True)
+    label(x+14, 152, f"Read columns {cols}", ROUTER, 17, True)
+    label(x+14, 177, "Quantize 32 columns")
+save("shared-two-passes.svg")
+
+# Show one legal ordering. Box widths do not encode measured durations.
+svg = canvas(282, "Two ranks exchanging partial sums in alternating peer buffers")
+for x, title, color in [(245, "Round e", ROUTED), (505, "Round e + 1", SHARED),
+                        (765, "Round e + 2", ROUTED)]:
+    label(x, 30, title, color, 18, True)
+for y, rank in [(51, "Rank 0"), (191, "Rank 1")]:
+    label(59, y+37, rank, size=18, bold=True)
+    arrow(361, y+31, 389, y+31)
+node(129, 51, 232, "Buffer A", "Read complete", ROUTED, SKY)
+node(129, 191, 232, "Buffer A", "Finish reading A", ROUTED, SKY)
+node(389, 51, 232, "Buffer B", "Wait for rank 1", SHARED, MINT)
+node(389, 191, 232, "Buffer B", "Publish partial sum", SHARED, MINT)
+arrow(505, 191, 505, 113, ROUTER, True)
+label(606, 158, "Partial sum ready", ROUTER, 16, True)
+arrow(621, 82, 649, 82)
+node(649, 51, 232, "Reuse buffer A", "After round e + 1", ROUTED, SKY)
+save("peer-buffers.svg")
+
+# One column is one token. Each lane holds four consecutive rows of that column.
+svg = canvas(328, "One 16 x 16 MFMA output tile: lane IDs and LDS writes")
+label(512, 28, "Lane IDs by token column in one MFMA output tile", size=18, bold=True)
+label(82, 62, "Weight rows", bold=True)
+for col in range(16):
+    x = 145 + col * 46
+    keep = col < 6
+    ink, fill = (SHARED, MINT) if keep else ("#50657a", PALE)
+    label(x+22, 62, str(col), ink, 16, True)
+    for row in range(4):
+        y = 76 + row * 45
+        if col == 0:
+            label(82, y+27, f"{4*row} - {4*row+3}")
+        draw("rect", x=x, y=y, width=44, height=43, rx=4, fill=fill)
+        label(x+22, y+28, str(16*row+col), ink, 18, keep)
+box(145, 268, 274, 44, MINT, SHARED)
+label(282, 296, "Store 24 lanes x 4 FP32", SHARED, 17, True)
+box(424, 268, 455, 44, PALE, INK)
+label(651, 296, "Skip the other 40 lanes", INK, 17, True)
+save("mfma-lanes.svg")
+
+
+svg = canvas(329, "One down task on one rank: columns 0-15 across all experts")
+label(450, 29, "One down task on one rank   /   Output columns 0-15", size=19, bold=True)
+label(310, 67, "Weighted routed outputs in LDS", ROUTED, 17, True)
+label(589, 67, "Shared in LDS", SHARED, 17, True)
+label(792, 67, "Rank partial sum", INK, 17, True)
+for x, desc in [(310, "[6M, 16]"), (589, "[M, 16]"), (792, "[M, 16]")]:
+    label(x, 90, desc)
+for y, row in [(106, "Token 0"), (178, "Token 4"), (250, "Token M-1")]:
+    label(58, y+25, row, bold=True)
+    for k in range(6):
+        x = 115 + k*66
+        box(x, y, 60, 39, SKY, ROUTED)
+        label(x+30, y+25, f"Pick {k}", ROUTED, 15, True)
+    label(522, y+26, "+", size=22, bold=True)
+    box(541, y, 96, 39, MINT, SHARED)
+    label(589, y+25, "16 values", SHARED, 16, True)
+    arrow(650, y+19, 696, y+19)
+    box(709, y, 166, 39, PALE, INK)
+    label(792, y+25, "16 values", bold=True)
+for x in [58, 310, 589, 792]:
+    for y in (166, 238):
+        label(x, y, "...", size=18, bold=True)
+label(310, 314, "Add from left to right in top-6 order", ROUTED, 15)
+save("down-combine.svg")
+
+
+svg = canvas(258, "Seam dependencies for one token: two independent tasks read 160 slices")
+label(145, 29, "Each of 160 workgroups", size=18, bold=True)
+label(467, 29, "Per group", size=18, bold=True)
+label(752, 29, "Across all 160 groups", size=18, bold=True)
+box(19, 52, 252, 176, PALE, INK)
+label(145, 92, "Update residuals", size=19, bold=True)
+label(145, 132, "4 streams x 32 columns", size=17)
+label(145, 158, "128 values per token", size=17)
+label(145, 198, "One token", size=16)
+for y, lines, color, tint in [
+        (52, ("Mix 4 streams", "32 values", "RMSNorm", "160 x 32 = 5120 values"), SHARED, MINT),
+        (166, ("Project and sum squares", "24 partial sums + 1 sum", "Compute 24 coefficients",
+               "160 x (24 + 1) values"), ROUTED, SKY)]:
+    arrow(272, y+31, 333, y+31, color)
+    node(337, y, 256, *lines[:2], color, tint)
+    arrow(594, y+31, 631, y+31, color)
+    node(635, y, 246, *lines[2:], color, tint)
+save("seam-dependencies.svg")
+
+
+svg = canvas(306, "Pick 26 keeps its identity across two different layouts")
+label(450, 28, "One routing choice in two orders", size=19, bold=True)
+label(109, 70, "Token 4", ROUTER, 18, True)
+label(109, 93, "In top-6 order")
+for k in range(6):
+    x = 214 + 111*k
+    color, tint = (ROUTER, SAND) if k == 2 else (INK, PALE)
+    box(x, 46, 102, 60, tint, color)
+    label(x+51, 68, f"Pick {k}", color, 15)
+    label(x+51, 94, f"ID {24+k}", color, 18, True)
+arrow(487, 108, 487, 148, ROUTER)
+label(657, 133, "Pick 2 selects expert 7", ROUTER, 16, True)
+label(109, 174, "Expert 7", ROUTED, 18, True)
+label(109, 197, "In token order")
+for i, t in enumerate((1, 4, 6)):
+    x = 214 + 186*i
+    color, tint = (ROUTER, SAND) if i == 1 else (ROUTED, SKY)
+    box(x, 151, 174, 59, tint, color)
+    label(x+87, 174, f"Token {t}", color, 16, True)
+    label(x+87, 198, ("First", "Second: ID 26", "Third")[i], color)
+arrow(487, 211, 487, 239, ROUTER)
+box(20, 241, 860, 50, PALE, INK)
+label(234, 272, "Gate / up reads row 4 of X", ROUTED, 17, True)
+label(674, 272, "Down writes token 4, pick 2", ROUTED, 17, True)
+save("route-order.svg")
+
+
+svg = canvas(277, "LDS reuse within one workgroup, for M96")
+label(450, 29, "One workgroup in the MoE   /   Read each row from left to right",
+      size=18, bold=True)
+for i, name in enumerate(["Router", "Shared gate / up", "Build route table",
+                          "Routed gate / up", "Down"]):
+    label(242 + i*143, 68, name, size=16, bold=True)
+for i, (name, color, tint, cells) in enumerate([
+    ("Reduction", ROUTED, SKY,
+     [(0, 1, "Router"), (1, 1, "Gate, then up"), (2, 1, "Sorting"),
+      (3, 1, "Gate and up"), (4, 1, "Shared down")]),
+    ("Inputs / results", SHARED, MINT,
+     [(1, 1, "Shared X"), (3, 1, "Routed X"), (4, 1, "Input + 2 slots")]),
+    ("Route table", ROUTER, SAND,
+     [(2, 1, "Write"), (3, 2, "Read the same table")])
+]):
+    y = 80 + 57*i
+    label(85, y+28, name, color, 17, True)
+    for start, count, caption in cells:
+        x, w = 174 + start*143, 143*count-7
+        box(x, y, w, 44, tint, color)
+        label(x+w//2, y+28, caption, color, 16, True)
+label(450, 263, "Each row reserves its largest buffer. Different rows use separate LDS addresses.", size=16)
+save("moe-lds-reuse.svg")

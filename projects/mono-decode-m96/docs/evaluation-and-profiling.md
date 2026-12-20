@@ -1,258 +1,326 @@
-# Mono M96 实测明细、质量验证与 K2 底层剖析
+# mono M96 的服务性能、数值对照与 K2 剖析
 
-本文完整展开 [README.md](../README.md) 中为控制篇幅而外链的评测数据、统计口径与原始记录入口，按“端到端服务与去重明细 → 正确性与精度验证 → 时延口径与 FFN 消融 → K2 硬件剖析与优化消融”顺序组织。上游 `mono` 结构背景与本人 M≤96 扩展/去重设计统一见 [机制详解](mechanism-m96-kernel.md)，公共测量口径见 [methodology](../../../docs/methodology.md)。
+用 DeepSeek-V4.1-Flash 测输入 8K、输出 512、并发 48，同一台机器上有两组结果。prefill 和 decode 在同一实例运行时，扩展 `mono` 后输出吞吐比原版高 **17.98%**。单独测 decode，扩展后再释放原始权重，吞吐比原版高 **34.22%**。这两组实验的负载和计时范围不同，不能用两项增幅的差值估算释放权重的收益。
+
+实验使用 MI325X（gfx942）、四卡张量并行（TP4）和 vLLM `0.32.1rc1.dev117+gdf3bd094a` ROCm nightly。C 是请求并发数，M 是每个 decode step 经 Graph padding 后交给 kernel 的行数。原版 `mono`（Stock M42）只在符合条件且 M 不超过 42 时运行，超出就 fallback 到常规路径。我的扩展版（SDL304）把这项限制放宽到 96 行。
+
+每层的 K1 准备 Query 和 KV，K2 计算注意力、前馈网络（FFN）和两次跨卡求和。组数指每张卡在一次 launch 中启动的 workgroup 数（grid 大小，图中写作 CTA）。SDL304 的 K1 始终用 256 组，K2 只在 `M > 80` 时从 256 组切到 304 组。
+
+| 要回答的问题 | 实验条件 | 比较对象 |
+|---|---|---|
+| 扩大行数上限后，服务减少了多少 fallback | 同一批请求，两版均保留两套权重 | Stock M42 与 SDL304 |
+| 扩大上限并释放权重，单独测 decode 能快多少 | 8K/512，固定在 NUMA 0 的同一组四卡 | Stock M42 与释放原始权重的 SDL304（Dedup） |
+| 单独释放原始权重会不会影响吞吐 | 32K–256K，固定 C96 和 NUMA 0，同一个 SDL304 kernel | 保留两套权重（Dual Weights）与 Dedup |
+| 部署整套方案比常规路径快多少 | 只测 decode，固定 NUMA 1 | 关闭 `mono` 的 No Mono 与 Dedup |
+
+[主报告](../README.md)列出服务结果，[机制详解](mechanism-m96-kernel.md)解释任务分配和 LDS 布局。本文重点说明各组数据如何比较，以及哪些差异能从现有记录中定位。公共口径见[测量方法](../../../docs/methodology.md)。
 
 ---
 
-## 1. 端到端服务与 Decode-only 去重明细
+## 1. 从并发阈值到真实的 PD 分离服务
 
-### 1.1 Aggregated Serving 演进配对与逐轮数据（4×MI325X，TP4）
+### 1.1 同一批次内比较服务吞吐
 
-#### （1）8K/512 并发阈值扫描（C42–C96）统计口径说明
+先看 prefill 和 decode 共用一个实例的 Aggregated Serving。输入 8K（8192 个 token）、输出 512 时，[并发扫描](../results/mono_threshold_summary.csv)在同一组四卡上交叉运行。每个版本的 C42、C48、C80 各有 3 轮正式测试，分别完成 504、576、960 个请求。C96 只有 2 轮，完成 768 个请求。各档均无失败。
 
-主报告 §3 的 4 档并发均在同一组四卡交叉测量（[`mono_threshold_summary.csv`](../results/mono_threshold_summary.csv)），其中两处统计口径在此补充说明：
-- **轮次差异**：C42、C48、C80 各为 3 轮正式压测（504 / 576 / 960 请求），**C96 为 2 轮正式压测**（768 请求，零失败）。
-- **实际 kernel `M` 均值**：受 Graph padding 影响，C80 逻辑 80 并发对应 kernel `M = 84`（原版 / `SDL304` 均值分别为 `83.02 / 83.02`）；C96 下原版与 `SDL304` 的 `M` 均值分别为 `94.63 / 94.72`（P95 与最大均为 96）。
+**C48 最能说明行数上限的作用。** 原版只在 6,946 步中的 91 步运行 `mono`，扩展版 6,962 步全部命中。输出吞吐从 951.82 增至 1,122.98 tok/s，两版都保留了常规路径的权重，且没有一步需要 304 组。作为对照，C42 时两版命中率都是 100%，SDL304 的输出吞吐只比原版高 0.55%。
 
-#### （2）8K/1K 演进配对与 `SDL304` C96 逐轮明细
+C80 下，两版的 M 均值都为 83.02，最大为 84。C96 下，原版的 M 均值为 94.63，SDL304 为 94.72，两版的 P95 和最大值均为 96。[各档命中率](../README.md#3-aggregated-serving-中的-fallback-和吞吐)以各自的 decode step 总数为分母，同一并发下两版的步数也会有差别。
 
-在输入 8,192 / 输出 1,024、T=0、每组 1 轮预热（192 请求）+ 3 轮正式（3×384 请求，零失败）下，三个演进版本各自与同批 `Stock M42`（原版 `--monokernel` 开启，下称 `Stock M42`）配对（[`metrics.csv`](../results/metrics.csv)）：
+把输出延长到 1K（1024 个 token），温度设为 0。每组预热 1 轮，正式测 3 轮，零失败。C80 每组预热 160 个请求，正式每轮 320 个。C96 每组预热 192 个请求，正式每轮 384 个。输出吞吐取三轮吞吐的算术平均，增幅以同批次原版的均值为分母。客户端逐请求计算 TPOT 时，先从总延迟里扣除首个 token 的等待时间（TTFT），再除以余下的 token 数。每个请求输出 1024 个 token，这里的分母就是 1023。
 
-| Job ID | 并发 | 候选版本 | 同批 `Stock M42` 输出吞吐 (tok/s) | 候选输出吞吐 (tok/s) | 变化 | `Stock M42` → 候选 Mean TPOT (ms) |
+[三种候选版本](../results/metrics.csv)都支持 M96，区别在于如何分担 MoE 最后的 down 投影。每个任务算 16 个输出列，5120 列需要 320 个任务。有的组要做两个。一个任务槽只能暂存一个任务的结果，两个槽就能共用同一份输入算两份结果。
+
+超过 80 行时，FRESH96 用 288 组、一个任务槽，SDL288 压缩路由表后保留两个槽，SDL304 再把组数增加到 304。下表每行都与同批测试的 Stock M42 比较，原版也能接收 C96 的负载，只是超过 42 行时会换执行路径。
+
+| 实验编号 | 并发 | 候选版本 | 原版吞吐（tok/s） | 候选吞吐（tok/s） | 吞吐变化 | 平均 TPOT，原版 → 候选（ms） |
 |---|---:|---|---:|---:|---:|---:|
 | 3870 | C80 | `FRESH96` | 1,649.31 | 1,811.08 | +9.81% | 44.31 → 40.08 |
 | 3873 | C80 | `SDL288` | 1,640.52 | 1,800.96 | +9.78% | 44.67 → 40.15 |
 | 3873 | C96 | `SDL288` | 1,751.80 | 1,876.22 | +7.10% | 50.13 → 46.56 |
 | **3877** | **C96** | **`SDL304`** | **1,733.96** | **1,911.15** | **+10.22%** | **50.69 → 45.53** |
 
-最终版 `SDL304`（Job 3877，C96）三轮正式明细如下（原始逐请求记录见 [`requests.json`](../results/requests.json)，可由 [`tools/check-results.py`](../tools/check-results.py) 重算复核）：
+C96 下 SDL288 和 SDL304 的增幅相差约 3.1 个百分点，但各自的原版吞吐也不同。两次实验没有直接配对 SDL288 和 SDL304。要单独考察组数，见[单层 FFN 的两次配对](#32-单层-ffn-的两次配对)。
 
-| 正式轮次 / Seed | `Stock M42` 吞吐 (tok/s) | `SDL304` 吞吐 (tok/s) | `Stock M42` Mean TPOT (ms) | `SDL304` Mean TPOT (ms) |
+实验 3877 的[逐请求记录](../results/requests.json)可以进一步检查三轮结果是否同向。下表按轮次和随机种子列出。
+
+| 正式轮次 / 随机种子 | 原版吞吐（tok/s） | SDL304 吞吐（tok/s） | 原版平均 TPOT（ms） | SDL304 平均 TPOT（ms） |
 |---|---:|---:|---:|---:|
-| Round 1 / 25 | 1,708.90 | 1,897.41 | 51.493 | 45.739 |
-| Round 2 / 26 | 1,723.09 | 1,899.76 | 51.061 | 45.922 |
-| Round 3 / 27 | 1,769.88 | 1,936.29 | 49.528 | 44.940 |
+| 1 / 25 | 1,708.90 | 1,897.41 | 51.493 | 45.739 |
+| 2 / 26 | 1,723.09 | 1,899.76 | 51.061 | 45.922 |
+| 3 / 27 | 1,769.88 | 1,936.29 | 49.528 | 44.940 |
 | **三轮均值** | **1,733.96** | **1,911.15 (+10.22%)** | **50.694** | **45.534 (−10.18%)** |
 
-三轮合并统计（共 1,152 请求）的 P90 / P99 TPOT 分别从 `55.577 / 55.925 ms` 降至 **`49.563 / 50.057 ms`**（**−10.82% / −10.49%**）；Mean TTFT 为 `4,752.56 → 4,776.67 ms`（+0.51%）。
+三轮中 SDL304 的吞吐均高于原版。把每个版本的 1,152 个请求分别合并，P90 TPOT 从 55.577 降到 49.563 ms（−10.82%），P99 从 55.925 降到 50.057 ms（−10.49%）。平均 TTFT 从 4,752.56 增至 4,776.67 ms（+0.51%）。这些变化均相对原版。
 
-### 1.2 Decode-only 显存释放明细与 KV 容量口径
+### 1.2 释放了多少权重，能多存多少 token
 
-四卡每 rank 释放 640 个默认非融合路径原始存储项，耗时约 **1.02–1.05 s/rank**（[`mono_dedup_memory_kv.csv`](../results/mono_dedup_memory_kv.csv) · [`mono_dedup_released_by_category.csv`](../results/mono_dedup_released_by_category.csv)）：
+在 PD 分离的部署中，prefill 由另一个实例负责。只有确认 decode 端不会再 fallback，才能[在启动探测后、分配 KV Cache 前释放原始权重](mechanism-m96-kernel.md#6-哪些原始权重可以释放)。每个 rank 释放 640 个底层存储，耗时 1.02–1.05 s。[按用途统计](../results/mono_dedup_released_by_category.csv)，占用最多的是 routed expert 的 MXFP4 权重。表中 scale 均为 E8M0 格式。
 
-| 释放类别 | 每卡字节数 (B) | 每卡释放量 (GiB) | 说明 |
-|---|---:|---:|---|
-| `routed_mxfp4_weight` | 90,596,966,400 | 84.38 | 40 层 384 路由专家原权重（含 640-padded 列） |
-| `routed_e8m0_scale` | 5,662,310,400 | 5.27 | 路由专家原 E8M0 scale |
-| `dense_bf16_weight` | 3,790,602,240 | 3.53 | 注意力与 shared expert 的 BF16 原权重 |
-| `dense_e8m0_scale` | 59,228,160 | 0.06 | Dense 层原 E8M0 scale |
-| **合计（640 项存储）** | **100,109,107,200** | **93.23** | 实际 allocator 下降 `93.73 GiB`（含缓存视图） |
+| 释放的内容 | 每卡字节数 | 每卡 GiB |
+|---|---:|---:|
+| 40 层、每层 384 个 routed expert 的权重，含[中间维从 576 补到 768 的 padding](mechanism-m96-kernel.md#6-哪些原始权重可以释放) | 90,596,966,400 | 84.38 |
+| routed expert 的 scale | 5,662,310,400 | 5.27 |
+| Attention 与 shared expert 的 BF16 权重 | 3,790,602,240 | 3.53 |
+| Attention 与 shared expert 的 scale | 59,228,160 | 0.06 |
+| **合计** | **100,109,107,200** | **93.23** |
 
-**不同配置下 KV token 容量的差异说明**：在独立显存校准（[`mono_dedup_memory_kv.csv`](../results/mono_dedup_memory_kv.csv)）与后续 `DecodeBenchConnector` / 真实 1P1D 运行中，三组的**可用 KV 预算（GiB）完全一致**（`No Mono` `122.51 GiB` / `Dual Weights` `53.22–53.24 GiB` / `Dedup` `145.31 GiB`）。在独立显存校准口径下，这三组对应的总 KV token 容量依次为 `50.01M / 21.73M / 59.31M`；在 `DecodeBenchConnector` 与 1P1D 运行中，因启用了 `fp8_ds_mla` 与 PD 连接器 block 配置，同一 GiB 预算对应的总 token 容量变为 `58.96M / 25.61M / 69.94M`。不同配置之间统一用 GiB 比较。
+合计按字节求和后换算。**93.73 GiB** 则是[分配器记录的显存下降量](../results/mono_dedup_bitwise_gate.csv)，对应模型占用从 165.81 降到 72.08 GiB。分配器统计的降幅与逐个存储相加的结果相差约 0.50 GiB。最后还要计入非 Torch 等显存开销的变化，才能得到 KV Cache 实际多出的 92.07 GiB（TP rank 0）。
 
-### 1.3 纯 Decode-only（`DecodeBenchConnector`）交叉配对与轮次说明
+[独立显存测试](../results/mono_dedup_memory_kv.csv)和启用 `fp8_ds_mla` 及 PD 连接器 block 配置的测试，每 GiB 能存的 token 数不同。下表取 TP rank 0，容量以百万 token 计。双份权重一栏分别标明版本，便于区分 53.22 和 53.24 GiB。
 
-为排除 1P1D 中单个 Prefill 实例的吞吐瓶颈，本节用 `DecodeBenchConnector` 测纯 Decode-only 性能（不含 Prefill 干扰，绝对吞吐不与下文 1.4 节的真实 1P1D 直接横比）。在 8×MI325X 上分两批做同 NUMA 交叉配对：
-- **NUMA 0 与 NUMA 1 的固有差异**：同配置的去重版 `SDL304 Dedup` 在 NUMA 1 上吞吐稳定比 NUMA 0 低 **0.96%–1.74%**（8K 档 −1.27% 至 −1.41%；32K–256K 档 −0.96% 至 −1.74%）。因此本节所有相对增幅均在同一个 NUMA 内计算，不拿跨 NUMA 的绝对吞吐直接比较（[`mono_decodebench_comparisons.csv`](../results/mono_decodebench_comparisons.csv) · [`mono_decodebench_longctx_comparisons.csv`](../results/mono_decodebench_longctx_comparisons.csv)）。
-- **轮次与样本量**：
-  - 8K/512 四档（C42/C48/C80/C96）：共 48 轮正式（每档每组 3 轮）、12,768 请求零失败，C80 与 C96 全部命中 304 CTA（`6,015–6,068` 步）。
-  - C96 长上下文（32K–544K，输出 512）：共 50 轮正式、9,600 请求零失败；其中 **32K–256K 每组 3 轮正式（576 请求），544K 档每组 1 轮正式（192 请求）**（[`mono_decodebench_longctx_summary.csv`](../results/mono_decodebench_longctx_summary.csv)）。双份权重 `SDL304 (Dual Weights)` 的 KV 上限仅 25.61M tokens，放不下 C96 并发、544K 上下文所需的 53.53M tokens，因此 544K 档仅在 NUMA 1 对比 `No Mono` 与 `SDL304 Dedup`。
+| 测试与配置 | No Mono | 双份权重 | SDL304 Dedup |
+|---|---:|---:|---:|
+| 独立显存测试，KV 预算（GiB） | 122.51 | 53.24（SDL304） | 145.31 |
+| 独立显存测试，KV 容量 | 50.01 | 21.73 | 59.31 |
+| [长上下文 decode](../results/mono_decodebench_longctx_summary.csv)，KV 预算（GiB） | 122.51 | 53.24（SDL304） | 145.31 |
+| 长上下文 decode，KV 容量 | 58.96 | 25.62 | 69.94 |
+| [单机 1P1D 压力测试](../results/mono_pd_320k_pressure_summary.csv)，KV 预算（GiB） | 122.51 | 53.22（Stock M42） | 145.31 |
+| 单机 1P1D 压力测试，KV 容量 | 58.96 | 25.61 | 69.94 |
 
-### 1.4 真实单机 1P1D：8K/512 全四档与 320 Ki 等待队列拆解
+### 1.3 只测 decode 时的两组 NUMA 配对
 
-前 4 卡固定为 `No Mono` Prefill 实例，后 4 卡为 Decode 实例，经 Mooncake TCP 实传 `fp8_ds_mla` KV，全部轮次远端 KV 命中率 **100%**、零传输错误、零失败。
+使用 DecodeBenchConnector 模拟已经传入的 KV，排除 prefill 供给和跨实例传输的影响。8 张卡分成两个 TP4 实例，分两批交换配置。同一版 Dedup 在 NUMA 1 上的吞吐低于 NUMA 0，8K 差 1.27%–1.41%，32K–256K 差 0.96%–1.74%，分母均为 NUMA 0 的吞吐。因此[主报告](../README.md#42-只测-decode-的吞吐与长上下文)中的每个增幅都在同一 NUMA 内计算。
 
-#### （1）8K/512 四档（Stock M42 vs `SDL304 Dedup`，24 轮 6,144 请求，[`mono_pd_8k512_summary.csv`](../results/mono_pd_8k512_summary.csv)）
+[8K/512 的四档并发](../results/mono_decodebench_arm_summary.csv)各有 4 组，每组 3 轮，共 48 轮、12,768 个请求，零失败。NUMA 0 比较 Stock M42 和 Dedup，NUMA 1 比较 No Mono 和 Dedup。C80 与 C96 下，Dedup 每组有 6,015–6,068 步的 M 超过 80，**这些步全部用 304 组**。其余步按实际 M 调度。
 
-| 并发 | 路线 | Decode 最大 M | Mono 命中率 | Decode 平均 TPOT (ms) | 客户端 P99 TPOT (ms) | Decode throughput (tok/s) |
-|---:|---|---:|---:|---:|---:|---:|
-| **C32** | Stock M42 → Dedup | 32 → 32 | 100.0% → 100.0% | 16.99 → 17.00 (+0.0%) | 18.08 → 18.25 (+1.0%) | 1,439.2 → 1,437.2 (−0.1%) |
-| **C48** | Stock M42 → Dedup | 48 → 42 | 98.1% → 100.0% | 20.27 → 19.72 (−2.7%) | 25.67 → 21.57 (−16.0%) | 1,624.9 → 1,647.5 (+1.4%) |
-| **C80** | Stock M42 → Dedup | 80 → 48 | 82.5% → 100.0% | 25.02 → **20.44 (−18.3%)** | 38.95 → **21.66 (−44.4%)** | 1,684.3 → 1,742.3 (+3.4%) |
-| **C96** | Stock M42 → Dedup | 80 → 48 | 81.8% → 100.0% | 25.08 → **20.64 (−17.7%)** | 39.22 → **21.91 (−44.1%)** | 1,700.8 → 1,767.2 (+3.9%) |
+在 NUMA 0 上，C48 时原版命中率为 3.72%，Dedup 为 100%，引擎吞吐从 1,505.84 增至 2,021.13 tok/s（+34.22%）。要分清其中有多少与释放权重有关，还得让对照双方运行相同的 kernel。
 
-*注：上表 P99 采用与 320 Ki 压力表同口径的**客户端实测 `client_p99_tpot_ms`**；vLLM 引擎导出的 Prometheus 直方图分桶估算值（`decode_p99_tpot_histogram_ms`）在分桶边界较粗（C32–C96 去重组均落入 24.85 ms 分桶），故不作为主口径。此外，由于单个 Prefill 实例吞吐有限，8K/512 下去重组 Decode 实例最大实际 batch 仅达 `M = 48`，端到端吞吐受限于 Prefill 实例速率（仅 +3.9%），但消除了 C80/C96 时 `Stock M42` 因突发 fallback 带来的长尾 TPOT 抖动。*
+[32K–544K 长上下文](../results/mono_decodebench_longctx_summary.csv)固定 C96、输出 512，共 50 轮、9,600 个请求，零失败。32K–256K 每组正式测 3 轮，共 576 个请求。NUMA 0 的基线换成双份权重的 SDL304，NUMA 1 保持 No Mono。544K 需要 53,526,528 个 token 的空间，双份权重的 SDL304 只有 25,618,980 个。该档只在 NUMA 1 测 No Mono 和 Dedup，各 1 轮、192 个请求。
 
-#### （2）320 Ki / 8 Ki 压力档等待队列组成说明（[`mono_pd_320k_pressure_summary.csv`](../results/mono_pd_320k_pressure_summary.csv) · [`comparisons`](../results/mono_pd_320k_pressure_comparisons.csv)）
+在两套权重也能容纳全部请求的 32K–256K 四档，NUMA 0 上释放权重前后的吞吐变化只有 −0.01% 至 +0.02%。到 256K 时，KV 峰值占各自预算的比例从 81.32% 降至 29.79%。这组对照能确认释放权重增加了可用容量，无法据此拆分 8K/512 的吞吐增幅。
 
-320 Ki 压力档主表已在 [README.md §4.3](../README.md#43-真实单机-1p1d-pd-分离对照320-ki-压力档与-8k512) 给出。此处补充等待队列的两类统计指标：
-- **`d_capacity_waiting_peak`（因 KV 不足排队的峰值请求数）**：`No Mono` 为 0、`Stock M42` 为 **3**（同时触发 **1 次抢占**，KV 峰值 99.9957%）、`SDL304 Dedup` 为 **0**（零抢占，KV 峰值 37.53%）。
-- **`d_waiting_peak`（包含正在等待远端 KV 传输的请求）**：三组依次为 15 / 12 / 37，这部分等待属于远端 KV 尚未拉取就绪（`d_deferred_waiting_peak` 分别为 15 / 12 / 37），并非 KV 容量不足。
+读[8K 配对表](../results/mono_decodebench_comparisons.csv)和[长上下文配对表](../results/mono_decodebench_longctx_comparisons.csv)时要区分客户端与引擎。主报告取引擎的 decode step 窗口吞吐（`server_decode_step_window_output_tokens_s`）和平均耗时（`server_mean_tpot_ms`）。例如 NUMA 0 上 8K/512、C96 的 Dedup，引擎平均 TPOT 是 36.45 ms，客户端为 36.40 ms。
+
+### 1.4 单机 1P1D 的吞吐和排队
+
+单机 1P1D 使用两个 TP4 实例。前 4 张卡固定用 No Mono 做 prefill，后 4 张卡做 decode，通过 Mooncake TCP 传输 `fp8_ds_mla` KV。各轮远端 KV 命中率均为 100%，零传输错误、零失败。
+
+[8K/512 四档并发](../results/mono_pd_8k512_summary.csv)共 24 轮、6,144 个请求。箭头从 Stock M42 指向 Dedup，百分比相对 Stock M42。平均 TPOT 取 decode 引擎值，P99 取客户端逐请求统计，最后一列为客户端输出吞吐（`output_tokens_s`）。
+
+| 并发 | 最大 M | mono 命中率 | 引擎平均 TPOT（ms） | 客户端 P99 TPOT（ms） | 输出吞吐（tok/s） |
+|---:|---:|---:|---:|---:|---:|
+| **C32** | 32 → 32 | 100.0% → 100.0% | 16.99 → 17.00 (+0.0%) | 18.08 → 18.25 (+1.0%) | 1,439.2 → 1,437.2 (−0.1%) |
+| **C48** | 48 → 42 | 98.1% → 100.0% | 20.27 → 19.72 (−2.7%) | 25.67 → 21.57 (−16.0%) | 1,624.9 → 1,647.5 (+1.4%) |
+| **C80** | 80 → 48 | 82.5% → 100.0% | 25.02 → **20.44 (−18.3%)** | 38.95 → **21.66 (−44.4%)** | 1,684.3 → 1,742.3 (+3.4%) |
+| **C96** | 80 → 48 | 81.8% → 100.0% | 25.08 → **20.64 (−17.7%)** | 39.22 → **21.91 (−44.1%)** | 1,700.8 → 1,767.2 (+3.9%) |
+
+单个 prefill 实例供应的请求有限，Dedup 在 C96 时最大也只有 48 行。此时客户端输出吞吐提高 3.9%，P99 TPOT 降幅却达到 44.1%。这里使用客户端实测 P99，是因为引擎的 Prometheus 直方图分桶较粗，Dedup 四档的 P99 估算值都在 24.85 ms。
+
+[320 Ki/8 Ki、C96 压力测试](../README.md#43-真实单机-1p1d-的吞吐和抢占)改用 decode 端生成窗口的吞吐。查看[队列记录](../results/mono_pd_320k_pressure_summary.csv)和[同负载对照](../results/mono_pd_320k_pressure_comparisons.csv)时，需要区分等待远端 KV 的请求和本地 KV 容量不足而排队的请求。表中各项峰值独立统计，发生时间不一定相同。
+
+| decode 配置 | 全部等待请求峰值 | 等远端 KV 的峰值 | 因容量不足排队的峰值 | 抢占次数 | KV 峰值占比 |
+|---|---:|---:|---:|---:|---:|
+| No Mono | 15 | 15 | 0 | 0 | 44.83% |
+| Stock M42 | 12 | 12 | 3 | 1 | 99.9957% |
+| SDL304 Dedup | 37 | 37 | 0 | 0 | 37.53% |
+
+Dedup 的等待峰值最高，却没有请求因为本地 KV 不足而排队。远端 KV 还没传完时，即使本地显存充足，请求也要等。判断容量压力要看因本地 KV 不足排队的请求数和抢占次数。
 
 ---
 
-## 2. 功能门禁与高 M 质量验证明细
+## 2. 从逐位比对到任务准确率
 
-### 2.1 四 Rank 合成功能门禁与去重逐位门禁
+### 2.1 分开验证调度和权重释放
 
-1. **M96 合成功能与路由 Payload 门禁（[`gate-audit-3876.json`](../results/gate-audit-3876.json)）**：
-   - 先将输入切分为 `M ≤ 42` 的小块，用原版合法路径算出参考输出并拼接为真值；在真实 TP4 下覆盖随机路由（`normal`）与全 token 集中命中同一组 6 个专家的极端热点路由（`hot6`，专门压测第 3 个 32-bit 位图 word 与长队列）。
-   - `hot6` 下从设备路由 payload 独立重建的专家位图在 M80 为 `[ffffffff, ffffffff, 0000ffff]`，在 M96 为 `[ffffffff, ffffffff, ffffffff]`。
-   - 归档覆盖 **480 个输出张量**的独立字节比对、**952 份路由 payload** 重建（含 104 份高 M `hot6` 第三 word 校验），以及 **100 次交替 Graph replay** 的 epoch 推进检查（均通过）。
-2. **Decode-only 去重前后逐位等价门禁（[`mono_dedup_bitwise_gate.csv`](../results/mono_dedup_bitwise_gate.csv)）**：
-   - 固定相同 prefill（`96 × 128` tokens，逐位恢复冻结 KV Cache 2.00 GiB）后，对比释放原权重前后的 M42（256 CTA）、M80（256 CTA）与 M96（304 CTA）全部四个 TP rank：全部 12 组（3 档 M × 4 rank）的最终输出 `hidden state` 与 `logits` 均满足 **`max_abs_diff = 0.0`、`KL = 0.0`、top-1 一致率 100%**。
+[实验 3876 的合成测试](../results/gate-audit-3876.json)在四张卡上运行，每卡一个 TP rank。参考侧将输入拆成不超过 42 行的小批，拼接输出，候选侧一次处理完整 batch。除随机路由外，另构造 `hot6`，让所有 token 选同一组 6 个专家，专门检查路由位图的第 3 个 32-bit word 和单个专家收到大量 token 的情况。
 
-### 2.2 高 M 首步 Decode 完整对照与短 Greedy 分叉定位
+每个专家的位图用一位记录一个 token 是否选中了它。两个 32 位 word 只能覆盖前 64 行，第 65–96 行要写进第三个 word。验证时从设备导出的路由记录重建位图，未直接读取 LDS。对于被全部 token 选中的专家，M80 最后一个 word 只有低 16 位为 1，M96 则全部为 1。
 
-固定相同的 `96 × 128-token` prefill，对比 5 组首步 Decode 的词表 logits，以及 L0 / L19 / L39 的 hidden state（[`mono_equal_prefill_first_decode.csv`](../results/mono_equal_prefill_first_decode.csv)）：
+```text
+             tokens 0..31    tokens 32..63   tokens 64..95
+M80            ffffffff        ffffffff        0000ffff
+M96            ffffffff        ffffffff        ffffffff
+```
 
-| 首步 Decode 对照 | 样本行 | 平均 KL | 最大 KL | 平均余弦 | Top-1 一致 | L0 / L19 / L39 相对 L2 |
+审计通过了 480 个输出张量的字节比对、952 份路由记录重建，其中 104 份检查了 `hot6` 的第 3 个 word。交替执行 100 次 Graph replay 后，轮次计数的总增量符合预期。输出在第 50 和第 100 次检查。这里两边用的是同一套 `mono` 算法，可以查出分块、索引和同步改动引入的差异。要知道服务从常规路径切到 `mono` 后结果变了多少，还得比较真实模型的输出。
+
+[权重释放测试](../results/mono_dedup_bitwise_gate.csv)固定 96 条、每条 128 个 token 的 prefill，每次都从同一份 2.00 GiB 快照逐位恢复 KV Cache。在 M42、M80（256 组）和 M96（304 组）下，4 个 rank 共 12 组对照的最终 hidden state 和 logits 都逐位一致。最大绝对误差为 0，平均 KL 散度为 0，top-1 一致率 100%。
+
+### 2.2 首步误差与自由生成的分叉
+
+固定同样的 `96 × 128` 个 prefill token，分别改变 grid、M 和计算路径。只比较首步，保证两边的输入前缀相同。表中每一对参与比较的 logits 记为一个样本，M 仍指单步行数。[首步 decode 记录](../results/mono_equal_prefill_first_decode.csv)中，KL 散度、余弦相似度和 top-1 针对完整词表。最后一列取第 0、19、39 层（L0、L19、L39）hidden state 的平均相对 L2 误差。
+
+| 首步 decode 对照 | 样本行数 | 平均 KL（nat） | 最大 KL（nat） | 平均余弦 | top-1 一致 | L0 / L19 / L39 相对 L2 |
 |---|---:|---:|---:|---:|---:|---:|
-| **`SDL288` M96 vs `SDL304` M96** | 192 | **0.000000** | **0.000000** | **1.000000** | **192/192** | **0 / 0 / 0** |
-| `SDL304` M42 vs M96 | 84 | 0.000065 | 0.002747 | 0.999848 | **84/84** | 0 / 0 / 0.24% |
-| `SDL304` M42 vs M80 | 84 | 0.000448 | 0.012407 | 0.998987 | **84/84** | 0 / 0.93% / 1.47% |
-| `SDL304` M80 vs M96 | 160 | 0.000798 | 0.015218 | 0.999352 | **160/160** | 0 / 1.04% / 1.10% |
-| Stock M96（fallback 至非融合）vs `SDL304` M96（mono） | 192 | 0.027903 | 0.187604 | 0.994446 | 180/192 | 2.15% / 12.31% / 11.52% |
+| **M96，SDL288 与 SDL304** | 192 | **0.000000** | **0.000000** | **1.000000** | **192/192** | **0 / 0 / 0** |
+| SDL304，M42 与 M96 | 84 | 0.000065 | 0.002747 | 0.999848 | **84/84** | 0 / 0 / 0.24% |
+| SDL304，M42 与 M80 | 84 | 0.000448 | 0.012407 | 0.998987 | **84/84** | 0 / 0.93% / 1.47% |
+| SDL304，M80 与 M96 | 160 | 0.000798 | 0.015218 | 0.999352 | **160/160** | 0 / 1.04% / 1.10% |
+| M96，原版 fallback 与 SDL304 | 192 | 0.027903 | 0.187604 | 0.994446 | 180/192 | 2.15% / 12.31% / 11.52% |
 
-从上述对照可以看清误差来源：
-- Grid 从 288 扩到 304 CTA 在 192 对完整词表 logits 和逐层 hidden state 上**逐位一致**；
-- `SDL304` 在 M42 / M80 / M96 之间切换时，首步 top-1 全部 100% 一致，L0 相对 L2 误差为 0，仅在深层因不同 batch 形状的浮点累加顺序出现极小差异（M42 vs M96 `KL = 6.5 × 10⁻⁵`）；
-- 末行 `KL = 0.0279` 是**上游 `mono`（W4A8 / MXFP8 融合路径）与默认非融合 BF16 路径**从 L0 起即存在的跨路径数值差（L0 相对 L2 已达 2.15%），并非 M42→M96 改动引入。在 C96 短 greedy 自由生成（12 题 × 96 tokens，[`mono_greedy_c96_questions.csv`](../results/mono_greedy_c96_questions.csv)）中，按输出位置逐一比对的 top-1 相同比例为 `57 / 1,152 = 4.95%`（12 题中有 7 题在第 2 个 token 即出现首次分叉，中位首次分叉位置为第 2 token，范围第 2–22 token），与该跨路径数值差经自回归逐步放大的现象一致。
+只改变组数时，192 对 logits 的最大差值为 0，三个采样层的相对 L2 也都是 0。SDL304 跨 M 比较时，L0 没有差异，深层已有偏差，但这些样本的首步 top-1 仍然全部相同。
 
-### 2.3 C96 真实模型任务评测（GPQA Diamond 198 题）
+最后一行比较的是常规路径与 `mono`。两条路径的权重表示、激活量化和累加方式都有差异，L0 的相对 L2 已达 2.15%。该对照没有逐项固定这些变量，不能把平均 KL 0.0279 nat 归给某一种量化或本次调度改动。
 
-在 C96 并发（用于触发 `M > 80` 与 `M = 96` 路径）、T=0、关闭 thinking 条件下完整对比 `Stock M42` 与 `SDL304`（[`mono_gpqa_c96_summary.csv`](../results/mono_gpqa_c96_summary.csv) · [`mono_gpqa_c96_flips.csv`](../results/mono_gpqa_c96_flips.csv)）：
+[短序列 greedy 测试](../results/mono_greedy_c96_questions.csv)让两版各自生成 96 个 token。C96 下抽取 12 题，其中 7 题在第 2 个 token 就首次分叉。首次分叉位置的中位数为 2，范围为 2–22。逐位置比较，只有 57/1,152（4.95%）相同。分叉后两边的输入前缀已经不同，这个比例包含后续生成轨迹的差异。
 
-| 路线 | 正确数 / 题数 | 准确率 | 截断 / 空答 | 总 Decode 步数 | M>80 步数 / 304 CTA 命中 | M96 满批步数 |
+### 2.3 GPQA Diamond 的逐题变化
+
+在 C96、温度 0、关闭 thinking 的条件下评测全部 198 题。下表同时列出[任务得分与实际执行步数](../results/mono_gpqa_c96_summary.csv)，确认测试确实覆盖了超过 80 行的路径。
+
+| 版本 | 正确数 / 题数 | 准确率 | 截断 / 空答 | decode 总步数 | M > 80 步数 / 其中用 304 组的步数 | M96 步数 |
 |---|---:|---:|---:|---:|---:|---:|
 | Stock M42（M>42 fallback 至非融合） | 149 / 198 | 75.25% | 7 / 0 | 8,523 | 778 / 0 | 681 |
 | **`SDL304`（M≤96）** | **153 / 198** | **77.27%** | **6 / 0** | 8,535 | **790 / 790** | **664** |
 
-逐题翻转统计：171 题选项完全相同，27 题选项变化，其中 9 题仅 `Stock M42` 答对、13 题仅 `SDL304` 答对（双向翻转合计 22 题）。参照同模型在 T=0 并发 dynamic batching 下的自重跑翻转噪声（参见 [项目 1 质量分析](../../mxfp4-moe-fp8/docs/quality-analysis.md)），未见精度下降。
+[逐题比对](../results/mono_gpqa_c96_flips.csv)显示，171 题选项相同，27 题选项发生变化。其中 9 题只有 Stock M42 答对，13 题只有 SDL304 答对，另 5 题两边都错。答题对错共翻转 22 次，净增 4 题。没有相同配置下重复评测 Stock M42 的记录，无法判断这 4 题是否超出了基线自身的波动。
 
 ---
 
-## 3. K2 / FFN 时延口径对照与 Standalone FFN 消融
+## 3. 单层 FFN 能解释多少服务收益
 
-### 3.1 五套单层口径与三套整步口径对照
+### 3.1 从一次 decode step 到单层 K2
 
-本项目中不同实验报告的 M96 “单层耗时”分布在 493 μs 到 805 μs 之间，“整步耗时”分布在 25.73 ms 到 45.53 ms 之间。**这些差异完全来自测量入口范围、路由局部性与插桩方式，而非 kernel 本身变慢**：
+同样是 C96，要看 GPU 执行了多久，可以从 trace 中取一个纯 decode step。要看请求平均多久收到一个 token，还得看服务端或客户端统计的 TPOT。下面三组测试的输出长度、计时范围和请求调度方式都不同，直接相减无法得到调度开销。
 
-| 单层指标（M96 / 304 CTA） | 测量入口 | 含 Attention? | 路由分布 / `ratio` | 与其他口径差异的原因 |
-|---|---|:---:|---|---|
-| **~493 μs**（单层 K2 均值） | 真实服务 40 层 profile（8K/256，32 步） | 是（完整 K2） | 真实模型路由 | 真实模型专家局部性强，活跃专家数远少于均匀随机合成路由，且无 PMC 多 pass 开销 |
-| **765.04 / 773.07 μs**（正式 / 插桩 K2） | 单层合成 Graph（4 rank 最大中位数） | 是（完整 K2） | 均匀随机（`ratio=0`） | 均匀随机路由让 576 picks 几乎打满 384 个专家，冷权重读量远高于真实服务 |
-| **805.20 μs**（慢 rank 中位 K2） | 单层合成 + `rocprofv3` 五 pass PMC | 是（完整 K2） | 均匀随机（`ratio=0`） | 多 pass 硬件计数器采集与非 Graph dispatch 较正式 Graph 高约 5% |
-| **616.22–633.52 μs**（消融基线） | 单层独立 FFN-only 入口（NUMA 0 / 1） | 否 | 均匀随机（`ratio=0`） | 比完整合成 K2 少 `attention_back`（~101 μs）与对应同步；NUMA 0 约 616 μs、NUMA 1 约 628–634 μs |
-| **621.36 μs**（Standalone FFN） | 单层独立 FFN-only（10 窗 × 50 replay） | 否 | 均匀随机（`ratio=0`） | 同上 FFN-only 入口；高于真实服务完整 K2（493 μs）同样因均匀随机路由拉高冷权重读量 |
-
-对应地，C96 整步时延三套口径的工作范围如下：
-
-| 整步指标（M96 / C96） | 实测值 | 覆盖的工作范围 |
+| 负载与入口 | 实测值 | 计时范围 |
 |---|---:|---|
-| 8K/256 纯 decode step GPU 跨度（[`profile-summary.json`](../results/profile-summary.json)） | **25.73 ms** | 仅 40 层纯 decode GPU kernel 跨度（累计 K1 `4.08 ms` + K2 `19.73 ms` + 外部模块 `1.87 ms`，活跃并集 `25.65 ms`，加 kernel 间空闲间隔 `no_kernel_in_span` `0.08 ms` 合计 `25.73 ms`），不含 host 调度与 prefill |
-| `DecodeBenchConnector` C96 平均 TPOT（8K/512，NUMA 0） | **36.45 ms** | 全栈单步 decode（GPU 步 + host 调度/采样/流式返回），零 chunked prefill 干扰 |
-| Aggregated Serving 8K/1K C96 平均 TPOT（[`metrics.csv`](../results/metrics.csv)） | **45.53 ms** | 全栈 decode + 同卡并发请求穿插的 chunked prefill 停顿 |
+| [8K/256 真实模型 profile](../results/profile-summary.json) | 25.73 ms | 纯 decode step 中首个 GPU kernel 开始至最后一个结束 |
+| [8K/512，DecodeBenchConnector，NUMA 0](../results/mono_decodebench_arm_summary.csv) | 36.45 ms | 引擎统计的平均 TPOT，无 prefill 干扰 |
+| [8K/1K，Aggregated Serving](../results/metrics.csv) | 45.53 ms | 客户端平均 TPOT，同卡还在处理分块 prefill |
 
-### 3.2 Standalone FFN 消融（`FRESH96 → SDL288 → SDL304`）
+[真实模型的执行记录](../results/profile-summary.json)中，每个 rank 都采集了 32 个 M96 step，40 层共观测到 K1、K2 各 `32 × 40 = 1,280` 次，K2 实际启动 304 组。这个检查能区分服务入口选用的 304 组和[基础 runner 默认选用的 288 组](../src/amd/mono/runner.py#L283-L307)。
 
-在同卡合成输入、关闭 `timeline`、10 窗 × 50 次 Graph replay 下，每窗口取四 rank 最大耗时（[`ffn-records.json`](../results/ffn-records.json)，所有同 M 对照输出 SHA-256 逐位一致）：
+按每步 40 层合计，K1 用时 4.08 ms，K2 累计 19.73 ms，其他 kernel 累计 1.87 ms。重叠区间只计一次后，GPU 上有 kernel 运行的时间为 25.65 ms，空闲间隔共 0.08 ms。
 
-| 配置 | M / 实际 Grid | Mean (μs) | Median (μs) | P90 (μs) | 相对前档中位变化 |
+K2 的累计耗时最长。用它的累计时间除以 40，得到单层平均约 493 μs。另几组实验却测到 600–800 μs。要看清差别，先区分真实路由和均匀随机合成路由，再看是否包含 Attention 后半段、是否开启插桩或硬件性能计数器（PMC）。合成 K2 的 `ratio = 0` 是[只读取滑动窗口的注意力配置](../src/amd/mono/attention/back.py#L102-L106)，与专家路由分布无关。
+
+| M96、304 组的单层测试 | 耗时（μs） | 包含的计算与统计方式 |
+|---|---:|---|
+| 真实服务中的 K2 | 约 493 | 含 Attention 后半段，真实路由，按 40 层取均值 |
+| 合成 K2，Graph replay | 765.04 / 773.07 | 正式版 / 时间戳插桩版，取四卡最慢耗时的中位数 |
+| 合成 K2，rocprofv3 | 805.20 | 非 Graph，分 5 次采 PMC，取最慢 rank 的中位数 |
+| 独立 FFN，各轮调优基线 | 616.22–633.52 | 不含约 101 μs 的 Attention 后半段及相应同步，NUMA 0 约 616 μs，NUMA 1 约 628–634 μs |
+| 独立 FFN，固定输入 | 621.36 | 每个窗口做 50 次 Graph replay，取 10 个窗口的中位数 |
+
+非 Graph 下采集 PMC 的耗时比正式版 Graph replay 高约 5%。两者既改变了执行方式，又改变了采集方式，不能把差值全算作采集开销。
+
+合成路由改变了各专家被选中的频率和权重访问量。均匀随机选择 576 次，仍会多次选中同一专家，实际访问的专家数可以少于 384。真实服务的摘要没有逐层活跃专家数，无法从这几组耗时中算出路由分布单独贡献了多少差异。
+
+### 3.2 单层 FFN 的两次配对
+
+为单独比较 down 的分工，用[独立 FFN 入口](../src/amd/mono/layer.py#L1002-L1022)跳过注意力计算。各组实验传入相同的 O-proj partial sum，从第一次 All-Reduce 计到 MoE 的 All-Reduce 结束。[单层 FFN 记录](../results/ffn-records.json)中的 `SERIAL288` 对应 FRESH96，M96 时多领一个任务的组要依次算两遍 down。
+
+测试在同一组四卡上使用相同的合成输入，关闭时间戳。每个窗口做 50 次 Graph replay，先取 4 个 rank 中最慢的耗时，再计算 10 个窗口的均值、中位数和 P90。固定 M 和 rank，各版本输入、权重和输出的摘要一致。
+
+| 版本 | M / 组数 | 均值（μs） | 中位数（μs） | P90（μs） | 相对同 M 上一行的中位耗时变化 |
 |---|---|---:|---:|---:|---:|
-| `FRESH96`（双 slot） | 80 / 256 | 573.94 | 573.70 | 577.10 | — |
-| `SDL288`（双 slot） | 80 / 256 | 573.66 | 572.41 | 577.58 | −0.22%（M80 等价） |
-| `FRESH96`（M>80 单 slot） | 96 / 288 | 695.19 | 694.92 | 697.39 | — |
-| `SDL288`（Int16 路由 + 双 slot） | 96 / 288 | 624.98 | 625.19 | 626.48 | **−10.03%** |
-| **`SDL304`（同源码，304 CTA）** | 96 / 304 | **621.24** | **621.36** | **623.41** | **−0.61%** |
+| `FRESH96`（两个任务槽） | 80 / 256 | 573.94 | 573.70 | 577.10 | — |
+| `SDL288`（两个任务槽） | 80 / 256 | 573.66 | 572.41 | 577.58 | −0.22%（M80 均为两个槽） |
+| `FRESH96`（M > 80 时一个任务槽） | 96 / 288 | 695.19 | 694.92 | 697.39 | — |
+| `SDL288`（Int16 路由 + 两个任务槽） | 96 / 288 | 624.98 | 625.19 | 626.48 | **−10.03%** |
+| **`SDL304`（同源码，304 组）** | 96 / 304 | **621.24** | **621.36** | **623.41** | **−0.61%** |
 
-M96 单层 FFN 中，Int16 紧凑路由腾出第二个 down slot 贡献了绝大部分加速（**−10.03%**）；同源码下仅将 grid 从 288 扩至 304 CTA 在 FFN-only 上再降 **0.61%**（625.19 → 621.36 μs）。端到端 8K/1K C96 服务中，`SDL288`（Job 3873）与 `SDL304`（Job 3877）相对各自同批 `Stock M42` 的吞吐增幅分别为 `+7.10%` 与 `+10.22%`；由于二者分属两次独立配对批次（同批 `Stock M42` 基线分别为 `1,751.80` 与 `1,733.96 tok/s`），该差值不能单独归因于 304 CTA。
+第一组在 M96 下固定 288 个 workgroup。压缩索引并恢复第二个 down 任务槽后，中位耗时降低 10.03%。M80 下两版都用 256 个 workgroup、两个任务槽，中位耗时只差 0.22%。第二组固定 kernel 源码和两个任务槽，只把 M96 的组数从 288 增到 304，中位耗时再降 0.61%。[各版本由不同进程顺序测量](../results/gate-audit-3876.json)，这组小差值也会受运行时波动影响。
 
 ---
 
-## 4. K2 硬件剖析与四类内核优化方向消融
+## 4. K2 的时间花在哪里
 
-为了判断 `SDL304` 在 M96 下是否还有明显的单内核优化空间，在单层合成输入（TP4、`ratio = 0`）上完成了阶段时间戳拆分、编译资源盘点、`rocprofv3` PMC 采集、9,728 CTA 子阶段剖析与四类方向的消融测试。以下探索仅用于硬件归因，**均未合入主线 `SDL304`**。
+### 4.1 先检查插桩开销
 
-### 4.1 K2 内部阶段拆分、编译资源与 `rocprofv3` 硬件计数器
+单层 FFN 的配对结果说明了两项改动各能省多少时间。要进一步找出 K2 里最耗时的部分，还得把 Attention 后半段、FFN 前的残差更新和归一化（FFN seam）、MoE 分开计时。M96 的 LDS 已用满 64 KiB，放不下内置的时间戳数组，诊断版本将各组的时间戳直接写入显存。[按正式版、插桩版、插桩版、正式版的顺序采样](../results/mono_k2_rounds.csv)，每段 40 次，两版各 80 次。K2 总时长比较四卡最慢值的中位数，插桩开销以正式版为分母。
 
-#### （1）K2 内部阶段拆分（304 CTA 全局时间戳插桩）
+[各阶段耗时](../results/mono_k2_stages.csv)取 workgroup 中位数。跨卡等待（图中 peer poll）由负责求和的组测量，记录组内第 0 个线程等待其他卡写入 partial sum 的时间。这段时间已计入所属阶段。不同组并发执行，各列不能相加。
 
-按「正式 → 插桩 → 插桩 → 正式」交错各采 80 次，以四 rank 最大总时长对齐校准（[`mono_k2_stages.csv`](../results/mono_k2_stages.csv) · [`mono_k2_rounds.csv`](../results/mono_k2_rounds.csv)）：
-
-| M / Grid | Attention back (μs) | FFN seam (μs) | MoE inclusive (μs) | Peer poll · Attn / MoE (μs) | 正式 / 插桩 K2 总时长 (μs) | 插桩前后耗时差 |
+| M / 组数 | Attention 后半段（μs） | FFN seam（μs） | MoE 全程（μs） | 跨卡等待，Attention / MoE（μs） | 正式 / 插桩 K2（μs） | 插桩开销 |
 |---|---:|---:|---:|---:|---:|---:|
-| **M64 / 256 CTA** | 73.80 | 47.16 | 418.08 | 9.00 / 41.40 | 614.82 / 608.80 | −0.98% |
-| **M96 / 304 CTA** | 100.76 | 67.68 | **492.40** | 18.64 / 26.72 | 765.04 / 773.07 | +1.05% |
+| **M64 / 256 组** | 73.80 | 47.16 | 418.08 | 9.00 / 41.40 | 614.82 / 608.80 | −0.98% |
+| **M96 / 304 组** | 100.76 | 67.68 | **492.40** | 18.64 / 26.72 | 765.04 / 773.07 | +1.05% |
 
-各阶段列为 CTA 中位数；`peer poll` 是执行 `TP All-Reduce` 的 CTA 内 lane 0 轮询 mailbox 的等待时长（已包含在所属阶段内）；CTA 并发执行，各列不可相加。插桩前后耗时差在 1% 左右，小于正式轮次约 2% 的自身波动，且全部轮次输出与首轮正式版逐元素一致。M64→M96 时 `attention_back`（+36.5%）与 `ffn_seam`（+43.5%）增速快于 MoE（+17.8%），而 `moe_peer_poll` 随 304 CTA 负载均衡从 41.40 降至 26.72 μs。
+两种形状的插桩差异约 1%。以正式版首轮的中位耗时为分母，末轮比首轮低 2.71%（M64）和 2.26%（M96）。各轮输出与首轮正式版逐元素一致。相对 M64，M96 的 Attention 后半段多用 36.5%，FFN seam 多用 43.5%，MoE 多用 17.8%。MoE 的跨卡等待缩短，但行数和组数同时改变，无法仅凭这组结果量化增加组数的作用。
 
-#### （2）全部关键 Specialization 的编译资源
+### 4.2 编译资源和硬件计数器
 
-核对全部已编译产物（[`mono_compiler_resources.csv`](../results/mono_compiler_resources.csv)）：
+[编译记录](../results/mono_compiler_resources.csv)分别统计向量寄存器（VGPR）、标量寄存器（SGPR）和两者的 spill 次数。scratch 为每个 lane 分配的临时空间。理论 occupancy 以每个 CU 最多驻留 32 个 wave 为分母。下表选用默认调度对应的编译产物。
 
-| M / Kernel / Grid | VGPR | SGPR | VGPR / SGPR Spill | Scratch (B/lane) | 实测 LDS (B) | 理论 Occupancy |
+| M、kernel / 组数 | VGPR | SGPR | VGPR / SGPR spill | scratch（B/lane） | LDS（B） | 理论 occupancy |
 |---|---:|---:|---:|---:|---:|---:|
-| M42 · K1 / 256 CTA | 208 | 104 | 0 / 0 | 0 | 50,176 | 25% |
-| M42 · K2 / 256 CTA | 218 | 104 | 0 / 272 | 0 | 64,224 | 25% |
-| M64 · K1 / 256 CTA | 256 | 106 | 2 / 2 | 12 | 45,056 | 25% |
-| M64 · K2 / 256 CTA | 256 | 104 | 8 / 249 | 36 | 65,376 | 25% |
-| M80 · K1 / 256 CTA | 168 | 106 | 0 / 4 | 0 | 49,152 | 25% |
-| M80 · K2 / 256 CTA | 212 | 104 | 0 / 302 | 0 | 64,256 | 25% |
-| M96 · K1 / 256 CTA | 169 | 104 | 0 / 2 | 0 | 53,248 | 25% |
-| **M96 · K2 / 304 CTA** | **213** | **104** | **0** / 335 | **0** | **65,536** | **25%** |
+| M42 · K1 / 256 组 | 208 | 104 | 0 / 0 | 0 | 50,176 | 25% |
+| M42 · K2 / 256 组 | 218 | 104 | 0 / 272 | 0 | 64,224 | 25% |
+| M64 · K1 / 256 组 | 256 | 106 | 2 / 2 | 12 | 45,056 | 25% |
+| M64 · K2 / 256 组 | 256 | 104 | 8 / 249 | 36 | 65,376 | 25% |
+| M80 · K1 / 256 组 | 168 | 106 | 0 / 4 | 0 | 49,152 | 25% |
+| M80 · K2 / 256 组 | 212 | 104 | 0 / 302 | 0 | 64,256 | 25% |
+| M96 · K1 / 256 组 | 169 | 104 | 0 / 2 | 0 | 53,248 | 25% |
+| **M96 · K2 / 304 组** | **213** | **104** | **0** / 335 | **0** | **65,536** | **25%** |
 
-*注：M64 档同时在 K1（2 VGPR spill / 12 B/lane）和 K2（256 CTA 下 8 VGPR spill / 36 B/lane；未默认派发的 304 CTA 编译产物为 11 VGPR spill / 48 B/lane）存在少量 VGPR spill；M80 与 M96 的 K1/K2 均回到 **0 VGPR spill、0 B/lane scratch**，且 M96 K2 实测 LDS 精确等于 65,536 B，与 [机制详解 §2](mechanism-m96-kernel.md#2-64-kib-lds-布局与分阶段复用) 字节模型完全吻合。*
+M64 的 K1 和 K2 都出现 VGPR spill。另编译的 M64、304 组 K2 有 11 次 VGPR spill，scratch 为 48 B/lane，默认不使用。M80 和 M96 的 K1、K2 均无 VGPR spill。M96 K2 的 65,536 B 与[布局推算](mechanism-m96-kernel.md#5-编译结果与第-97-行)一致。
 
-#### （3）`rocprofv3` 硬件利用率（四 rank 合并，[`mono_k2_pmc_summary.csv`](../results/mono_k2_pmc_summary.csv)）
+再看 [rocprofv3 四卡汇总](../results/mono_k2_pmc_summary.csv)和[各 rank 数据](../results/mono_k2_pmc_by_rank.csv)。用 TCC EA 计数器的读写字节估算带宽，包含跨卡 peer 流量。百分比按 MI325X 的 6,000 GB/s 峰值折算，不能直接当成本地 HBM 利用率。VALU/MFMA 表示向量算术指令数与矩阵乘加指令数之比。
 
-有效带宽基于 TCC EA 读写字节估算（后文简称带宽代理 / 流量代理），包含跨卡 peer 流量（[`mono_k2_pmc_by_rank.csv`](../results/mono_k2_pmc_by_rank.csv) 归档了逐 rank 明细）：
-
-| K2 配置 | 慢 rank 中位延迟 (μs) | FETCH / WRITE (KiB) | 估算有效带宽 (GB/s / 峰值) | VALU / MFMA | MFMA 有效算力 (TFLOPS) |
+| K2 配置 | 最慢 rank 中位耗时（μs） | 读 / 写（KiB） | 估算带宽（GB/s）及占峰值比例 | VALU/MFMA | MFMA 算力（TFLOPS） |
 |---|---:|---:|---:|---:|---:|
-| M64 / 256 CTA | 607.86 | 1,219,941 / 35,984 | **2,115.74**（35.26%） | 22.47 | 133.85 |
-| M96 / 304 CTA | 805.20 | 1,546,751 / 50,101 | **2,030.78**（33.85%） | 23.66 | 133.14 |
+| M64 / 256 组 | 607.86 | 1,219,941 / 35,984 | **2,115.74**（35.26%） | 22.47 | 133.85 |
+| M96 / 304 组 | 805.20 | 1,546,751 / 50,101 | **2,030.78**（33.85%） | 23.66 | 133.14 |
 
-### 4.2 M96 MoE 9,728 CTA 子阶段与 K32 热循环反汇编
+### 4.3 最耗时的阶段和组间差异最大的阶段
 
-针对 `VALU/MFMA = 23.66`、335 次 SGPR spill 与 33.85% 带宽利用率，进一步拆分 492 μs MoE 内部子阶段（[`mono_k2_cta_stages.csv`](../results/mono_k2_cta_stages.csv)）：
+M96 的 MoE 中位耗时为 492.40 μs，在三个阶段中最长。对它进一步[分段计时](../results/mono_k2_cta_stages.csv)，共 9,728 个 workgroup 样本。表中的最大值取自全部样本，最后一列则先找出每次 launch 最慢的一组，再对这些最大值取中位数。
 
-| MoE 子阶段（9,728 CTA 样本） | CTA 中位耗时 (μs) | CTA 最大耗时 (μs) | 单次 launch 最慢 CTA 中位数 (μs) | 尾延迟特征 |
+| 阶段 | 中位耗时（μs） | 最大耗时（μs） | 每次最慢一组的中位耗时（μs） |
+|---|---:|---:|---:|
+| routed gate/up | 241.84 | 256.80 | 249.48 |
+| routed down | 138.16 | 194.16 | 189.30 |
+| shared gate/up 和 down | 34.72 | 51.96 | 51.16 |
+| 路由排序和 down 同步 | 19.48 | 44.92 | 40.20 |
+| down 结果合并（单独计时） | 17.40 | 30.76 | 28.84 |
+
+routed gate/up 的中位耗时最长，最大值只比本阶段中位数高 6.2%。routed down 的最大值却比自身中位数高 **40.5%**。这个百分比描述跨轮样本的分布，不能直接换算成整个 K2 可以节省的时间。
+
+另一条线索是 M96 K2 的 335 次 SGPR spill。检查[反汇编](../results/mono_k2_k32_isa.csv)，所列热循环内保存和恢复 SGPR 的指令数均为 0。下面以沿 K 维处理 32 个元素为一块（K32），列出每块平均指令数。VMEM 表示向量访存，`s_waitcnt` 用来等待先前的操作完成。
+
+| K32 所在位置 | VALU | VMEM | MFMA | s_waitcnt | LDS 操作 |
+|---|---:|---:|---:|---:|---:|
+| routed gate/up 热循环 | 41.125 | 1.0 | 2.0 | 1.375 | 0.75 |
+| routed down 算术段 | 18.28–19.56 | 0 | 1.0 | 0.56–0.67 | 0 |
+
+down 在算术段之前预取权重，所以该段的 VMEM 计数为 0。结合上表，接下来分别试验减少权重解码指令、改变激活缩放、调整预取和重新分配 down 任务。
+
+### 4.4 哪些改动值得保留
+
+以下测试都使用单层独立 FFN。M96 有 16 条调优记录，另有两种改变计算精度的方案单独做了数值对照。A1 改动 4-bit 权重布局或解码，A2 将分块激活缩放改为逐 token 缩放并链式调用 FP8 MFMA，B 调整预取或执行顺序，C 改变额外 down tile 的分配时机。图表中的 UG 指 routed gate/up。各候选都与[同一 NUMA 的 SDL304](../results/mono_k2_ablation.csv)配对。
+
+加速百分比按 `(基线耗时 / 候选耗时 − 1) × 100%` 计算，负数表示变慢。它与第 3 节的耗时降幅分母不同。估算总读写量时，将 PMC 的估算带宽乘以同一次 trace 的最慢 rank 中位耗时。同一方案的耗时和指令数均与本轮配对的 SDL304 比较。
+
+| M96 方案 | NUMA | FFN 中位耗时，基线 → 候选（μs） | 加速百分比 | 其他观测 |
 |---|---:|---:|---:|---|
-| **`Routed UG`** | **241.84** | **256.80** | 249.48 | 占比最大，CTA 间较均衡（+6.2%） |
-| **`Routed Down`** | **138.16** | **194.16** | 189.30 | **跨轮路由拖尾达 +40.5%** |
-| `Shared UG + Down` | 34.72 | 51.96 | 51.16 | 两轮 304 CTA 覆盖 |
-| `Route sort + Down barrier` | 19.48 | 44.92 | 40.20 | 含同步等待 |
-| `Down combine`（独立拆分） | 17.40 | 30.76 | 28.84 | — |
+| A1 位重排 + B 推迟 down | 0 | 616.69 → **594.64** | **+3.71%** | VALU/MFMA 降 7.52%，估算读写量降 0.025% |
+| A1 只重排权重位 | 0 | 616.22 → 600.29 | +2.65% | VALU/MFMA 从 24.73 降至 23.56（−4.71%） |
+| B 只推迟 down | 1 | 627.54 → 626.90 | +0.10% | 估算带宽从 2,150 增至 2,332 GB/s |
+| C 在 shared 后再分配 tile | 1 | 633.52 → 643.04 | −1.48% | 结果逐位一致 |
+| C 在首轮 down 后再分配 tile | 1 | 633.52 → 684.80 | −7.49% | 结果逐位一致 |
+| A1 用 `v_perm` 并行解码多个字段（SWAR） | 0 | 616.22 → 626.10 | −1.58% | VALU/MFMA 增加 4.02% |
+| A1 加载时预乘 E8M0 scale，权重存 FP8 | 0 | 616.22 → 729.80 | **−15.56%** | VALU/MFMA 从 24.73 降至 12.51（−49.4%），估算读写量增加 79.5% |
 
-对热循环反汇编（[`mono_k2_k32_isa.csv`](../results/mono_k2_k32_isa.csv)）的结果直接排除了 SGPR spill 嫌疑：
-- **`Routed UG` 热 K32 循环**：每 K32 块包含 `41.125 VALU / 1.0 VMEM / 2.0 MFMA / 1.375 s_waitcnt / 0.75 LDS`。
-- **`Routed Down` 算术区**：VMEM 提前预取，算术区内每 K32 块包含 `18.28–19.56 VALU / 0 VMEM / 1.0 MFMA / 0.56–0.67 s_waitcnt`。
-- **全部 335 次 SGPR spill 均在热循环外**（热循环内 `sgpr_spill_saves = 0`、`sgpr_spill_reloads = 0`），说明它们不是主要性能瓶颈。
+上表七种方案全部通过逐位比对。预乘 scale 后，每条 MFMA 对应的向量算术指令少了近一半，但权重从 4 bit 扩到 8 bit，读写量增加，FFN 反而变慢。两种静态分配也都增加了 FFN 耗时。另两条 FFN seam 对照记录的加速百分比为 −0.15%（NUMA 0）和 −0.06%（NUMA 1）。
 
-### 4.3 四类内核优化方向的消融测试
+另有六组 B 类方案，分别调整预取深度、每轮块数、缓存提示、K 维切分或 down 的执行时机，加速百分比为 −2.93% 至 −0.84%。其中将 K 切成 4 段的结果未逐位对齐。将每轮增至 16 块的版本出现 39 次 VGPR spill，scratch 为 160 B/lane，编译检查后停止测试。
 
-围绕上述热点，设计了四类优化方向并在同 NUMA M96 FFN-only 入口上配对测试（[`mono_k2_ablation.csv`](../results/mono_k2_ablation.csv) · [`mono_k2_a2_quality_gates.csv`](../results/mono_k2_a2_quality_gates.csv)）：
-- **A1（4-bit 权重解码与存储布局）**：测试位重排（`a1-pack`）、`v_perm` SWAR 解码（`a1-perm`），以及在加载期预先将 E8M0 scale 乘进权重并以 FP8 存储（`a1-fold`）。
-- **A2（逐 token FP8 激活与链式 `mfma_fp8`）**：尝试去掉块级 MXFP8 激活缩放以减少解码开销（全链式 `a2-tokenwise` 与仅 UG 链式 `a2-ug-only`）。
-- **B（预取与执行顺序微调）**：测试推迟 down 阶段执行（`b-down-late`）、调整 UG 预取深度/轮数/K-slice/cache 提示等 7 组变体。
-- **C（`Routed Down` 静态额外 tile 重分配）**：尝试让空闲 CTA 在 shared 后（`c-down-after-shared`）或首轮 down 后（`c-down-after-first`）静态再领一块 down 任务，试图缓解 +40.5% 拖尾。
+[A2 的两种变体](../results/mono_k2_a2_quality_gates.csv)都通过了单层 FP32 参考对照。同时改 gate/up 和 down 的版本测了 M42、M64、M80、M96，另一个只改 gate/up 的版本测了 M96。四张卡上的最大相对 L2 误差在 4.58%–4.66% 之间，低于 8% 上限。固定 prefill 后改看 M96 首步的 192 对 logits，两个版本的平均 KL 都超过 0.001 nat，未继续采性能。
 
-主要候选在 M96 FFN 上的实测对比如下（表中总读写流量变化由 CSV 的 `effective_hbm_proxy_GB_per_s × trace_slowest_rank_median_us` 直接复算）：
+| 链式 MFMA 的范围 | NUMA | 平均 KL（nat） | top-1 一致 |
+|---|---:|---:|---:|
+| gate/up 和 down | 0 | 0.2826 | 150/192 |
+| 仅 gate/up | 1 | 0.0345 | 172/192 |
 
-| 候选方案（同 NUMA M96 FFN 对照） | 延迟：SDL304 → 候选 (μs) | 算子加速 | 正确性与 `rocprofv3` 硬件归因 |
-|---|---:|---:|---|
-| **`A1` 位重排 + `B` Down-late（最佳组合）** | 616.69 → **594.64** | **+3.71%** | M42/64/80/96 四 rank **逐位一致**（M64/M80 +3.72% / +4.28%）；`VALU/MFMA −7.52%`，总读写流量代理 −0.025%，PMC trace 四卡最慢 rank 中位耗时降 2.40%（664.72 → 648.80 μs） |
-| `A1` 位重排（单独，`a1-pack`） | 616.22 → 600.29 | +2.65% | 逐位一致；`VALU/MFMA` 24.73 → 23.56（−4.71%） |
-| `B` Down-late（单独，`b-down-late`） | 627.54 → 626.90 | +0.10% | 逐位一致；PMC trace 有效带宽代理 2,150 → 2,332 GB/s |
-| `C` 额外 tile 重分配（`after-shared` / `after-first`） | 633.52 → 643.04 / 684.80 | −1.48% / −7.49% | 逐位一致；跨轮随机路由拖尾无法靠静态二次领单消除 |
-| `A1` `v_perm` SWAR（`a1-perm`） | 616.22 → 626.10 | −1.58% | 逐位一致；`VALU/MFMA +4.02%`，反而不如原生位重排 |
-| `A1` E8M0 预乘权重存 FP8（`a1-fold`） | 616.22 → 729.80 | **−15.56%** | 逐位一致；`VALU/MFMA` 24.73 → **12.51（−49.4%）**，但 4-bit 扩为 FP8 使总读写流量代理激增 **+79.5%**（与[项目 1](../../mxfp4-moe-fp8/README.md)淘汰 `FP8-W8A8` 结论一致） |
-| `A2` 链式 MFMA（`tokenwise` / `ug-only`） | 未过质量门禁 | — | 单层相对 L2 4.58%–4.66%，固定 prefill 首步 KL 达 **0.2826 / 0.0345 nat**（超 0.001 nat 门槛），证明保留 MXFP8 块级激活有精度必要 |
+下图左侧是完整 K2 各阶段的组内计时，右侧只画本节第一张表中通过逐位检查的七种 FFN 方案。图中的 After Shared 和 After Main 分别指在 shared 后和首轮 down 后重新分配任务。
 
-*注：其余 B 类变体中，`b-ug-round16` 因触发 39 VGPR spill（160 B/lane scratch）被编译资源门禁直接拒收；`b-down-stagger`、`b-k-slices4`、`b-ug-ahead1`、`b-ug-ahead3`、`b-ug-round4`、`b-weight-cache` 实测分别慢 0.84%–2.93%（完整 18 行记录见 [`mono_k2_ablation.csv`](../results/mono_k2_ablation.csv)）。*
+![完整 K2 的各阶段耗时和同 NUMA 下单层 M96 FFN 的七组调优对照](../results/fig5_mono_k2_profiling_and_ablation.svg)
 
-![K2 Internal Stage Breakdown and M96 FFN Kernel Optimization Ablation](../results/fig5_mono_k2_profiling_and_ablation.svg)
+位重排配合推迟 down 的组合在 M96 下加速 3.71%，换算成耗时降幅为 3.58%。M64 和 M80 分别加速 3.72% 和 4.28%。M96 的 PMC trace 中，最慢 rank 的中位耗时从 664.72 降至 648.80 μs（−2.40%）。
 
-**归因结论**：在保持现有 64 KiB LDS 布局与四 rank 逐位一致约束的前提下，局部内核调优在单层 M96 FFN 上最高仅加速 **3.71%**，放到端到端服务中收益更小却会增加代码复杂度；剩余主要损耗是 `Routed Down` 跨轮随机路由造成的 CTA 尾延迟（最慢 CTA 194.16 μs 较中位 138.16 μs 高 **40.5%**），需要改成动态任务队列（work stealing）一类的调度改动才能解决，因此上述局部调优未合入主线，线上方案仍采用 `SDL304`。
+实验记录中，M42、M64、M80、M96 四档的全部 4 个 rank 均通过逐位比对。[消融表](../results/mono_k2_ablation.csv)只收录了其中 M64、M80 和 M96 三档。性能收益只在单层 FFN 验证过。维护额外的权重布局还要同步调整加载和解码代码，因此未合入 SDL304。
 
 ---
 
-## 5. 无 GPU 本地核验命令
+## 5. 无 GPU 复算
+
+在仓库根目录执行。第一条 Python 命令核对 8K/1K 逐请求记录和单层 FFN 各窗口耗时，第二条按源码公式计算 LDS、shared 任务数和排布约束。M97 为外推。[绘图脚本](../results/plot_charts.py)另列，复算不需要重画图表。
 
 ```bash
 cd projects/mono-decode-m96
-python3 tools/check-results.py                          # 从逐请求与逐窗口记录重算并断言 8K/1K 与 FFN 全部指标
-python3 tools/inspect-resources.py --rows 42,80,96,97   # 核算各行数下的 LDS、shared 任务数与 placement 约束
-python3 results/plot_charts.py                          # 重新生成全部 5 张 SVG 图表
+python3 tools/check-results.py
+python3 tools/inspect-resources.py --rows 42,64,80,96,97
 ```

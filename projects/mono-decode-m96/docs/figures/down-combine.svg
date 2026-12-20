@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="329" viewBox="0 0 900 329">
+  <title>One down task on one rank: columns 0-15 across all experts</title>
+  <rect width="900" height="329" fill="#ffffff" />
+  <text x="450" y="29" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">One down task on one rank   /   Output columns 0-15</text>
+  <text x="310" y="67" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Weighted routed outputs in LDS</text>
+  <text x="589" y="67" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Shared in LDS</text>
+  <text x="792" y="67" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rank partial sum</text>
+  <text x="310" y="90" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[6M, 16]</text>
+  <text x="589" y="90" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[M, 16]</text>
+  <text x="792" y="90" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[M, 16]</text>
+  <text x="58" y="131" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 0</text>
+  <rect x="115" y="106" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="145" y="131" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 0</text>
+  <rect x="181" y="106" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="211" y="131" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 1</text>
+  <rect x="247" y="106" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="277" y="131" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 2</text>
+  <rect x="313" y="106" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="343" y="131" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 3</text>
+  <rect x="379" y="106" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="409" y="131" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 4</text>
+  <rect x="445" y="106" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="475" y="131" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 5</text>
+  <text x="522" y="132" fill="#183349" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="700">+</text>
+  <rect x="541" y="106" width="96" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="589" y="131" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">16 values</text>
+  <line x1="650" y1="125" x2="687" y2="125" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#183349" points="696,125 687,130 687,120" />
+  <rect x="709" y="106" width="166" height="39" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="792" y="131" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">16 values</text>
+  <text x="58" y="203" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 4</text>
+  <rect x="115" y="178" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="145" y="203" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 0</text>
+  <rect x="181" y="178" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="211" y="203" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 1</text>
+  <rect x="247" y="178" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="277" y="203" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 2</text>
+  <rect x="313" y="178" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="343" y="203" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 3</text>
+  <rect x="379" y="178" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="409" y="203" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 4</text>
+  <rect x="445" y="178" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="475" y="203" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 5</text>
+  <text x="522" y="204" fill="#183349" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="700">+</text>
+  <rect x="541" y="178" width="96" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="589" y="203" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">16 values</text>
+  <line x1="650" y1="197" x2="687" y2="197" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#183349" points="696,197 687,202 687,192" />
+  <rect x="709" y="178" width="166" height="39" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="792" y="203" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">16 values</text>
+  <text x="58" y="275" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token M-1</text>
+  <rect x="115" y="250" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="145" y="275" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 0</text>
+  <rect x="181" y="250" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="211" y="275" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 1</text>
+  <rect x="247" y="250" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="277" y="275" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 2</text>
+  <rect x="313" y="250" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="343" y="275" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 3</text>
+  <rect x="379" y="250" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="409" y="275" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 4</text>
+  <rect x="445" y="250" width="60" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="475" y="275" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 5</text>
+  <text x="522" y="276" fill="#183349" text-anchor="middle" font-size="22" font-family="Arial, Helvetica, sans-serif" font-weight="700">+</text>
+  <rect x="541" y="250" width="96" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="589" y="275" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">16 values</text>
+  <line x1="650" y1="269" x2="687" y2="269" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
+  <polygon fill="#183349" points="696,269 687,274 687,264" />
+  <rect x="709" y="250" width="166" height="39" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="792" y="275" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">16 values</text>
+  <text x="58" y="166" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="58" y="238" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="310" y="166" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="310" y="238" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="589" y="166" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="589" y="238" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="792" y="166" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="792" y="238" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">...</text>
+  <text x="310" y="314" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Add from left to right in top-6 order</text>
+</svg>

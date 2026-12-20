@@ -4,7 +4,6 @@
 
 <a id="moe-quality"></a>
 <a id="moe-performance"></a>
-<a id="mono"></a>
 <a id="rtx6000d"></a>
 
 ## 1. MXFP4 MoE（MI325X + H200）
@@ -16,10 +15,14 @@
   2. **优化 `MXFP4-W4A8 (CK)` 小 M 调度或按 `M` 阈值分段切换**：已实现的 `MXFP4-W4A8 (CK)` 成对解码后端在大 M（`M = 1024`）已追平 Triton（2613.6 vs 2616.5 μs），但小 M（`M = 16/32/64`）仍慢 2.0%–4.3%。后续可针对小 M 优化 CK 的 tile 与访存流水（类似 Humming 按小/大 M 切换不同执行策略），或先评估按 `M` 阈值在小 M 走 Triton、大 M 切 CK。
   3. **交错指令调度与 W13 epilogue 融合激活量化**：大 M 下 `MXFP4-W4A8` 比 `INT4-W4A8 (CK)` 慢约 10%，对应 `VALU/MFMA` 高出 21%（4.58 vs 3.78）；可在 C++/汇编层将 `v_perm_b32` / `v_add_u32` 解码与 MFMA 发射更紧密地穿插以掩盖解码延迟，并在 W13 epilogue（已融合 `swiglu_limit=10`）中进一步融合 W2 所需的动态 FP8 激活量化，省去 W13 到 W2 之间的 BF16 中间写回（对标 Humming 的 SwiGLU + 量化融合）。
 
+<a id="mono"></a>
+
 ## 2. Mono Decode M96（MI325X）
 
-- **单机 1P1D 喂料受限**：单机 1P1D（P/D 各 TP4）中单 P 节点在 8K/512 与 320 Ki 档下无法让 D 端全程满载 M96（320 Ki 档 M>80 步占 16.2%）；多机多 P 喂料与 `DecodeBenchConnector` 下 Stock B 的长上下文退化曲线未测。
-- **M96 之后的扩容与动态调度**：当前 M96 受限于 6 行 tile、两轮 304 CTA 调度与 65,536 B LDS；若要突破 M96 需修改 tile 行数或改三轮调度。此外，M96 K2 的 Routed Down 存在 +40.5% 跨轮尾延迟，静态重分配额外 tile 无法消除，后续可探索动态领单（work stealing）。
+- **单机 1P1D 的负载**受单个 prefill 实例的吞吐限制。两端各用 TP4，8K/512 下 SDL304 Dedup 最大只到 M48。320 Ki/8 Ki、并发 96 时，超过 80 行的步数占 16.2%，没有一步在 padding 前达到 96 行。未测多机多 prefill 实例，也未用 `DecodeBenchConnector` 测原版 Stock M42 的长上下文吞吐。
+- **继续增加行数**时，按 6 行一个 tile 切分，304 个 workgroup 分两轮也做不完全部 shared 任务。除了改 tile 大小或调度轮数，还要重新检查 K1 的任务排布和 LDS 布局。按[当前布局推算](projects/mono-decode-m96/docs/mechanism-m96-kernel.md#5-编译结果与第-97-行)，M97 时两个阶段都会超过每个 CU 的 65,536 B 上限。
+- **单层调优**中，M96 的 routed down 最大耗时比 9,728 个 workgroup 样本的中位数高 40.5%。两种静态重分配都让 FFN 变慢，可继续测试动态分配。重排权重位并推迟 down 的组合尚无端到端对照，消融表也未收录该组合在 M42 的逐位检查记录。
+- **GPQA Diamond** 缺少相同配置下重复评测原版的记录，无法判断[多答对的 4 题](projects/mono-decode-m96/docs/evaluation-and-profiling.md#23-gpqa-diamond-的逐题变化)是否超出基线波动。
 - **下一代架构迁移（gfx950 / MI355X）**：gfx950 具备更大 LDS（160 KiB）与原生 FP4 / scaled MFMA，本项目的 64 KiB LDS 精算与软件 FP4→FP8 解码路径属于 gfx942 架构特化设计，迁移到新架构需重新评估调度与访存瓶颈。
 
 ## 3. RTX 6000D 跨机 PD 分离（32 卡集群，已结项归档）

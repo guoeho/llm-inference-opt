@@ -1,245 +1,245 @@
-# MI325X 上 Persistent Decode Megakernel（mono）：扩展 batch size 上限（M≤42 → M≤96）与显存去重
+# 在 MI325X 上把 mono decode 的单步上限从 42 行扩到 96 行
 
-在 AMD MI325X（gfx942，TP4）上运行 `DeepSeek-V4.1-Flash` 时，vLLM 提供了通算融合的 [**Persistent Decode Megakernel**](docs/mechanism-m96-kernel.md#1-上游原版-mono-的执行结构形状切分与两道瓶颈非本人改动)（`mono`，参数 `--monokernel`）来加速单层 Decode。但原版（`Stock M42`）单步 decode 的 batch size 上限卡在 `M ≤ 42`；同时因为 Prefill 与 `M > 42` 的 fallback 路径仍需读取原始权重，显存中只能同时保留两份权重（`Dual Weights`），把可用 KV Cache 空间压得很小。
+在 4 张 MI325X 上用张量并行（TP4）运行 DeepSeek-V4.1-Flash，vLLM 原版 `mono`（Stock M42）每步最多处理 42 行，超过就 fallback 到常规路径。我调整了 workgroup 的任务分配和片上共享存储（LDS）布局，把单步上限扩到 96 行（SDL304）。对只做 decode 的实例，我还在启动时检查并释放常规路径独占的权重和 scale（SDL304 Dedup），每卡释放 **93.23 GiB**。
 
-本项目先将 `mono` 的 batch size 上限扩展至 **M≤96**（最终版 `SDL304`），再在 PD 分离式部署（Disaggregated Serving）的 Decode-only 节点上释放 **93.23 GiB/卡**原始权重（`SDL304 Dedup`）。核心结果如下：
+- **Aggregated Serving** 同时处理 prefill 和 decode。输入 8K、输出 512、并发 48 时，SDL304 的输出吞吐比原版高 **17.98%**，每个输出 token 的中位耗时（TPOT）降低 **19.49%**。8K/1K、并发 96 时输出吞吐提高 **10.22%**。
+- **只测 decode** 时，固定 8K/512，在 NUMA 0 上同组配对。并发 48、80、96 三档中，Dedup 的输出吞吐比原版高 **18.1%–34.2%**。每卡可用 KV Cache 达 **145.31 GiB**，是保留两套权重时的 **2.73 倍**。
+- **单机 1P1D** 用两个 TP4 实例分别做 prefill 和 decode。320 Ki/8 Ki、并发 96 时，Dedup 零抢占，decode 吞吐比原版高 **17.5%**，比关闭 `mono` 高 **23.0%**。
+- **固定 prefill 和行数**时，释放权重前后的最终 hidden state 和 logits 逐位一致。M96 下比较原版 fallback 和 SDL304，首步 top-1 有 180/192 行一致。GPQA Diamond 共 198 题，原版答对 149 题（75.25%），SDL304 答对 153 题（77.27%）。
 
-> **专题文档**：[mono 机制与 M≤96 扩展详解](docs/mechanism-m96-kernel.md)（含上游背景与本人改动） · [完整实测与底层剖析](docs/evaluation-and-profiling.md)
+上游 `mono` 把每层 decode 的主要计算和两次跨卡求和放进两个常驻 kernel。图中 C 是请求并发数，M 是 Graph padding 后交给 kernel 的行数。SDL304 中的 304 指 `M > 80` 时第二个 kernel 在每张卡上启动的 workgroup 数（图中写作 CTA）。Dual Weights 表示 SDL304 保留两套权重，No Mono（A）表示关闭 `mono`。
 
-- **扩展 batch size 上限至 M≤96（Aggregated Serving，4×MI325X TP4）**：通过重构 LDS 布局与两轮调度得到 `SDL304`；相对 `Stock M42`，8K/512 C48 输出吞吐提升 **17.98%**（中位 TPOT **−19.49%**），8K/1K C96 输出吞吐提升 **10.22%**。
-- **去掉双份权重（Disaggregated Serving，Decode-only）**：释放 93.23 GiB/卡原始权重后，可用 KV Cache 增至 **145.31 GiB/卡**（比默认非融合 `No Mono` 多 **18.6%**，是 `Dual Weights` 的 **2.73×**）；Decode-only 测试下输出吞吐相对 `Stock M42` 提升 **18.1% – 34.2%**，544K 长上下文下输出吞吐相对 `No Mono` 提升 **26.8%**（TPOT **−30.0%**）；真实单机 1P1D（320 Ki 压力档）零抢占，Decode throughput 较 `Stock M42` / `No Mono` 分别提升 **17.5% / 23.0%**。
-- **精度验证**：`SDL304 Dedup` 释放原始权重前后，最终输出的 `hidden state` 与 `logits` 完全**逐位一致**（`KL = 0`）；在 GPQA Diamond（198 题，触发 `M = 96` 路径）评测中，`SDL304` 正确率为 **77.27%**（153/198），相比 `Stock M42`（75.25%，149/198）未见精度下降。
-- **进一步 kernel 优化分析**：对 M96 的 K2 做硬件 profiling 与四类局部优化消融后确认，K2 已无 VGPR spill，剩余主要耗时来自 MoE 随机路由造成的 CTA 负载不均；在不改为动态任务调度的前提下，各类局部 kernel 调优在单层 M96 FFN 上最高仅加速 **3.71%**，放到端到端服务中收益更小却会增加代码复杂度，因此未合入主线，最终方案仍采用 `SDL304`。
+左图取 TP rank 0 的模型与非 Torch 显存、KV 预算和 1P1D 的 decode 端（D）指标。右图用 DecodeBenchConnector 模拟 KV 已就绪，排除 prefill。柱顶与原版在 NUMA 0 配对，柱底的 `vs A` 与 No Mono 在 NUMA 1 配对。304 组的使用比例只统计 `M > 80` 的 step。
 
-![Mono Decode-Only Weight Deduplication and Pure Decode Throughput](results/fig3_mono_dedup_and_decode_only.svg)
+![权重占用、KV 容量、单机 1P1D 压力测试与只测 decode 时的输出吞吐](results/fig3_mono_dedup_and_decode_only.svg)
 
-*图注：左图展示同镜像 TP4 下的单卡显存、可用 KV Cache 预算及 1P1D 320 Ki 压力结果；其中 `No Mono` 为关闭 `mono` 的默认非融合路径，`Dual Weights` 为保留双份权重的 `SDL304`，`Dedup` 为 Decode-only 释放原权重版。右图展示排除 Prefill 吞吐瓶颈后的 Decode-only 输出吞吐（同 NUMA 0，`Stock M42` 为原版 M≤42 实现）。*
+[机制详解](docs/mechanism-m96-kernel.md)从一层的执行顺序推导出 42 行上限，再逐项核算 96 行所需的资源。[实测分析](docs/evaluation-and-profiling.md)分别验证调度、释放权重和单层调优的效果。
 
 ---
 
-## 1. 背景与问题定位：为什么用 Megakernel，又为什么卡在 M≤42
+## 1. 并发从 42 增到 48，为什么输出吞吐反而下降
 
-### 1.1 默认非融合路径（`No Mono`）vs Persistent Decode Megakernel（`mono`）
+在同一组四卡上，输入 8192、输出 512 个 token，原版从 C42 增加到 C48 时，输出吞吐由 1,096.65 降到 951.82 tok/s。查看[每步执行记录的汇总](results/mono_threshold_summary.csv)，C42 的 6,999 步全部运行 `mono`。C48 的 6,946 步中只有 91 步运行 `mono`，其余 **98.7%** 都 fallback 到常规路径。
 
-在 `DeepSeek-V4.1-Flash`（40 层 MoE，每层 384 路由专家、top-6 路由）的 TP4 解码阶段，关闭 `mono` 的默认非融合路径（`No Mono`）在每一层都要依次 launch 数十个独立 kernel（RMSNorm、QKV、Attention、O-proj、Router、Shared/Routed MoE 等）并穿插两次独立 RCCL `All-Reduce`。并发不高时，kernel launch 开销、中间激活反复写回 HBM，以及单独执行通信同步，占据了大量耗时。
+### 1.1 上游已经融合了哪些计算
 
-`mono` 把单个 decoder layer 的 Attention、MoE 计算和两次跨卡 `TP All-Reduce` 融进 **2 个常驻 GPU 的 persistent kernel（K1 / K2）**：原版固定启动 256 个 CTA 常驻在 MI325X 的 304 个 CU 上（本项目在 `M > 80` 时将 K2 扩至 304 个 CTA），通过片上 LDS 传递中间数据，并在 K2 内通过 GPU peer memory 直接完成 `TP All-Reduce`（完整 `K1/K2` 划分与 MoE 并行数据流见 [mechanism-m96-kernel.md §1.1](docs/mechanism-m96-kernel.md#11-k1--k2-划分与-moe-并行数据流)）：
+一次 decode step 中，调度器把一批请求交给模型。普通 decode 不做投机解码，每个参与本步的请求贡献一个 token，占一行。用 Graph replay 时，框架还会把行数补到已捕获的形状。比如这次[并发扫描](results/mono_threshold_summary.csv)中，C80 最多有 80 个真实 token，M 却能达到 84。**原版的 42 行限制检查的是 M**，服务仍然可以同时接收更多请求。
+
+每一步都要经过 40 层。常规路径分多个 kernel 完成每层的 Attention 和 MoE，O-proj 和专家的 down 投影各要做一次 All-Reduce，把四张卡的 partial sum 逐元素相加。小 batch 下，单个 kernel 能分给 GPU 的工作有限，算子之间还要传递中间结果、等待通信。
+
+上游 vLLM 的 `--monokernel` 选项启用 [persistent decode megakernel（mono）](docs/mechanism-m96-kernel.md#11-一层里的工作怎样分给两个-kernel)。K1 准备 Query 和 KV，K2 完成注意力、前馈网络（FFN）和两次 All-Reduce。每次 launch 内，同一批 workgroup 接连执行多个任务，各卡直接把 partial sum 写入对端显存。需要筛选历史 KV 的层还会在两次 launch 之间运行外部模块。
+
+只测 decode、8K/512、C42 时，原版和扩展版都不会因行数过多而 fallback。NUMA 1 上，Dedup 相对 No Mono 的输出吞吐从 1,307.6 提高到 1,871.9 tok/s（+43.1%），引擎平均 TPOT 从 31.6 降到 22.0 ms。在 NUMA 0 上与原版比较，Dedup 的吞吐只高 0.26%。前一组比较整套部署与常规路径，后一组检查扩展并释放权重后，小 batch 的吞吐是否受影响。
+
+### 1.2 第 43 行需要多出 36 个任务
+
+每个 token 都经过 1 个 shared expert，还会从 384 个 routed expert 中选出 6 个。TP4 把各专家的中间维从 2304 切到每卡 576。shared expert 的 gate/up 在每张卡上各计算 `[M, 5120] × [576, 5120]ᵀ → [M, 576]`。
+
+上游把 gate 和 up 中对应的 6 行、16 列交给同一个 workgroup，算作一个 shared 任务。每 6 行分出 `576 / 16 = 36` 个任务。最后一组即使只有一行，也要覆盖全部 576 列。原版一次启动 256 组，每组最多做一个 shared 任务。
 
 ```text
-Default Non-Fused TP4 (No Mono):
-  [Norm] -> [QKV] -> [Attn] -> [O-proj] -> [RCCL AllReduce] -> [Norm] -> [Router/TopK] -> [Shared+Routed MoE] -> [RCCL AllReduce]
-   (dozens of kernel launches/layer, repeated HBM activation round-trips, separate RCCL sync)
-
-Persistent Decode Megakernel (mono, 256 resident CTAs; K2 -> 304 for M>80):
-  [K1: Attention front] ---> [K2: Attention back + Peer AllReduce + Shared/Routed MoE + Peer AllReduce]
-   (2 persistent launches/layer, on-chip LDS reuse, in-kernel peer AllReduce -> +43.1% output tok/s at C42)
+M42      7 x 36 = 252 tasks     256 available       4 unused
+M43      8 x 36 = 288 tasks     256 available      32 short
 ```
 
-在 C42 的 Decode-only 测试中（M=42 不触发 fallback，且后文去重几乎没有计算开销，计算路径等同原版 `mono`），只靠这套融合执行就能让输出吞吐相对同 NUMA 1 的 `No Mono` 提升 **43.1%**（1,307.6 → 1,871.9 tok/s，TPOT 从 31.6 ms 降至 22.0 ms，见 [§4.2](#42-decode-only-吞吐与长上下文扩展decodebenchconnector)）。
+这就解释了 C48 的结果。M43 到 M48 都需要 288 个任务，原版只能在 M 降到 42 及以下时重新使用 `mono`。返回常规路径后，请求仍然正常生成，变化的是每一步执行的 kernel。
 
-### 1.2 原版 `mono` 的两个问题与硬件根因
+### 1.3 fallback 为什么还会占用显存
 
-下文 `M` 指单个 decode step 经过 Graph padding 之后的 batch size，`C` 指请求并发数。原版 `mono`（`Stock M42`）在 MI325X 上难以覆盖高并发、长上下文服务，存在两个相互关联的问题：
-
-1. **batch size 上限卡在 M≤42（超过即 fallback 到默认非融合路径）**：根因在于 **shared expert 的单轮任务数超过了原版 256 CTA 的容量**。TP4 下每卡 shared expert 的 `gate_proj` / `up_proj` 矩阵乘为 **`[M, 5120] × [576, 5120]^T → [M, 576]`**（`576 = 2304 / 4` 为每卡输出通道维 `N`，输入维 `K = 5120`）。`mono` 将输出矩阵按 `M` 维每 **6 个 token** 切一块、`N` 维每 **16 个输出通道**切一个任务（每个任务内部完整遍历 `K = 5120`，共 `576 / 16 = 36` 个任务），原版要求单轮内每个 CTA 最多跑 1 个任务：
-
-   ```text
-   shared_units(M) = 36 * ceil(M / 6)
-   M42: 36 *  7 = 252 <= 256 CTA           (stock 1-pass ceiling)
-   M43: 36 *  8 = 288 >  256 CTA           (overflows 1 pass -> fallback to No Mono)
-   M80: 36 * 14 = 504 <= 2 * 256 = 512 CTA (2 passes on 256 CTA)
-   M96: 36 * 16 = 576 <= 2 * 304 = 608 CTA (2 passes on 304 CTA)
-   ```
-
-   只要并发跨过 42（哪怕到 C48），98.7% 的 decode step 就会 fallback 到默认非融合路径，输出吞吐不升反降。
-
-2. **显存中只能保留双份权重（`Dual Weights`），大幅压缩可用 KV Cache 空间**：MI325X（gfx942）没有原生 FP4 矩阵指令，加载模型时 `mono` 必须把权重重排并转出一份适配 gfx942 FP8 矩阵指令的**专用权重**（具体布局与原因见 [mechanism-m96-kernel.md §1.2](docs/mechanism-m96-kernel.md#12-原版的两道瓶颈为什么卡在-m--42又为什么保留双份权重)）。这份专用权重只给 `mono` 的 Decode 路径使用；而 **Prefill 阶段**，以及 Decode 在 **`M > 42` 时 fallback 到默认非融合路径**，都还要读取**原始权重**。因此两种部署都释放不了原始权重：Aggregated Serving 要处理 Prefill，而 Disaggregated Serving 的 Decode-only 节点在 `Stock M42` 下仍会因 `M > 42` 触发 fallback。结果每卡模型常驻 **165.81 GiB**，可用 KV Cache 从 `No Mono` 的 122.51 GiB 降到 **53.24 GiB**。
+MI325X 没有原生 FP4 矩阵指令。上游 `mono` 在加载时为 Attention 和 shared expert 准备 FP8 权重，为 routed expert 去掉 padding 并重排 MXFP4 权重。常规路径仍使用原来的权重。只要实例还会跑 prefill，或者 decode 需要 fallback，两套权重就都得保留。
 
 ```text
-Runtime Dispatch & Weight Dependency (TP4):
-
-  Prefill step ---------------------------------------> [No Mono (non-fused)]   <-- Original Weights
-                                                                 ^
-  Decode step (Stock M42):                                       |
-    |-- M >  42 (fallback) --------------------------------------+
-    +-- M <= 42 --------------------------------------> [mono K1/K2 (256 CTA)]  <-- Mono Weights
-
-  Decode step (SDL304 Dedup, Disaggregated Decode-only, max_num_seqs <= 96):
-    |-- No Prefill on this node
-    +-- M <= 96 (100% hit, 0 fallback) ---------------> [mono K1/K2 (256/304)]  <-- Mono Weights only
-                                                        (Original Weights unused -> free 93.23 GiB/GPU)
+prefill ------------------+
+                          +--> conventional path --> original weights
+decode outside mono ------+
+decode admitted by mono -----> K1 + K2 ------------> mono weights
 ```
 
-因此本项目分两步解决这两个问题：先在第 2–3 节把 `mono` 支持的 batch size 上限扩展至 **M≤96**（`SDL304`），让常见并发下的 Decode 不再触发 fallback；再在第 4 节利用 `M ≤ 96` 下不再触发 fallback 的条件，在 Disaggregated Serving 的 Decode-only 节点上释放原始权重，腾出更多可用 KV Cache 空间。
+扩到 M96 可以先解决并发增加时的 fallback。要进一步释放原始权重，还得让 prefill 在别的实例上运行。下面分别验证这两项改动。
 
 ---
 
-## 2. 核心设计：在 64 KiB LDS 与 304 CU 内扩到 M96
+## 2. 在 64 KiB LDS 内处理 96 行
 
-为在 gfx942（512 threads / 8 waves、6 行 tile）下将 `mono` 支持的 batch size 上限无损扩到 `M ≤ 96`，核心改动围绕四个限制条件展开（逐字节布局表、ASCII 内存生命周期图与同步协议见 [docs/mechanism-m96-kernel.md](docs/mechanism-m96-kernel.md)）：
+MI325X（gfx942）有 304 个 CU，每个 CU 有 64 KiB 片上共享存储（LDS）。一个 workgroup 有 512 个线程，即 8 个 wavefront。K2 每组占用超过一半的 LDS，组间还会自旋等待数据，所以要让所有组都能同时驻留。直接把 M96 所需的 576 个任务各分给一组，超出了这张卡的驻留容量。
 
-1. **64 KiB LDS 精确布局与无损 BF16 压缩**：残差暂存 `rl`（K2 Seam）与 shared-down 暂存 `sdl`（MoE）在写回前已完成 `bf16_round`，因此在 `M > 48` 时把二者从原版 FP32 改成 BF16 存放；同时在 `M > 64` 时裁去 UG reduction 中无用的 10 列，将 `red` 砍半至 8,192 B（有效 6 列仍保持 FP32 累加，逐位等价）。重构后，M96 的 K2 Seam 与 MoE Stage 均精确占满 **65,536 B**。
-2. **紧凑路由表，并借用 `red` 放 3 个 word 的位图**：M65–96 将专家 token 位图扩为 3 个 32-bit word，把仅在 `load_route` 阶段用到的位图与 `expert_slots` 临时放入空闲的 `red` 缓冲（阶段末过 CTA barrier 后归还）；同时删去后续阶段不会读取的 `pick→slot` 表，将四个小范围索引表压为每 word 两个 Int16（最大索引 ≤ 576，远低于 32,767），把 `tab` 压到 **9,808 B**，为 M96 腾出第二个 down task slot 所需的全部 LDS。
-3. **抑制 VGPR spill 与两轮 304 CTA 调度**：shared 阶段用两次显式调用替代动态循环，seam 阶段在 `M > 64` 时通过 `slice_rounds_fresh` / `fresh(tid)` 限制 LLVM 地址 CSE 生命周期，使 M96 K2 稳定在 **213 VGPR、0 VGPR spill**。
-4. **K1 / K2 Grid 隔离与同步缓冲扩展**：如果盲目扩大 persistent kernel 的 grid，负责消费的 CTA 可能先占满全部 CU，导致负责生产的 CTA 无法启动而引发死锁；且 K1 的任务分工绑定 256 CTA。改动严格固定 `K1 = 256 CTA`，仅在 `M > 80` 时将 K2/FFN 扩至 `304 CTA`（启动前强制校验 GPU ≥ 304 CU），并同步扩展 host runner、graph scratch 与跨 rank 奇偶交替 epoch 缓冲。
+### 2.1 将 shared 任务分两轮计算
 
-方案从原版演进至 `SDL304` 的四个版本对照如下（单层合成 M96 FFN 消融与端到端配对明细见 [evaluation-and-profiling.md §1.1 & §3.2](docs/evaluation-and-profiling.md#32-standalone-ffn-消融fresh96--sdl288--sdl304)）：
+让同一个 workgroup 做完第一个任务，再检查有没有第二个。M48 只需 32 组各多做一个任务，M80 的 504 个任务也能用 256 组算完。M96 需要 576 个任务，两轮至少要 `576 / 2 = 288` 组。
 
-| 版本 | 核心改动 | K1 / 高 M K2 Grid | 单层合成 M96 FFN 中位耗时 |
-|---|---|---|---:|
-| `Stock M42`（原版） | 准入 `M ≤ 42`，超过即 fallback 到 `No Mono` | 256 / 256 | —（不原生支持 M96） |
-| `FRESH96` | 3-word 位图、裁剪 `red`、两轮显式 shared、`fresh(tid)` 防 spill；`M > 80` 退化为单 down slot | 256 / 288 | 694.9 μs |
-| `SDL288` | 引入 `M > 80` Int16 紧凑路由 + 借 `red` 放 `expert_slots`，恢复双 down slot | 256 / 288 | **625.2 μs**（较 `FRESH96` **−10.03%**） |
-| **`SDL304`（最终版）** | 内核源码与 `SDL288` 完全一致，仅在 caller 中对 `M > 80` 派发 304 CTA | 256 / **304** | **621.4 μs**（FFN-only 同源码 **−0.61%**） |
+最终版保留 K1 的 256 组，K2 和单独运行 FFN 的入口按 M 选组数。**从 M81 起改用 304 组**。这时 shared 仍然只有 504 个任务，先超过限制的是 FFN 之前的残差更新和归一化等计算。它们需要 [322 个任务，超过了 256 组时当前实现允许的 320 个](docs/mechanism-m96-kernel.md#21-先确定哪些任务可以绕回第-0-组)。增加的组还能分担后面的 down 投影。
 
-![M96 LDS Exact Ceiling and Standalone FFN Ablation](results/fig1_mono_m96_lds_and_ffn.svg)
+两次调用在代码中分开写，等第一轮用完权重再加载第二轮的权重。超过 64 行时，每批预取都重新计算读残差的地址，减少长期占用的向量寄存器（VGPR）。M96 的 K2 编译后使用 213 个 VGPR，VGPR spill 为 0。M64 仍有少量 spill，K1 为 2 次，K2 为 8 次。M80 和 M96 的两个 kernel 均为 0。
 
-**为什么上限停在 M96（区分硬件限制与实现约束）**：在当前 `512 threads / 6 行 tile / 两轮调度` 下，推到 M97 时 K2 Seam（65,920 B）与 MoE（66,048 B）双双超出 gfx942 **64 KiB LDS 硬件限制**，shared 任务数（612）也超出 MI325X **304 CU 两轮 608 的物理容量**；同时触及 K1 固定 256 CTA 的**软件 placement 约束**（`160 + 2M ≤ 352`）。继续提高 `M` 上限需要改 tile 行数或改用三轮调度；此外中间档 M64 在 K1/K2 存在轻量 VGPR spill（2 / 8 次），M80 与 M96 均归零（后续方向见 [ROADMAP.md](../../ROADMAP.md#mono)）。
+### 2.2 给 down 留出第二个任务槽
+
+down 将每卡 576 维的中间结果投影回 5120 维。每 16 列一个任务，一共 320 个任务。用 288 组时，有 32 组要各做两个任务。增加到 304 组，仍有 16 组要做两个。
+
+如果 LDS 里只够存一个任务的结果，这些组就得先算完一份，再遍历一次活跃专家。留出两个位置（下称任务槽），就能在读入一份中间激活后，接连计算两组不同的输出列。每组的 LDS 都按最多两个任务分配。
+
+K2 的各阶段分时复用同一块 LDS。FFN 前的残差更新和归一化（FFN seam）、MoE 都要各自放进 64 KiB。随着 M 增大，有三处需要换布局。
+
+- **从 49 行起**，用 BF16 暂存新残差和 shared down 结果。上游写入前已舍入到 BF16，换容器不改变数值。建路由表用的位图也从这时起[和 gate/up 的 reduction 共用一块空间](docs/mechanism-m96-kernel.md#41-建表和-reduction-如何共用一块-lds)。
+- **从 65 行起**，每个专家的 token 位图扩到 3 个 32-bit word。gate/up 的 reduction 只保存 16 列中有效的 6 列，仍用 FP32 累加。与其他阶段共用的缓冲区由 16,384 B 减到 8,192 B。
+- **从 81 行起**，把 4 张索引表改存 Int16，最大索引值为 576。再移走建表时临时用的专家索引，删掉后续不读的映射，M96 的路由表就能缩到 9,808 B，刚好能保留两个 down 任务槽。
+
+下表在同一组四卡上单独测 M96 FFN，合成输入相同，关闭内置时间戳。每个窗口做 50 次 Graph replay，取四卡最慢值，再取 10 个窗口的中位数。同一行数下各版本输出逐位一致。FRESH96 和 SDL288 是两个对照版本。先固定组数，改路由表和任务槽数，再固定 kernel 源码，只改组数。
+
+| 版本 | M > 80 时的分工 | 单层 M96 FFN 中位耗时 | 相对上一行的耗时变化 |
+|---|---|---:|---:|
+| Stock M42 | 原版仅支持 M ≤ 42 | 不支持 | — |
+| FRESH96 | 288 组，一个 down 任务槽 | 694.9 μs | — |
+| SDL288 | 288 组，Int16 索引和两个任务槽 | 625.2 μs | −10.03% |
+| **SDL304** | 沿用 SDL288 的 kernel，改为 304 组 | **621.4 μs** | **−0.61%** |
+
+单层耗时的降幅主要来自压缩路由表并恢复第二个任务槽。下图右下角的 `+3.1 pp` 是两次独立服务实验相对各自原版的吞吐增幅之差，不能据此估算增加 16 个 workgroup 的端到端收益。[逐轮配对](docs/evaluation-and-profiling.md#11-同一批次内比较服务吞吐)和[单层消融](docs/evaluation-and-profiling.md#32-单层-ffn-的两次配对)分开列出。
+
+左图标注了源码字段。`red` 暂存 partial sum，`rl`、`fl`、`pl` 依次存残差、投影权重和 Attention 输出。MoE 的 `tab` 为路由表，`stage` 为各阶段共用的工作区，`pair` 用于量化和合并，`tls` 为时间戳占位。[逐字节布局](docs/mechanism-m96-kernel.md#42-四张索引表中最大的数是多少)给出各字段的起点。
+
+![M96 下两个阶段各占 64 KiB，右图对照任务槽数量和 workgroup 数对单层 FFN 耗时的影响](results/fig1_mono_m96_lds_and_ffn.svg)
+
+M97 在当前布局下需要 65,920 B 的 FFN seam 和 66,048 B 的 MoE 空间，分别超过 65,536 B 的硬件上限。shared 的 612 个任务超过两轮的 608 个位置，K1 的残差更新、归一化和系数计算共需 354 个任务，也超过当前允许的 352 个。后两项取决于调度设计，详见[第 97 行的推算](docs/mechanism-m96-kernel.md#5-编译结果与第-97-行)。
 
 ---
 
-## 3. Aggregated Serving 实测：避免 M>42 fallback，但受限于双份权重
+## 3. Aggregated Serving 中的 fallback 和吞吐
 
-> **实验环境**：4× / 8×MI325X（gfx942，每卡 304 CU），TP4，vLLM `0.32.1rc1.dev117+gdf3bd094a` ROCm nightly，全部对照同镜像、同卡组、同 NUMA 配对；公共测量口径见 [docs/methodology.md](../../docs/methodology.md)。
+实验使用 vLLM `0.32.1rc1.dev117+gdf3bd094a` ROCm nightly，同一镜像、同卡组、同 NUMA 配对。每个实例使用 4 张 MI325X，双实例测试共用 8 张。公共口径见[测量方法](../../docs/methodology.md)。下文长度按 token 计，K 和 Ki 都表示 1024。
 
-首先在同一组四卡上做 **8K/512 并发阈值扫描（C42–C96）**，交叉对比 `Stock M42` 与 `SDL304`（输入 8,192 / 输出 512，C42/C48/C80 各 3 轮正式、**C96 为 2 轮正式**，零失败；完整明细见 [mono_threshold_summary.csv](results/mono_threshold_summary.csv)）：
+先固定输入 8K、输出 512。C42、C48、C80 各测 3 轮，C96 测 2 轮，零失败。表中箭头从 Stock M42 指向 SDL304，涨跌均以原版为分母。命中率是运行 `mono` 的步数占全部 decode step 的比例。
 
-| 并发 | `SDL304` 实际 M（均值 / 最大） | Mono 命中率（`Stock M42` → `SDL304`） | `SDL304` 304 CTA 步数 | 中位 TPOT（ms） | 输出吞吐（tok/s） |
+| 并发 | SDL304 的 M（均值 / 最大） | mono 命中率 | SDL304 用 304 组的步数 | 中位 TPOT（ms） | 输出吞吐（tok/s） |
 |---:|---:|---:|---:|---:|---:|
 | **C42** | 41.75 / 42 | 100.0% → **100.0%** | 0 | 31.65 → 31.61 (**−0.12%**) | 1,096.65 → 1,102.65 (**+0.55%**) |
 | **C48** | 47.67 / 48 | 1.31% → **100.0%** | 0 | 45.73 → **36.82 (−19.49%)** | 951.82 → **1,122.98 (+17.98%)** |
 | **C80** | 83.02 / 84 | 1.27% → **100.0%** | **6,646** | 71.73 → **62.66 (−12.64%)** | 1,045.64 → **1,172.54 (+12.14%)** |
 | **C96** | 94.72 / 96 | 1.36% → **100.0%** | **4,692** | 79.11 → **72.05 (−8.93%)** | 1,145.60 → **1,243.07 (+8.51%)** |
 
-跨过 M42 到 C48 时，`Stock M42` 有 98.7% 的 decode step 会 fallback 到默认非融合路径，输出吞吐从 1,096.65 跌至 951.82 tok/s；`SDL304` 在 C42 保持无性能下降，在 C48 取得最大单档收益（**+17.98%**），C80 / C96 全部命中 304 CTA 并维持 **+12.14% / +8.51%** 领先（C96 均值 TPOT 由 73.85 降至 67.01 ms，−9.26%）。
+C48 的吞吐增幅最大。这一档仍然用 256 组，让 shared 任务分两轮执行后，全部 step 都能运行 `mono`。C80 和 C96 中所有超过 80 行的 step 都用了 304 组。C96 的平均 TPOT 也从 73.85 降到 67.01 ms（−9.26%）。
 
-进一步在长输出高并发 **8K/1K、C96**（1 轮预热 192 请求 + 3 轮正式 1,152 请求零失败；演进配对与逐轮明细见 [evaluation-and-profiling.md §1.1](docs/evaluation-and-profiling.md#11-aggregated-serving-演进配对与逐轮数据4mi325xtp4)）下配对验证：
+再把输出延长到 1024，固定 C96。每个版本预热 192 个请求，正式测 3 轮，共 1,152 个请求，零失败。P90 和 P99 合并三轮请求计算。TTFT 指首个 token 的等待时间。
 
 | 指标（8K/1K，C96） | `Stock M42` | `SDL304` | 变化 |
 |---|---:|---:|---:|
 | 输出吞吐（tok/s） | 1,733.96 | **1,911.15** | **+10.22%** |
-| Mean TPOT（ms） | 50.69 | **45.53** | **−10.18%** |
-| P90 / P99 TPOT（ms，合并统计） | 55.58 / 55.93 | **49.56 / 50.06** | **−10.82% / −10.49%** |
-| Mean TTFT（ms） | 4,752.56 | 4,776.67 | +0.51% |
+| 平均 TPOT（ms） | 50.69 | **45.53** | **−10.18%** |
+| P90 / P99 TPOT（ms，三轮合并统计） | 55.58 / 55.93 | **49.56 / 50.06** | **−10.82% / −10.49%** |
+| 平均 TTFT（ms） | 4,752.56 | 4,776.67 | +0.51% |
 
-![Aggregated 8K/512 Threshold Sweep and 8K/1K C96 Results](results/fig2_mono_aggregated_serving.svg)
+图中 Stock Mono 指 Stock M42。输出吞吐和 TPOT 都有改善，平均 TTFT 略有增加。此时 prefill 仍在同一实例运行，原始权重不能释放。[独立显存测试](results/mono_dedup_memory_kv.csv)中，保留两套权重时每卡模型占 165.81 GiB，可用 KV Cache 为 53.24 GiB。
 
-**Aggregated Serving 的显存瓶颈**：虽然 `SDL304` 避免了 `M > 42` 后的 fallback，但 Aggregated 实例既要处理 Prefill，又要保留 fallback 路径，无法释放原权重，只能让两份权重同时常驻显存（165.81 GiB/卡），单卡可用 KV Cache 仅剩 **53.24 GiB**——在高并发长上下文下很快触及 KV 容量上限。下文第 4 节切换到 Disaggregated Serving 的 Decode-only 场景，不含 Prefill 干扰，绝对吞吐不与本节直接横比。
+![左侧为 8K/512 并发扫描，右侧为 8K/1K、C96 的 TPOT 分布](results/fig2_mono_aggregated_serving.svg)
 
 ---
 
-## 4. Disaggregated Serving（Decode-only）：显存去重、Decode-only 吞吐与 1P1D
+## 4. PD 分离后，释放原始权重能改变什么
 
-在 **Disaggregated Serving 的 Decode-only 节点**上，Prefill 由独立节点完成；Decode 节点采用 `SDL304` 并将 `max_num_seqs` 限制在 96 以内后，所有 decode step 都会命中 `mono`，不再触发 fallback。因此在启动探测完成后、KV Cache 分配前，在确认全 40 层待释放原存储与 Mono 副本无共享底层存储后即可释放原权重，并在 fallback 入口加上断言防止误走 fallback 路径（实现见 [mechanism-m96-kernel.md §6](docs/mechanism-m96-kernel.md#6-decode-only-原权重释放与-fallback-断言)）。
+### 4.1 每卡的 KV 预算
 
-### 4.1 显存去重与可用 KV Cache 预算（4×MI325X，TP4，TP0 实测）
+Disaggregated Serving 把 prefill 和 decode 分到两个实例。decode 端只接收符合 `mono` 条件的请求，限制 `max_num_seqs ≤ 96`。启动探测后、分配 KV Cache 前，[检查全部 40 层的存储归属](docs/mechanism-m96-kernel.md#6-哪些原始权重可以释放)，只释放常规路径独占的权重和 scale。释放后，意外进入 fallback 会直接报错。
 
-| 组别（同 vLLM 0.32 nightly 镜像） | 加载后模型占用 (GiB) | Weights + Non-Torch (GiB) | 可用 KV 预算 (GiB) | 引擎 KV 容量 (tokens) |
+下表取独立显存测试中 TP rank 0 的结果。Dedup 的模型占用在释放原始权重后统计。“权重与非 Torch 显存”还包括 Torch 分配器之外的显存开销。容量中的 M 表示百万。
+
+| 配置 | 模型占用（GiB） | 权重与非 Torch 显存（GiB） | 可用 KV 预算（GiB） | KV 容量（token） |
 |---|---:|---:|---:|---:|
-| **`No Mono`**（默认非融合 TP4） | 96.30 | 102.75 | 122.51 | 50.01M |
-| **`SDL304 (Dual Weights)`**（保留双份权重） | 165.81 | 172.07 | 53.24 | 21.73M |
-| **`SDL304 Dedup`**（释放原权重） | **72.08** | **80.00** | **145.31**（**+18.6%** vs `No Mono` / **2.73×** vs `Dual Weights`） | **59.31M** |
+| No Mono | 96.30 | 102.75 | 122.51 | 50.01M |
+| SDL304（Dual Weights） | 165.81 | 172.07 | 53.24 | 21.73M |
+| **SDL304 Dedup** | **72.08** | **80.00** | **145.31** | **59.31M** |
 
-去重共释放每卡 640 个原始存储项，合计 **93.23 GiB**（精确字节数 `100,109,107,200 B`；按两位小数四舍五入的分项为路由权重 `84.38` + 路由 scale `5.27` + Dense BF16 `3.53` + Dense scale `0.06 GiB`，释放耗时 ~1.03 s）。上表中“加载后模型占用”仅计权重张量，“Weights + Non-Torch”还计入 ROCm/NCCL 等非 Torch 常驻显存。因为不再保留 `No Mono` 中反量化成 BF16 的 Dense 权重以及补齐到 640 列的专家权重，去重后的可用 KV Cache 反而比 `No Mono` 多出 **22.80 GiB/卡（+18.6%）**。固定 prefill 后，M42 / M80 / M96 全部四个 TP rank 在释放原权重前后的最终输出 `hidden state` 与 `logits` 全部**逐位一致**（`max_abs_diff = 0`、`KL = 0`）（[mono_dedup_bitwise_gate.csv](results/mono_dedup_bitwise_gate.csv)）。
+每卡释放 640 块底层存储，共 100,109,107,200 B（93.23 GiB），rank 0 耗时约 1.03 s。模型占用按分配器记录下降 93.73 GiB。扣除非 Torch 等开销的变化后，KV 预算增加 92.07 GiB。三个数字分别对应存储大小、分配器统计和实际可用空间。
 
-*注：下文 `DecodeBenchConnector` 与 1P1D 使用完全相同的 GiB 预算（122.51 / 53.22 / 145.31 GiB），因启用 `fp8_ds_mla` 与 PD 连接器 block 配置，总 token 容量为 `58.96M / 25.61M / 69.94M`。*
+为什么 Dedup 比 No Mono 还多出 **22.80 GiB** 的 KV 预算（+18.6%）？常规路径为 Attention 和 shared expert 保留 BF16 权重，routed expert 的中间维在本次后端[从 576 补到 768](docs/mechanism-m96-kernel.md#6-哪些原始权重可以释放)。Dedup 留下的专用副本用 FP8 存前两类权重，routed expert 也只存实际用到的 576 维。
 
-### 4.2 Decode-only 吞吐与长上下文扩展（`DecodeBenchConnector`）
+下文测试使用 `fp8_ds_mla` 和连接器的 KV block 配置，每 GiB 可存的 token 数与独立显存测试不同。两套容量及[各类权重的释放量](docs/evaluation-and-profiling.md#12-释放了多少权重能多存多少-token)按配置列出。
 
-单机 1P1D 中单个 Prefill 实例会成为吞吐瓶颈。为排除这项干扰，在 8×MI325X 上分两批做同 NUMA 交叉配对：第一批做 **8K/512 四档并发扫描**（48 轮、12,768 请求零失败；[comparisons](results/mono_decodebench_comparisons.csv)），第二批做 **C96 长上下文扩展（32K–544K，输出 512）**（50 轮、9,600 请求零失败，其中 32K–256K 各 3 轮、**544K 为 1 轮**；[longctx_comparisons](results/mono_decodebench_longctx_comparisons.csv)）：
+### 4.2 只测 decode 的吞吐与长上下文
 
-| 8K/512 并发 | NUMA 0 · `Stock M42` → `Dedup` 吞吐 (tok/s) | 平均 TPOT (ms) | NUMA 1 · `No Mono` → `Dedup` 吞吐 (tok/s) | 平均 TPOT (ms) |
+单个 prefill 实例供应请求的速度会限制 decode 端的实际 batch。先用 DecodeBenchConnector 模拟已就绪的 KV，只测 decode。下表使用引擎的生成窗口吞吐和平均 TPOT。相同的 Dedup 配置在 NUMA 1 上比 NUMA 0 低 0.96%–1.74%，因此各列都只与本卡组的起始版本比较。
+
+[8K/512 测试](results/mono_decodebench_arm_summary.csv)共 48 轮、12,768 个请求，零失败。左侧以原版为基线，右侧以关闭 `mono` 为基线。
+
+| 并发 | NUMA 0，Stock M42 → Dedup（tok/s） | 平均 TPOT（ms） | NUMA 1，No Mono → Dedup（tok/s） | 平均 TPOT（ms） |
 |---:|---:|---:|---:|---:|
 | **C42** | 1,891.04 → 1,895.87 (**+0.26%**) | 21.76 → 21.68 (−0.36%) | 1,307.64 → 1,871.87 (**+43.15%**) | 31.59 → 21.97 (**−30.46%**) |
 | **C48** | 1,505.84 → **2,021.13 (+34.22%)** | 31.34 → **23.22 (−25.93%)** | 1,428.71 → **1,992.72 (+39.48%)** | 33.00 → **23.54 (−28.66%)** |
 | **C80** | 1,906.21 → **2,374.65 (+24.57%)** | 41.08 → **32.86 (−20.02%)** | 1,811.70 → **2,342.85 (+29.32%)** | 43.25 → **33.29 (−23.02%)** |
 | **C96** | 2,170.47 → **2,563.16 (+18.09%)** | 43.19 → **36.45 (−15.62%)** | 2,062.11 → **2,529.59 (+22.67%)** | 45.50 → **36.96 (−18.77%)** |
 
-下表固定 `C96`、输出 512（全程零等待、零抢占、零 SWA prefill）：左侧两列在 NUMA 0 上单独隔离去重本身的影响（`Dual Weights` vs `Dedup`），右侧两列在 NUMA 1 上对比长上下文相对 `No Mono` 的吞吐收益：
+上表左侧同时改了行数上限和权重占用，右侧还把常规路径换成了 `mono`。要单独测释放权重的影响，下一组在 NUMA 0 上固定为 SDL304，对比保留两套权重（Dual）和释放原始权重（Dedup）。NUMA 1 仍与 No Mono 比较。[长上下文测试](results/mono_decodebench_longctx_summary.csv)固定 C96、输出 512，共 50 轮、9,600 个请求，零失败、零等待、零抢占，没有滑动窗口 prefill。32K–256K 每组 3 轮，544K 每组只测 1 轮。
 
-| C96 输入长度 | NUMA 0 · `Dual` → `Dedup` 吞吐变化 | KV 峰值（`Dual` → `Dedup`） | NUMA 1 · `No Mono` → `Dedup` 吞吐 (tok/s) | 引擎平均 TPOT (ms) |
+| 输入长度 | NUMA 0，Dual → Dedup（tok/s） | KV 峰值占各自预算的比例 | NUMA 1，No Mono → Dedup（tok/s） | 平均 TPOT（ms） |
 |---:|---:|---:|---:|---:|
 | **32K** | 2,502.80 → 2,502.79 (**−0.00%**) | 10.92% → 4.00% | 2,039.23 → **2,459.36 (+20.60%)** | 44.23 → **35.91 (−18.81%)** |
 | **64K** | 2,353.22 → 2,353.61 (**+0.02%**) | 20.98% → 7.68% | 1,904.50 → **2,319.44 (+21.79%)** | 46.31 → **37.18 (−19.73%)** |
 | **128K** | 2,078.19 → 2,078.04 (**−0.01%**) | 41.09% → 15.05% | 1,662.99 → **2,057.31 (+23.71%)** | 49.71 → **39.01 (−21.53%)** |
 | **256K** | 1,703.74 → 1,703.58 (**−0.01%**) | **81.32% → 29.79%** | 1,340.87 → **1,687.21 (+25.83%)** | 56.08 → **41.75 (−25.55%)** |
-| **544K**（1 轮） | 超出双份 25.61M KV 上限 | — → **62.94%** | 969.95 → **1,229.80 (+26.79%)** | 68.39 → **47.90 (−29.95%)** |
+| **544K**（1 轮） | 超出 Dual 的 25,618,980 token 上限 | **62.94%**（NUMA 1） | 969.95 → **1,229.80 (+26.79%)** | 68.39 → **47.90 (−29.95%)** |
 
-去重本身几乎没有计算开销（同内核吞吐差仅 −0.01% 至 +0.02%），同时将 256K 档的 KV 峰值占用从 **81.32% 降到 29.79%**，并能跑下 `Dual Weights` 放不下的 544K 档；从 32K 到 544K，`SDL304 Dedup` 相对 `No Mono` 的输出吞吐提升从 **20.60% 增至 26.79%**，TPOT 降幅达 **29.95%**（NUMA 1 的绝对吞吐比 NUMA 0 固定低 0.96%–1.74%，因此上表所有相对增幅均在同一个 NUMA 内计算）。
+在 32K–256K 四档，释放权重后，NUMA 0 的吞吐变化只有 −0.01% 至 +0.02%。差别在于 **KV 容量**。到 544K 时，96 个请求需要容纳 53.53M 个 token，双份权重配置已经放不下。NUMA 1 上，Dedup 比 No Mono 的吞吐高 26.8%，引擎平均 TPOT 低 30.0%。
 
-![C96 Pure Decode Context Scaling and Weight-Dedup Isolation](results/fig4_mono_longctx_and_dedup.svg)
+图中的 Dual OOM 来自容量推算，62.94% 来自 NUMA 1 上的 Dedup 实测。图中 `Δtps` 只比较 NUMA 0 上能配对的四档。
 
-### 4.3 真实单机 1P1D PD 分离对照（320 Ki 压力档与 8K/512）
+![C96 下随上下文长度变化的吞吐与 KV 峰值，544K 只在 NUMA 1 测试](results/fig4_mono_longctx_and_dedup.svg)
 
-前 4 卡固定为 `No Mono` Prefill 实例，后 4 卡依次切换三组 Decode 实例，经 Mooncake TCP 实传 `fp8_ds_mla` KV，全部轮次远端 KV 命中率 **100%**、零传输错误（[320 Ki 汇总](results/mono_pd_320k_pressure_summary.csv) · [8K/512 汇总](results/mono_pd_8k512_summary.csv)）：
+### 4.3 真实单机 1P1D 的吞吐和抢占
 
-| 320 Ki / 8 Ki · C96（96/96 零失败） | 可用 KV / 峰值 | 因 KV 不足排队 / 抢占 | Mono 命中率 | Decode throughput (tok/s) | Decode 平均 TPOT (ms) | 客户端 P99 TPOT (ms) |
+前 4 卡固定运行 No Mono 做 prefill，后 4 卡依次运行不同的 decode 版本。两端通过 Mooncake TCP 传输 `fp8_ds_mla` KV。全部轮次远端 KV 命中率 100%，没有传输错误。
+
+先看[输入 320 Ki、输出 8 Ki 的压力测试](results/mono_pd_320k_pressure_summary.csv)。C96 下每组完成 96/96 个请求。吞吐按 decode 端生成窗口计算，排队只统计因 KV 容量不足而等待的峰值请求数。Dedup 行的两个变化百分比依次以 No Mono 和 Stock M42 为分母。
+
+| decode 版本 | KV 预算 / 峰值占比 | 排队峰值 / 抢占次数 | mono 命中率 | decode 吞吐（tok/s） | 引擎平均 TPOT（ms） | 客户端 P99 TPOT（ms） |
 |---|---:|---:|---:|---:|---:|---:|
-| **`No Mono`**（默认非融合 TP4） | 122.51 GiB / 44.83% | 0 / 0 | 0% | 1,515.28 | 49.68 | 50.96 |
-| **`Stock M42`**（`Dual Weights`） | 53.22 GiB / **99.9957%** | **3 / 1** | 48.7% | 1,585.55 | 43.77 | 46.66 |
-| **`SDL304 Dedup`**（M≤96） | **145.31 GiB / 37.53%** | **0 / 0** | **100%**（M>80 占 16.2%） | **1,863.58**（+22.99% / +17.54%） | **31.15**（−37.3% / −28.8%） | **33.99**（−33.3% / −27.2%） |
+| No Mono | 122.51 GiB / 44.83% | 0 / 0 | 0% | 1,515.28 | 49.68 | 50.96 |
+| Stock M42（双份权重） | 53.22 GiB / **99.9957%** | **3 / 1** | 48.7% | 1,585.55 | 43.77 | 46.66 |
+| **SDL304 Dedup** | **145.31 GiB / 37.53%** | **0 / 0** | **100%**（M>80 占 16.2%） | **1,863.58**（+22.99% / +17.54%） | **31.15**（−37.3% / −28.8%） | **33.99**（−33.3% / −27.2%） |
 
-*注：`SDL304 Dedup` 行括号内的两个百分比依次为相对 `No Mono` / `Stock M42` 的变化幅度。*
+原版 KV 接近用满，出现 1 次抢占。Dedup 的 KV 峰值只占预算的 37.53%。这组对照同时改变了行数上限和权重占用，不能把 17.54% 的吞吐增幅单独归给其中一项。即使在这个压力下，Dedup 超过 80 行的步数也只占 16.2%，其中 1,286 步经 Graph padding 补到 M96，全部用 304 组。实际每步最多有 94 个请求，没有一步在 padding 前达到 96 行。
 
-320 Ki 档下，`Stock M42` 因 KV 用满触发 1 次抢占且 Mono 命中率跌至 48.7%；`SDL304 Dedup` 凭借 M≤96 的支持取得 **17.54%** Decode throughput 提升，并靠去重在 145.31 GiB KV 下保持零抢占（受单个 Prefill 实例吞吐限制，M>80 步占 16.2%，含 1,286 步 M96 304 CTA）。在普通 **8K/512 档**（C32–C96，24 轮 6,144 请求）下，受单个 Prefill 实例吞吐限制，去重组最大实际 `M = 48`，C32 无性能下降，C80 / C96 的 Decode 平均 TPOT 分别降 **18.3% / 17.7%**（C96 从 25.08 降至 20.64 ms），客户端实测 P99 TPOT 从 39.22 降至 **21.91 ms（−44.1%）**（完整四档表见 [evaluation-and-profiling.md §1.4](docs/evaluation-and-profiling.md#14-真实单机-1p1d8k512-全四档与-320-ki-等待队列拆解)）。
+换成[8K/512 的四档并发](docs/evaluation-and-profiling.md#14-单机-1p1d-的吞吐和排队)，24 轮共 6,144 个请求。受单个 prefill 实例限制，Dedup 最大只到 M48。C32 时两版吞吐接近，C80 和 C96 的引擎平均 TPOT 比原版低 18.3% 和 17.7%。C96 从 25.08 降到 20.64 ms，客户端 P99 从 39.22 降到 21.91 ms（−44.1%）。
 
 ---
 
-## 5. 正确性验证与 K2 进一步优化分析
+## 5. 正确性和进一步调优的取舍
 
-### 5.1 合成门禁、首步 Decode KL 归因与 GPQA Diamond
+### 5.1 哪些结果逐位一致
 
-- **四 rank 合成功能门禁**：先将输入切分为 `M ≤ 42` 的小块，用原版路径算出参考输出并拼接为真值；覆盖随机与极端 `hot6` 路由（压测第 3 个 32-bit 位图 word）及 100 次交替 Graph replay，480 个输出张量字节比对与 952 份路由 payload 重建全部通过（[gate-audit-3876.json](results/gate-audit-3876.json)）。
-- **固定 96×128-token prefill 首步 Decode 对照**（[mono_equal_prefill_first_decode.csv](results/mono_equal_prefill_first_decode.csv)）：
+[四卡合成测试](results/gate-audit-3876.json)将输入拆成不超过 42 行的小批，拼接参考输出。除随机路由外，还让所有 token 选同一组 6 个专家，检查位图的第 3 个 word 和长队列。480 个输出张量的字节比对和 952 份路由记录重建均通过。交替执行 100 次 Graph replay，轮次计数增量正确，第 50、100 次检查的输出一致。
 
-| 首步 Decode 对照 | 样本行 | 平均 KL | 平均余弦 | Top-1 一致 | L0 / L19 / L39 相对 L2 |
+[释放权重前后](results/mono_dedup_bitwise_gate.csv)，固定同一份 prefill，在 M42、M80、M96 下检查全部 4 个 rank。最终 hidden state 和 logits 逐位一致，最大绝对误差和 KL 散度均为 0。
+
+再固定 96 个请求、每个 128 个 token 的 prefill，比较首步 decode。下表节选[五组对照](docs/evaluation-and-profiling.md#22-首步误差与自由生成的分叉)，KL 和余弦相似度针对完整词表，最后一列是第 0、19、39 层（L0、L19、L39）hidden state 的平均相对 L2 误差。原版在 M96 会 fallback。
+
+| 首步 decode 对照 | 样本行 | 平均 KL（nat） | 平均余弦 | Top-1 一致 | L0 / L19 / L39 相对 L2 |
 |---|---:|---:|---:|---:|---:|
-| **`SDL288` M96 vs `SDL304` M96** | 192 | **0.000000** | **1.000000** | **192/192** | **0 / 0 / 0** |
-| `SDL304` M42 vs M96 | 84 | 0.000065 | 0.999848 | **84/84** | 0 / 0 / 0.24% |
-| `SDL304` M80 vs M96 | 160 | 0.000798 | 0.999352 | **160/160** | 0 / 1.04% / 1.10% |
-| `Stock M96`（fallback 至非融合）vs `SDL304` M96（mono） | 192 | 0.027903 | 0.994446 | 180/192 | 2.15% / 12.31% / 11.52% |
+| **M96，SDL288 与 SDL304** | 192 | **0.000000** | **1.000000** | **192/192** | **0 / 0 / 0** |
+| SDL304，M42 与 M96 | 84 | 0.000065 | 0.999848 | **84/84** | 0 / 0 / 0.24% |
+| SDL304，M80 与 M96 | 160 | 0.000798 | 0.999352 | **160/160** | 0 / 1.04% / 1.10% |
+| M96，原版 fallback 与 SDL304 | 192 | 0.027903 | 0.994446 | 180/192 | 2.15% / 12.31% / 11.52% |
 
-288 扩到 304 CTA 完全**逐位一致**，跨 M42/80/96 首步 top-1 100% 一致；末行 `KL = 0.0279` 源于上游 `mono`（W4A8 / MXFP8 融合路径）与默认非融合 BF16 路径从 L0 起即存在的跨路径数值差，而非 M42→M96 改动引入。
-- **任务精度对照（GPQA Diamond 198 题，T=0，thinking off，以 C96 并发触发 `M = 96` 路径）**（[summary](results/mono_gpqa_c96_summary.csv) · [flips](results/mono_gpqa_c96_flips.csv)）：`Stock M42` 正确率为 **75.25%**（149/198，7 题截断）；`SDL304`（790 步 M>80 全部命中 304 CTA、含 664 步 M96）正确率为 **77.27%**（153/198，6 题截断），双向翻转 9 vs 13 题（27 题选项变化），处于 T=0 并发重跑波动范围内，未见精度下降。
+只改 workgroup 数时 192 行 logits 完全相同。切换 M 后，首步 top-1 一致，深层 hidden state 已有差异。最后一行同时更换了权重和激活的计算路径，第 0 层就有差异。这组数据无法单独分离权重量化与激活量化的影响。
 
-### 5.2 探索性分析：K2 硬件剖析与局部优化消融（未合入主线）
+[GPQA Diamond](results/mono_gpqa_c96_summary.csv) 用 C96、温度 0、关闭 thinking。原版截断 7 题，SDL304 截断 6 题。SDL304 有 790 步超过 80 行，全部用 304 组，其中 664 步达到 M96。[选项发生变化的 27 题](results/mono_gpqa_c96_flips.csv)中，9 题仅原版答对，13 题仅 SDL304 答对。本次多答对 4 题，缺少相同配置下的重复测试，无法估计基线波动。
 
-针对 M96 K2（304 CTA），完成了全网与单层不同口径下的耗时对齐（8K/256 纯 decode GPU 步长 **25.73 ms** / 单层 K2 均值 **~493 μs**；纯 Decode 引擎 TPOT **36.45 ms**；Aggregated Serving **45.53 ms**）、阶段时间戳拆分、`rocprofv3` PMC、9,728 CTA 子阶段反汇编及四类内核优化方向消融（完整数据与 `fig5` 见 [evaluation-and-profiling.md §3–§4](docs/evaluation-and-profiling.md#3-k2--ffn-时延口径对照与-standalone-ffn-消融)）：
+### 5.2 K2 还有哪些开销
 
-- **热点定位**：M96 K2 实测 LDS 正好 **65,536 B**，没有 VGPR spill，lane scratch 为 **0 B**；按 TCC EA 读写字节估算，有效带宽为 **2,030.78 GB/s（33.85% 峰值，含跨卡 peer 流量）**、`VALU/MFMA = 23.66`；反汇编确认**全部 335 次 SGPR spill 均在热 K32 循环外**。主要耗时落在 `Routed UG`（CTA 中位/最慢 241.84 / 256.80 μs）与 `Routed Down` 跨轮随机路由拖尾（最慢 CTA 194.16 μs 较中位 138.16 μs 高 **40.5%**），静态额外 tile 重分配无法消除随机拖尾（−1.48% / −7.49%）。
-- **访存与精度反例**：加载期把 E8M0 scale 预先乘进权重并以 FP8 存储，虽然把 `VALU/MFMA` 降到 12.51（−49.4%），但估算总读写流量增加了 **79.5%**，在访存受限的 decode 阶段反而慢了 **15.56%**（与[项目 1](../mxfp4-moe-fp8/README.md)淘汰 `FP8-W8A8` 一致）；去掉块级 MXFP8 激活改用逐 token 链式 `mfma_fp8` 后，固定 prefill 首步 KL 达 **0.2826 / 0.0345 nat**（超 0.001 nat 门槛）被质量门禁拒收。
-- **主线取舍**：保持现有 LDS 与逐位一致约束下，最佳局部组合（4-bit 权重位重排 + 推迟 down 阶段执行）在单层 M96 FFN 上仅加速 **3.71%**（616.69 → 594.64 μs），放到端到端服务中收益更小却会增加 kernel 实现复杂度，因此未合入主线，最终方案仍采用 `SDL304`。
+8K/256 的真实模型 profile 中，M96 的 GPU 计算跨度为 25.73 ms，单层 K2 平均约 493 μs。只测 decode 的 8K/512 平均 TPOT 为 36.45 ms，Aggregated Serving 的 8K/1K 为 45.53 ms。[三个时间的测量范围不同](docs/evaluation-and-profiling.md#31-从一次-decode-step-到单层-k2)，不能直接相减。
+
+在单层合成输入上，M96 K2 每个 lane 的 scratch 为 0 B。反汇编在 K 每次前进 32 维的热循环内没有发现保存或恢复标量寄存器的指令。9,728 个 workgroup 样本中，routed gate/up 中位耗时最长，down 各组之间的耗时差距更大。两种静态重分配方案都让单层 FFN 变慢。
+
+[四类消融](docs/evaluation-and-profiling.md#44-哪些改动值得保留)中，加载时预乘 scale 虽然减少了解码指令，却让估算的读写量增加 79.5%，单层 FFN 反而变慢。效果最好的是重排权重的位顺序，配合推迟 down。M96 单层 FFN 从 616.69 降到 594.64 μs，按基线耗时除以候选耗时计算，加速 3.71%。这需要维护额外的权重布局和调度逻辑，尚无端到端配对结果，因此主线保留 SDL304。
 
 ---
 
-## 6. 部署条件、源码归属与复现
+## 6. 部署条件与复算
 
-### 6.1 部署前提与约束
+- **Aggregated Serving** 保留两套权重。只做 decode 且**需要释放权重**时，要开启第二代 model runner，采用 `FULL_DECODE_ONLY`、`max_num_seqs ≤ 96` 和自动 KV 预算，关闭投机解码。启动探测期间仍需容纳 165.81 GiB/卡的模型，释放后更新权重要重启进程。其他限制见 [ROADMAP](../../ROADMAP.md#mono)。
+- **上游实现**在 gfx942 上支持 42 行，已包含每层两次常驻 launch 和跨卡求和。routed expert 的 MXFP4 权重解包、FP8 MFMA 和 down 阶段对 BF16 partial sum 的打包也都来自上游。
+- **本人改动**包括 [shared 两轮调度](src/amd/mono/stages/moe.py#L2152-L2186)、[分别设置 K1 和 K2 的组数](src/amd/mono_decode.py#L115-L129)、[残差暂存与寄存器控制](src/amd/mono/stages/seam.py#L151-L216)、[MoE 暂存](src/amd/mono/stages/moe.py#L1995-L2059)、[路由表压缩](src/amd/mono/stages/moe_shape.py#L192-L241)和[同步缓冲区扩展](src/amd/mono/layer.py#L51-L62)。可逐项对照[九个核心文件](src/amd/)和[上游差异](patches/mono-m42-to-m96.patch)。只做 decode 的实例另有[原始权重释放](src/dedup/mono_release.py#L128-L185)和 [fallback 检查](src/dedup/install_release.py#L17-L37)。
 
-- **Aggregated Serving**：因需处理 Prefill 与 fallback，必须保留双份权重（可用 KV Cache 53.24 GiB）。
-- **Disaggregated Serving（Decode-only 去重）**：释放 93.23 GiB/卡仅适用于不处理 Prefill 的 Decode-only 节点，要求启用 `use_v2_model_runner`、`max_num_seqs ≤ 96`、`FULL_DECODE_ONLY` 且关闭投机解码；启动加载期仍需短暂峰值 **165.81 GiB/卡**，释放后不支持在线 `reload_weights`（需重启）。
-
-### 6.2 上游能力与本人工作范围
-
-- **上游已有**（基线 vLLM `0.32.1rc1.dev117+gdf3bd094a`）：原版 `mono` 基础架构、W4A8 软件 FP4→FP8 MFMA 路径、gfx942 BF16 `contrib` 打包与 `M ≤ 42` 实现。
-- **本人工作**：
-  - 定位 M42→M96 的四项限制，重构 64 KiB LDS 布局并将 `rl` / `sdl` 改存 BF16；
-  - 设计 Int16 紧凑路由表、借用 `red` 放 3-word 位图与 `expert_slots`，并用 `fresh(tid)` 消除高 M VGPR spill；
-  - 实现 K1（256 CTA）/ K2（304 CTA）grid 隔离与同步缓冲扩展；
-  - 实现 Decode-only 无共享存储校验的原权重释放与 fallback 断言，并完成跨卡验证与 PD 分离压测剖析。
-
-| 模块 | 文档 / 核心文件 | 核心内容 |
-|---|---|---|
-| **机制与 M≤96 扩展详解** | [docs/mechanism-m96-kernel.md](docs/mechanism-m96-kernel.md) | `§1` 上游 `mono` 结构、MoE 并行数据流与两道瓶颈；`§2–§6` 64 KiB LDS 重构、Int16 紧凑路由、`fresh(tid)` 防 spill、K1/K2 grid 隔离与 Decode-only 去重 |
-| **实测与剖析** | [docs/evaluation-and-profiling.md](docs/evaluation-and-profiling.md) | 8K/1K 演进与逐轮明细、1P1D 全四档、合成/KL/GPQA 精度详情、五套时延口径、编译资源、`rocprofv3` PMC 与四类消融（含 `fig5`） |
-| **M≤96 内核源码（9 文件）** | [`patches/mono-m42-to-m96.patch`](patches/mono-m42-to-m96.patch) · [`src/amd/`](src/amd/) | 准入/runner（`mono_decode.py`、`layer.py`、`runner.py`）、计划/attention（`plan.py`、`back.py`、`device.py`）、Seam/MoE（`seam.py`、`moe.py`、`moe_shape.py`） |
-| **Decode-only 去重源码** | [`src/dedup/mono_release.py`](src/dedup/mono_release.py) · [`install_release.py`](src/dedup/install_release.py) | 启动探测后无共享存储校验与 640 项原存储释放（93.23 GiB/卡），并在 fallback 入口加断言 |
-
-### 6.3 无 GPU 复算与绘图
+在仓库根目录运行以下命令即可复算 8K/1K 和单层 FFN 指标，并检查各行数的 LDS 与任务分配。[绘图脚本](results/plot_charts.py)单独提供。
 
 ```bash
 cd projects/mono-decode-m96
 python3 tools/check-results.py
-python3 tools/inspect-resources.py --rows 42,80,96,97
-python3 results/plot_charts.py
+python3 tools/inspect-resources.py --rows 42,64,80,96,97
 ```
