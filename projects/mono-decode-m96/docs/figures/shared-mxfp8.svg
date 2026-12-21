@@ -1,41 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="352" viewBox="0 0 900 352">
-  <title>Two workgroups supply 16 columns each for row-wise MXFP8 quantization</title>
-  <rect width="900" height="352" fill="#ffffff" />
-  <rect x="10" y="10" width="880" height="99" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="450" y="35" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Global memory (HBM)</text>
-  <rect x="24" y="47" width="438" height="48" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
-  <text x="243" y="77" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Mailbox     |     Columns 0-15 and tags</text>
-  <rect x="482" y="47" width="394" height="48" rx="9" fill="#ffffff" stroke="#914919" stroke-width="1.5" />
-  <text x="679" y="77" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">MXFP8 for down     |     [6, 32] + 6 scales</text>
-  <rect x="10" y="168" width="249" height="172" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
-  <rect x="277" y="168" width="613" height="172" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="134" y="197" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Workgroup A on one CU</text>
-  <text x="583" y="197" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Workgroup B on another CU</text>
-  <line x1="134" y1="168" x2="134" y2="104" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="134,95 139,104 129,104" />
-  <text x="174" y="144" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Write</text>
-  <line x1="378" y1="95" x2="378" y2="159" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="378,168 373,159 383,159" />
-  <text x="480" y="144" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Read when ready</text>
-  <line x1="780" y1="168" x2="780" y2="104" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#914919" points="780,95 785,104 775,104" />
-  <text x="742" y="144" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Store</text>
-  <text x="134" y="228" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">SwiGLU output</text>
-  <rect x="54" y="240" width="160" height="60" fill="#07685e" />
-  <path d="M54 240v60 M64 240v60 M74 240v60 M84 240v60 M94 240v60 M104 240v60 M114 240v60 M124 240v60 M134 240v60 M144 240v60 M154 240v60 M164 240v60 M174 240v60 M184 240v60 M194 240v60 M204 240v60 M214 240v60 M54 250h160 M54 260h160 M54 270h160 M54 280h160 M54 290h160" stroke="#ffffff" stroke-width="1" />
-  <text x="134" y="323" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Columns 0-15</text>
-  <text x="378" y="228" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">From A</text>
-  <rect x="298" y="240" width="160" height="60" fill="#07685e" />
-  <path d="M298 240v60 M308 240v60 M318 240v60 M328 240v60 M338 240v60 M348 240v60 M358 240v60 M368 240v60 M378 240v60 M388 240v60 M398 240v60 M408 240v60 M418 240v60 M428 240v60 M438 240v60 M448 240v60 M458 240v60 M298 250h160 M298 260h160 M298 270h160 M298 280h160 M298 290h160" stroke="#ffffff" stroke-width="1" />
-  <text x="378" y="323" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Columns 0-15</text>
-  <text x="538" y="228" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">From B's LDS</text>
-  <rect x="458" y="240" width="160" height="60" fill="#205999" />
-  <path d="M458 240v60 M468 240v60 M478 240v60 M488 240v60 M498 240v60 M508 240v60 M518 240v60 M528 240v60 M538 240v60 M548 240v60 M558 240v60 M568 240v60 M578 240v60 M588 240v60 M598 240v60 M608 240v60 M618 240v60 M458 250h160 M458 260h160 M458 270h160 M458 280h160 M458 290h160" stroke="#ffffff" stroke-width="1" />
-  <text x="538" y="323" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Columns 16-31</text>
-  <line x1="624" y1="270" x2="671" y2="270" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#914919" points="680,270 671,275 671,265" />
-  <rect x="680" y="222" width="192" height="96" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
-  <text x="776" y="248" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Quantize each row</text>
-  <text x="776" y="274" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">32 FP8 values</text>
-  <text x="776" y="298" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">1 shared scale</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="344" viewBox="0 0 900 344">
+  <title>Two workgroups pair 16 + 16 columns for row-wise MXFP8 quantization</title>
+  <rect x="0" y="0" width="900" height="344" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Two workgroups pair 16 + 16 columns for row-wise MXFP8 quantization</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Workgroup A writes cols 0-15 + round tag to HBM Mailbox; Workgroup B combines with its LDS cols 16-31</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="24" y="68" width="852" height="86" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="450" y="88" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Global memory (HBM)</text>
+  <rect x="40" y="98" width="412" height="44" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
+  <text x="246.0" y="116.0" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Mailbox: cols 0-15 + round tags</text>
+  <text x="246.0" y="133.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">32-bit value paired with 32-bit tag</text>
+  <rect x="474" y="98" width="386" height="44" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.4" />
+  <text x="667.0" y="116.0" fill="#92400e" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">MXFP8 for shared down</text>
+  <text x="667.0" y="133.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[6, 32] FP8 + 6 scales (reused by all down WGs)</text>
+  <rect x="24" y="192" width="240" height="132" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.2" />
+  <text x="144" y="214" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Workgroup A (CU #1)</text>
+  <rect x="282" y="192" width="594" height="132" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.2" />
+  <text x="579" y="214" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Workgroup B (CU #2)</text>
+  <line x1="144" y1="192" x2="144" y2="149" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="144,142 147.8,149.0 140.2,149.0" />
+  <text x="172" y="174" fill="#065f5b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Write + tag</text>
+  <line x1="382" y1="142" x2="382" y2="185" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="382,192 378.2,185.0 385.8,185.0" />
+  <text x="446" y="174" fill="#065f5b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Spin until tag matches</text>
+  <line x1="768" y1="192" x2="768" y2="149" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="768,142 771.8,149.0 764.2,149.0" />
+  <text x="732" y="174" fill="#92400e" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Store FP8</text>
+  <text x="140" y="238" fill="#065f5b" text-anchor="middle" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU tile</text>
+  <rect x="64" y="246" width="152" height="48" rx="3" fill="#065f5b" />
+  <path d="M64.0 246v48 M73.5 246v48 M83.0 246v48 M92.5 246v48 M102.0 246v48 M111.5 246v48 M121.0 246v48 M130.5 246v48 M140.0 246v48 M149.5 246v48 M159.0 246v48 M168.5 246v48 M178.0 246v48 M187.5 246v48 M197.0 246v48 M206.5 246v48 M216.0 246v48 M64 254h152 M64 262h152 M64 270h152 M64 278h152 M64 286h152" stroke="#ffffff" stroke-width="0.9" />
+  <text x="140" y="310" fill="#1e293b" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Cols 0-15 (6x16)</text>
+  <text x="378" y="238" fill="#065f5b" text-anchor="middle" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">From Mailbox (A)</text>
+  <rect x="302" y="246" width="152" height="48" rx="3" fill="#065f5b" />
+  <path d="M302.0 246v48 M311.5 246v48 M321.0 246v48 M330.5 246v48 M340.0 246v48 M349.5 246v48 M359.0 246v48 M368.5 246v48 M378.0 246v48 M387.5 246v48 M397.0 246v48 M406.5 246v48 M416.0 246v48 M425.5 246v48 M435.0 246v48 M444.5 246v48 M454.0 246v48 M302 254h152 M302 262h152 M302 270h152 M302 278h152 M302 286h152" stroke="#ffffff" stroke-width="0.9" />
+  <text x="378" y="310" fill="#1e293b" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Cols 0-15 (6x16)</text>
+  <text x="538" y="238" fill="#1e40af" text-anchor="middle" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">From B's LDS</text>
+  <rect x="462" y="246" width="152" height="48" rx="3" fill="#1e40af" />
+  <path d="M462.0 246v48 M471.5 246v48 M481.0 246v48 M490.5 246v48 M500.0 246v48 M509.5 246v48 M519.0 246v48 M528.5 246v48 M538.0 246v48 M547.5 246v48 M557.0 246v48 M566.5 246v48 M576.0 246v48 M585.5 246v48 M595.0 246v48 M604.5 246v48 M614.0 246v48 M462 254h152 M462 262h152 M462 270h152 M462 278h152 M462 286h152" stroke="#ffffff" stroke-width="0.9" />
+  <text x="538" y="310" fill="#1e293b" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Cols 16-31 (6x16)</text>
+  <line x1="618" y1="270" x2="661" y2="270" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="668,270 661.0,273.8 661.0,266.2" />
+  <rect x="668" y="238" width="190" height="66" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="763.0" y="267.0" fill="#92400e" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Quantize each row</text>
+  <text x="763.0" y="284.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">32 FP8 values + 1 scale  (x6 rows)</text>
 </svg>

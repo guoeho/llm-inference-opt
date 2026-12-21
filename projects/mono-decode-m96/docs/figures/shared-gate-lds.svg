@@ -1,140 +1,143 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="286" viewBox="0 0 900 286">
-  <title>Shared gate projection from 40 K steps to 8 FP32 partial sums in LDS</title>
-  <rect width="900" height="286" fill="#ffffff" />
-  <rect x="10" y="10" width="880" height="66" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="76" y="37" fill="#205999" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">LDS</text>
-  <text x="76" y="60" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="400">8,192 B</text>
-  <text x="76" y="119" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">40 K steps</text>
-  <text x="76" y="144" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">5 per wave</text>
-  <text x="76" y="213" fill="#07685e" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">VGPRs</text>
-  <text x="76" y="235" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">16 x 16</text>
-  <text x="76" y="255" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">FP32</text>
-  <rect x="140" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="182" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="171" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 0</text>
-  <rect x="140" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="153" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="166" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="179" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="192" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="171" y1="154" x2="171" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="171,195 166,186 176,186" />
-  <rect x="139" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M143 195v64 M139 199h64 M147 195v64 M139 203h64 M151 195v64 M139 207h64 M155 195v64 M139 211h64 M159 195v64 M139 215h64 M163 195v64 M139 219h64 M167 195v64 M139 223h64 M171 195v64 M139 227h64 M175 195v64 M139 231h64 M179 195v64 M139 235h64 M183 195v64 M139 239h64 M187 195v64 M139 243h64 M191 195v64 M139 247h64 M195 195v64 M139 251h64 M199 195v64 M139 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M203 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M219 98 q0 -6 -6 -6 H188 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="182" y1="86" x2="182" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="182,65 187,74 177,74" />
-  <rect x="233" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="275" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="264" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 1</text>
-  <rect x="233" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="246" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="259" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="272" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="285" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="264" y1="154" x2="264" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="264,195 259,186 269,186" />
-  <rect x="232" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M236 195v64 M232 199h64 M240 195v64 M232 203h64 M244 195v64 M232 207h64 M248 195v64 M232 211h64 M252 195v64 M232 215h64 M256 195v64 M232 219h64 M260 195v64 M232 223h64 M264 195v64 M232 227h64 M268 195v64 M232 231h64 M272 195v64 M232 235h64 M276 195v64 M232 239h64 M280 195v64 M232 243h64 M284 195v64 M232 247h64 M288 195v64 M232 251h64 M292 195v64 M232 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M296 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M312 98 q0 -6 -6 -6 H281 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="275" y1="86" x2="275" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="275,65 280,74 270,74" />
-  <rect x="326" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="368" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="357" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 2</text>
-  <rect x="326" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="339" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="352" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="365" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="378" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="357" y1="154" x2="357" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="357,195 352,186 362,186" />
-  <rect x="325" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M329 195v64 M325 199h64 M333 195v64 M325 203h64 M337 195v64 M325 207h64 M341 195v64 M325 211h64 M345 195v64 M325 215h64 M349 195v64 M325 219h64 M353 195v64 M325 223h64 M357 195v64 M325 227h64 M361 195v64 M325 231h64 M365 195v64 M325 235h64 M369 195v64 M325 239h64 M373 195v64 M325 243h64 M377 195v64 M325 247h64 M381 195v64 M325 251h64 M385 195v64 M325 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M389 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M405 98 q0 -6 -6 -6 H374 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="368" y1="86" x2="368" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="368,65 373,74 363,74" />
-  <rect x="419" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="461" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="450" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 3</text>
-  <rect x="419" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="432" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="445" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="458" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="471" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="450" y1="154" x2="450" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="450,195 445,186 455,186" />
-  <rect x="418" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M422 195v64 M418 199h64 M426 195v64 M418 203h64 M430 195v64 M418 207h64 M434 195v64 M418 211h64 M438 195v64 M418 215h64 M442 195v64 M418 219h64 M446 195v64 M418 223h64 M450 195v64 M418 227h64 M454 195v64 M418 231h64 M458 195v64 M418 235h64 M462 195v64 M418 239h64 M466 195v64 M418 243h64 M470 195v64 M418 247h64 M474 195v64 M418 251h64 M478 195v64 M418 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M482 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M498 98 q0 -6 -6 -6 H467 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="461" y1="86" x2="461" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="461,65 466,74 456,74" />
-  <rect x="512" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="554" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="543" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 4</text>
-  <rect x="512" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="525" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="538" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="551" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="564" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="543" y1="154" x2="543" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="543,195 538,186 548,186" />
-  <rect x="511" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M515 195v64 M511 199h64 M519 195v64 M511 203h64 M523 195v64 M511 207h64 M527 195v64 M511 211h64 M531 195v64 M511 215h64 M535 195v64 M511 219h64 M539 195v64 M511 223h64 M543 195v64 M511 227h64 M547 195v64 M511 231h64 M551 195v64 M511 235h64 M555 195v64 M511 239h64 M559 195v64 M511 243h64 M563 195v64 M511 247h64 M567 195v64 M511 251h64 M571 195v64 M511 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M575 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M591 98 q0 -6 -6 -6 H560 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="554" y1="86" x2="554" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="554,65 559,74 549,74" />
-  <rect x="605" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="647" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="636" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 5</text>
-  <rect x="605" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="618" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="631" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="644" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="657" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="636" y1="154" x2="636" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="636,195 631,186 641,186" />
-  <rect x="604" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M608 195v64 M604 199h64 M612 195v64 M604 203h64 M616 195v64 M604 207h64 M620 195v64 M604 211h64 M624 195v64 M604 215h64 M628 195v64 M604 219h64 M632 195v64 M604 223h64 M636 195v64 M604 227h64 M640 195v64 M604 231h64 M644 195v64 M604 235h64 M648 195v64 M604 239h64 M652 195v64 M604 243h64 M656 195v64 M604 247h64 M660 195v64 M604 251h64 M664 195v64 M604 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M668 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M684 98 q0 -6 -6 -6 H653 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="647" y1="86" x2="647" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="647,65 652,74 642,74" />
-  <rect x="698" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="740" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="729" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 6</text>
-  <rect x="698" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="711" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="724" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="737" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="750" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="729" y1="154" x2="729" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="729,195 724,186 734,186" />
-  <rect x="697" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M701 195v64 M697 199h64 M705 195v64 M697 203h64 M709 195v64 M697 207h64 M713 195v64 M697 211h64 M717 195v64 M697 215h64 M721 195v64 M697 219h64 M725 195v64 M697 223h64 M729 195v64 M697 227h64 M733 195v64 M697 231h64 M737 195v64 M697 235h64 M741 195v64 M697 239h64 M745 195v64 M697 243h64 M749 195v64 M697 247h64 M753 195v64 M697 251h64 M757 195v64 M697 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M761 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M777 98 q0 -6 -6 -6 H746 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="740" y1="86" x2="740" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="740,65 745,74 735,74" />
-  <rect x="791" y="21" width="84" height="44" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="833" y="49" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1,024 B</text>
-  <text x="822" y="118" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 7</text>
-  <rect x="791" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="804" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="817" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="830" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <rect x="843" y="132" width="10" height="16" rx="2" fill="#07685e" />
-  <line x1="822" y1="154" x2="822" y2="186" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="822,195 817,186 827,186" />
-  <rect x="790" y="195" width="64" height="64" fill="#07685e" />
-  <path d="M794 195v64 M790 199h64 M798 195v64 M790 203h64 M802 195v64 M790 207h64 M806 195v64 M790 211h64 M810 195v64 M790 215h64 M814 195v64 M790 219h64 M818 195v64 M790 223h64 M822 195v64 M790 227h64 M826 195v64 M790 231h64 M830 195v64 M790 235h64 M834 195v64 M790 239h64 M838 195v64 M790 243h64 M842 195v64 M790 247h64 M846 195v64 M790 251h64 M850 195v64 M790 255h64" stroke="#ffffff" stroke-width="0.6" />
-  <path d="M854 227 h10 q6 0 6 -6 V98" fill="none" stroke="#205999" stroke-width="2" />
-  <path d="M870 98 q0 -6 -6 -6 H839 q-6 0 -6 -6" fill="none" stroke="#205999" stroke-width="2" />
-  <line x1="833" y1="86" x2="833" y2="74" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="833,65 838,74 828,74" />
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="284" viewBox="0 0 900 284">
+  <title>Shared gate projection: 40 K-steps -&gt; 8 partial sums in LDS</title>
+  <rect x="0" y="0" width="900" height="284" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared gate projection: 40 K-steps -&gt; 8 partial sums in LDS</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Each of 8 waves accumulates 5 interleaved K-steps in VGPRs before writing one 16x16 FP32 tile (1,024 B)</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="24" y="68" width="852" height="58" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.2" />
+  <text x="84" y="93" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS (red)</text>
+  <text x="84" y="111" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8,192 B</text>
+  <text x="84" y="152" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">40 K-steps</text>
+  <text x="84" y="168" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">5 per wave</text>
+  <text x="84" y="224" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">VGPRs</text>
+  <text x="84" y="240" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 x 16 FP32</text>
+  <text x="84" y="255" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(4/lane)</text>
+  <rect x="154" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="190" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W0</text>
+  <text x="190" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="186" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 0</text>
+  <rect x="156.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="168.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="181.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="193.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="206.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="186" y1="173" x2="186" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="186,200 182.2,193.0 189.8,193.0" />
+  <rect x="158" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M165 202v56 M158 209h56 M172 202v56 M158 216h56 M179 202v56 M158 223h56 M186 202v56 M158 230h56 M193 202v56 M158 237h56 M200 202v56 M158 244h56 M207 202v56 M158 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M214 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H194 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="190" y1="126" x2="190" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="190,116 193.8,123.0 186.2,123.0" />
+  <rect x="242" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="278" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W1</text>
+  <text x="278" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="274" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 1</text>
+  <rect x="244.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="256.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="269.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="281.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="294.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="274" y1="173" x2="274" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="274,200 270.2,193.0 277.8,193.0" />
+  <rect x="246" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M253 202v56 M246 209h56 M260 202v56 M246 216h56 M267 202v56 M246 223h56 M274 202v56 M246 230h56 M281 202v56 M246 237h56 M288 202v56 M246 244h56 M295 202v56 M246 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M302 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H282 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="278" y1="126" x2="278" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="278,116 281.8,123.0 274.2,123.0" />
+  <rect x="330" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="366" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W2</text>
+  <text x="366" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="362" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 2</text>
+  <rect x="332.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="344.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="357.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="369.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="382.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="362" y1="173" x2="362" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="362,200 358.2,193.0 365.8,193.0" />
+  <rect x="334" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M341 202v56 M334 209h56 M348 202v56 M334 216h56 M355 202v56 M334 223h56 M362 202v56 M334 230h56 M369 202v56 M334 237h56 M376 202v56 M334 244h56 M383 202v56 M334 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M390 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H370 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="366" y1="126" x2="366" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="366,116 369.8,123.0 362.2,123.0" />
+  <rect x="418" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="454" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W3</text>
+  <text x="454" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="450" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 3</text>
+  <rect x="420.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="432.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="445.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="457.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="470.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="450" y1="173" x2="450" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="450,200 446.2,193.0 453.8,193.0" />
+  <rect x="422" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M429 202v56 M422 209h56 M436 202v56 M422 216h56 M443 202v56 M422 223h56 M450 202v56 M422 230h56 M457 202v56 M422 237h56 M464 202v56 M422 244h56 M471 202v56 M422 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M478 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H458 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="454" y1="126" x2="454" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="454,116 457.8,123.0 450.2,123.0" />
+  <rect x="506" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="542" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W4</text>
+  <text x="542" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="538" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 4</text>
+  <rect x="508.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="520.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="533.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="545.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="558.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="538" y1="173" x2="538" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="538,200 534.2,193.0 541.8,193.0" />
+  <rect x="510" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M517 202v56 M510 209h56 M524 202v56 M510 216h56 M531 202v56 M510 223h56 M538 202v56 M510 230h56 M545 202v56 M510 237h56 M552 202v56 M510 244h56 M559 202v56 M510 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M566 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H546 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="542" y1="126" x2="542" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="542,116 545.8,123.0 538.2,123.0" />
+  <rect x="594" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="630" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W5</text>
+  <text x="630" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="626" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 5</text>
+  <rect x="596.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="608.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="621.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="633.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="646.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="626" y1="173" x2="626" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="626,200 622.2,193.0 629.8,193.0" />
+  <rect x="598" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M605 202v56 M598 209h56 M612 202v56 M598 216h56 M619 202v56 M598 223h56 M626 202v56 M598 230h56 M633 202v56 M598 237h56 M640 202v56 M598 244h56 M647 202v56 M598 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M654 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H634 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="630" y1="126" x2="630" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="630,116 633.8,123.0 626.2,123.0" />
+  <rect x="682" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="718" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W6</text>
+  <text x="718" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="714" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 6</text>
+  <rect x="684.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="696.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="709.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="721.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="734.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="714" y1="173" x2="714" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="714,200 710.2,193.0 717.8,193.0" />
+  <rect x="686" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M693 202v56 M686 209h56 M700 202v56 M686 216h56 M707 202v56 M686 223h56 M714 202v56 M686 230h56 M721 202v56 M686 237h56 M728 202v56 M686 244h56 M735 202v56 M686 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M742 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H722 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="718" y1="126" x2="718" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="718,116 721.8,123.0 714.2,123.0" />
+  <rect x="770" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="806" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W7</text>
+  <text x="806" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="802" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 7</text>
+  <rect x="772.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="784.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="797.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="809.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="822.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="802" y1="173" x2="802" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="802,200 798.2,193.0 805.8,193.0" />
+  <rect x="774" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M781 202v56 M774 209h56 M788 202v56 M774 216h56 M795 202v56 M774 223h56 M802 202v56 M774 230h56 M809 202v56 M774 237h56 M816 202v56 M774 244h56 M823 202v56 M774 251h56" stroke="#0d9488" stroke-width="0.6" />
+  <path d="M830 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H810 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="806" y1="126" x2="806" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="806,116 809.8,123.0 802.2,123.0" />
 </svg>

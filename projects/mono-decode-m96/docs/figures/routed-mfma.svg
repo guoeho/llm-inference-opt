@@ -1,103 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="311" viewBox="0 0 900 311">
-  <title>Wave 0: two FP8 MFMAs share one 32-element slice of K</title>
-  <rect width="900" height="311" fill="#ffffff" />
-  <text x="450" y="27" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 0   /   32 weight columns in one slice of K</text>
-  <rect x="130" y="43" width="640" height="44" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="450" y="71" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Same activation tile for both instructions    [6, 32] padded to [16, 32]</text>
-  <line x1="230" y1="88" x2="230" y2="103" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="230,112 225,103 235,103" />
-  <text x="230" y="134" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">MFMA 0    /    Weight columns 0-15</text>
-  <text x="43" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">0</text>
-  <rect x="18" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="30" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="43" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="55" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="96" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">1</text>
-  <rect x="71" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="83" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="96" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="108" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="149" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">2</text>
-  <rect x="124" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="136" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="149" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="161" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="202" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">3</text>
-  <rect x="177" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="189" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="202" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="214" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="255" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">4</text>
-  <rect x="230" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="242" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="255" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="267" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="308" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">5</text>
-  <rect x="283" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="295" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="308" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="320" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="361" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">6</text>
-  <rect x="336" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="348" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="361" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="373" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="414" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">7</text>
-  <rect x="389" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="401" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="414" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="426" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <line x1="230" y1="213" x2="230" y2="226" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="230,235 225,226 235,226" />
-  <rect x="18" y="238" width="422" height="58" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="230" y="261" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">[16, 32] x [32, 16]  -&gt;  [16, 16]</text>
-  <text x="230" y="284" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Partial sums for pairs 0-7</text>
-  <line x1="670" y1="88" x2="670" y2="103" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="670,112 665,103 675,103" />
-  <text x="670" y="134" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">MFMA 1    /    Weight columns 16-31</text>
-  <text x="483" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">8</text>
-  <rect x="458" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="470" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="483" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="495" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="536" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">9</text>
-  <rect x="511" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="523" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="536" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="548" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="589" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">10</text>
-  <rect x="564" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="576" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="589" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="601" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="642" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">11</text>
-  <rect x="617" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="629" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="642" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="654" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="695" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">12</text>
-  <rect x="670" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="682" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="695" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="707" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="748" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">13</text>
-  <rect x="723" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="735" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="748" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="760" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="801" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">14</text>
-  <rect x="776" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="788" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="801" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="813" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <text x="854" y="160" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">15</text>
-  <rect x="829" y="170" width="24" height="39" rx="4" fill="#eaf7f3" stroke="#07685e" stroke-width="1" />
-  <text x="841" y="196" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">G</text>
-  <rect x="854" y="170" width="24" height="39" rx="4" fill="#edf5ff" stroke="#205999" stroke-width="1" />
-  <text x="866" y="196" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">U</text>
-  <line x1="670" y1="213" x2="670" y2="226" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="670,235 665,226 675,226" />
-  <rect x="458" y="238" width="422" height="58" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="670" y="261" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">[16, 32] x [32, 16]  -&gt;  [16, 16]</text>
-  <text x="670" y="284" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Partial sums for pairs 8-15</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="302" viewBox="0 0 900 302">
+  <title>Wave 0: two 16x16x32 FP8 MFMAs share one 32-element K-slice</title>
+  <rect x="0" y="0" width="900" height="302" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 0: two 16x16x32 FP8 MFMAs share one 32-element K-slice</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Each MFMA computes 8 interleaved (gate, up) pairs; activations and scales are read from LDS only once</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="116" y="68" width="668" height="38" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="450" y="91" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Same activation slice for both MFMAs:   [6, 32]  padded to  [16, 32]  (token 5 repeated)</text>
+  <line x1="232" y1="106" x2="232" y2="121" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="232,128 228.2,121.0 235.8,121.0" />
+  <text x="232" y="144" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">MFMA 0   |   Weight cols 0-15</text>
+  <text x="48" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">0</text>
+  <rect x="24" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="35" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="48" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="59" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="100" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1</text>
+  <rect x="76" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="87" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="100" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="111" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="152" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">2</text>
+  <rect x="128" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="139" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="152" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="163" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="204" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">3</text>
+  <rect x="180" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="191" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="204" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="215" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="256" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">4</text>
+  <rect x="232" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="243" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="256" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="267" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="308" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">5</text>
+  <rect x="284" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="295" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="308" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="319" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="360" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">6</text>
+  <rect x="336" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="347" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="360" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="371" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="412" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">7</text>
+  <rect x="388" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="399" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="412" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="423" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <line x1="232" y1="208" x2="232" y2="221" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="232,228 228.2,221.0 235.8,221.0" />
+  <rect x="24" y="228" width="416" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="232.0" y="250.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">[16, 32] x [32, 16]  -&gt;  [16, 16] partial sum</text>
+  <text x="232.0" y="267.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Interleaved pairs 0-7  (FP32 FMA applies scales)</text>
+  <line x1="668" y1="106" x2="668" y2="121" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="668,128 664.2,121.0 671.8,121.0" />
+  <text x="668" y="144" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">MFMA 1   |   Weight cols 16-31</text>
+  <text x="484" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">8</text>
+  <rect x="460" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="471" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="484" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="495" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="536" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">9</text>
+  <rect x="512" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="523" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="536" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="547" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="588" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">10</text>
+  <rect x="564" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="575" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="588" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="599" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="640" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">11</text>
+  <rect x="616" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="627" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="640" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="651" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="692" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">12</text>
+  <rect x="668" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="679" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="692" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="703" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="744" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">13</text>
+  <rect x="720" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="731" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="744" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="755" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="796" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">14</text>
+  <rect x="772" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="783" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="796" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="807" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <text x="848" y="164" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">15</text>
+  <rect x="824" y="172" width="22" height="34" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.0" />
+  <text x="835" y="193" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">G</text>
+  <rect x="848" y="172" width="22" height="34" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="859" y="193" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">U</text>
+  <line x1="668" y1="208" x2="668" y2="221" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="668,228 664.2,221.0 671.8,221.0" />
+  <rect x="460" y="228" width="416" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="668.0" y="250.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">[16, 32] x [32, 16]  -&gt;  [16, 16] partial sum</text>
+  <text x="668.0" y="267.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Interleaved pairs 8-15  (FP32 FMA applies scales)</text>
 </svg>

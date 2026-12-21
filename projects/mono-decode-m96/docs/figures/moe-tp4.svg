@@ -1,87 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="672" viewBox="0 0 900 672">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="598" viewBox="0 0 900 598">
   <title>MoE on one TP4 rank and the final All-Reduce</title>
-  <rect width="900" height="672" fill="#ffffff" />
-  <rect x="18" y="16" width="632" height="54" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="334" y="49" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">X after RMSNorm     [M, 5120]     BF16</text>
-  <line x1="170" y1="70" x2="170" y2="87" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="170,96 165,87 175,87" />
-  <rect x="18" y="96" width="304" height="58" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
-  <text x="170" y="119" fill="#07685e" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">Shared expert</text>
-  <text x="170" y="142" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Quantized X    [M, 5120]    MXFP8</text>
-  <line x1="170" y1="154" x2="170" y2="171" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="170,180 165,171 175,171" />
-  <rect x="18" y="180" width="304" height="74" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
-  <text x="170" y="201" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate and up   (MXFP8 weights)</text>
-  <text x="170" y="223" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[M, 5120] x [576, 5120]^T</text>
-  <text x="170" y="244" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">FP32 sums    [M, 576] each</text>
-  <line x1="170" y1="254" x2="170" y2="271" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="170,280 165,271 175,271" />
-  <rect x="18" y="280" width="304" height="52" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
-  <text x="170" y="301" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">SwiGLU    [M, 576]</text>
-  <text x="170" y="322" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Quantize BF16 to MXFP8</text>
-  <line x1="170" y1="332" x2="170" y2="349" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="170,358 165,349 175,349" />
-  <rect x="18" y="358" width="304" height="74" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
-  <text x="170" y="379" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Down   (MXFP8 weights)</text>
-  <text x="170" y="401" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[M, 576] x [5120, 576]^T</text>
-  <text x="170" y="422" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Partial sum   [M, 5120]</text>
-  <line x1="498" y1="70" x2="498" y2="87" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="498,96 493,87 503,87" />
-  <rect x="346" y="96" width="304" height="58" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="498" y="119" fill="#205999" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">One routed expert</text>
-  <text x="498" y="142" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Quantized X    [R, 5120]    MXFP8</text>
-  <line x1="498" y1="154" x2="498" y2="171" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="498,180 493,171 503,171" />
-  <rect x="346" y="180" width="304" height="74" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="498" y="201" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate and up   (MXFP4 weights)</text>
-  <text x="498" y="223" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[R, 5120] x [576, 5120]^T</text>
-  <text x="498" y="244" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">FP32 sums    [R, 576] each</text>
-  <line x1="498" y1="254" x2="498" y2="271" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="498,280 493,271 503,271" />
-  <rect x="346" y="280" width="304" height="52" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="498" y="301" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">SwiGLU    [R, 576]</text>
-  <text x="498" y="322" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Quantize BF16 to MXFP8</text>
-  <line x1="498" y1="332" x2="498" y2="349" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="498,358 493,349 503,349" />
-  <rect x="346" y="358" width="304" height="74" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="498" y="379" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Down   (MXFP4 weights)</text>
-  <text x="498" y="401" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[R, 576] x [5120, 576]^T</text>
-  <text x="498" y="422" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Partial sum   [R, 5120]</text>
-  <line x1="650" y1="43" x2="685" y2="43" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#914919" points="694,43 685,48 685,38" />
-  <rect x="694" y="16" width="188" height="54" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
-  <text x="788" y="39" fill="#914919" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Router</text>
-  <text x="788" y="59" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Scores   [M, 384]</text>
-  <line x1="788" y1="70" x2="788" y2="87" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#914919" points="788,96 783,87 793,87" />
-  <rect x="694" y="96" width="188" height="58" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
-  <text x="788" y="119" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Top 6 per token</text>
-  <text x="788" y="142" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Expert IDs   [M, 6]</text>
-  <line x1="694" y1="125" x2="659" y2="125" stroke="#914919" stroke-width="2" stroke-dasharray="5 4" />
-  <polygon fill="#914919" points="650,125 659,120 659,130" />
-  <line x1="788" y1="154" x2="788" y2="264" stroke="#914919" stroke-width="2" stroke-dasharray="5 4" />
-  <polygon fill="#914919" points="788,273 783,264 793,264" />
-  <text x="788" y="295" fill="#914919" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Routing weights</text>
-  <text x="788" y="317" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[M, 6]</text>
-  <line x1="788" y1="329" x2="788" y2="449" stroke="#914919" stroke-width="2" stroke-dasharray="5 4" />
-  <polygon fill="#914919" points="788,458 783,449 793,449" />
-  <line x1="498" y1="432" x2="498" y2="449" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="498,458 493,449 503,449" />
-  <rect x="346" y="458" width="536" height="58" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="614" y="482" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Weighted sum of 6 routed outputs per token</text>
-  <text x="614" y="504" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Combine 6M routed rows into one partial sum   [M, 5120]</text>
-  <line x1="170" y1="432" x2="170" y2="535" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="170,544 165,535 175,535" />
-  <line x1="498" y1="516" x2="498" y2="535" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="498,544 493,535 503,535" />
-  <rect x="18" y="544" width="632" height="46" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="334" y="573" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Add on this rank     [M, 5120]</text>
-  <line x1="334" y1="590" x2="334" y2="605" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="334,614 329,605 339,605" />
-  <rect x="18" y="614" width="632" height="42" rx="9" fill="#183349" stroke="#183349" stroke-width="1.5" />
-  <text x="334" y="641" fill="#ffffff" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">TP4 All-Reduce</text>
-  <line x1="650" y1="635" x2="685" y2="635" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="694,635 685,640 685,630" />
-  <rect x="694" y="614" width="188" height="42" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="788" y="641" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Output   [M, 5120]</text>
+  <rect x="0" y="0" width="900" height="598" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">MoE on one TP4 rank and the final All-Reduce</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">TP4 shards the intermediate dim (2304 -&gt; 576/rank); both experts quantize X and SwiGLU output to MXFP8</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="24" y="68" width="608" height="42" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="328" y="93" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">X after FFN seam RMSNorm     [M, 5120]     BF16  (replicated on all 4 ranks)</text>
+  <line x1="168" y1="110" x2="168" y2="125" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,132 164.2,125.0 171.8,125.0" />
+  <rect x="24" y="132" width="288" height="50" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="153.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared expert (M rows)</text>
+  <text x="168.0" y="170.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Quantize X -&gt; [M, 5120]  MXFP8</text>
+  <line x1="168" y1="182" x2="168" y2="195" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,202 164.2,195.0 171.8,195.0" />
+  <rect x="24" y="202" width="288" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="225.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up  (MXFP8)</text>
+  <text x="168.0" y="242.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120] x [576, 5120]^T  -&gt;  FP32 [M, 576]</text>
+  <line x1="168" y1="260" x2="168" y2="273" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,280 164.2,273.0 171.8,273.0" />
+  <rect x="24" y="280" width="288" height="54" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="303.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU  [M, 576]</text>
+  <text x="168.0" y="320.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Clamp, BF16 round, quantize to MXFP8</text>
+  <line x1="168" y1="330" x2="168" y2="343" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,350 164.2,343.0 171.8,343.0" />
+  <rect x="24" y="350" width="288" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="373.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down  (MXFP8)</text>
+  <text x="168.0" y="390.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 576] x [5120, 576]^T  -&gt;  partial [M, 5120]</text>
+  <line x1="488" y1="110" x2="488" y2="125" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,132 484.2,125.0 491.8,125.0" />
+  <rect x="344" y="132" width="288" height="50" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="153.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">One routed expert (R rows)</text>
+  <text x="488.0" y="170.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Quantize X -&gt; [R, 5120]  MXFP8</text>
+  <line x1="488" y1="182" x2="488" y2="195" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,202 484.2,195.0 491.8,195.0" />
+  <rect x="344" y="202" width="288" height="54" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="225.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up  (MXFP4)</text>
+  <text x="488.0" y="242.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[R, 5120] x [576, 5120]^T  -&gt;  FP32 [R, 576]</text>
+  <line x1="488" y1="260" x2="488" y2="273" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,280 484.2,273.0 491.8,273.0" />
+  <rect x="344" y="280" width="288" height="54" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="303.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU  [R, 576]</text>
+  <text x="488.0" y="320.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Clamp, BF16 round, quantize to MXFP8</text>
+  <line x1="488" y1="330" x2="488" y2="343" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,350 484.2,343.0 491.8,343.0" />
+  <rect x="344" y="350" width="288" height="54" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="373.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down  (MXFP4)</text>
+  <text x="488.0" y="390.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[R, 576] x [5120, 576]^T  -&gt;  partial [R, 5120]</text>
+  <line x1="632" y1="89" x2="669" y2="89" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="676,89 669.0,92.8 669.0,85.2" />
+  <rect x="676" y="68" width="200" height="42" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="776.0" y="85.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Router</text>
+  <text x="776.0" y="102.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Scores  [M, 384]</text>
+  <line x1="776" y1="110" x2="776" y2="125" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="776,132 772.2,125.0 779.8,125.0" />
+  <rect x="676" y="132" width="200" height="50" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="776.0" y="153.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Top-6 per token</text>
+  <text x="776.0" y="170.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Expert IDs  [M, 6]</text>
+  <line x1="676" y1="157" x2="639" y2="157" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
+  <polygon fill="#92400e" points="632,157 639.0,153.2 639.0,160.8" />
+  <line x1="776" y1="182" x2="776" y2="259" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
+  <polygon fill="#92400e" points="776,266 772.2,259.0 779.8,259.0" />
+  <rect x="676" y="266" width="200" height="48" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="776.0" y="286.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routing weights</text>
+  <text x="776.0" y="303.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 6]  (FP32)</text>
+  <line x1="776" y1="314" x2="776" y2="419" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
+  <polygon fill="#92400e" points="776,426 772.2,419.0 779.8,419.0" />
+  <line x1="488" y1="404" x2="488" y2="419" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,426 484.2,419.0 491.8,419.0" />
+  <rect x="344" y="426" width="532" height="48" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="610.0" y="446.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Weighted sum of 6 routed outputs per token</text>
+  <text x="610.0" y="463.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Combine 6M routed rows in top-6 order -&gt; [M, 5120] partial sum</text>
+  <line x1="168" y1="404" x2="168" y2="489" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,496 164.2,489.0 171.8,489.0" />
+  <line x1="488" y1="474" x2="488" y2="489" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,496 484.2,489.0 491.8,489.0" />
+  <rect x="24" y="496" width="608" height="38" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="328" y="520" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Add shared + routed on this rank     [M, 5120]</text>
+  <line x1="328" y1="534" x2="328" y2="543" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#0f172a" points="328,550 324.2,543.0 331.8,543.0" />
+  <rect x="24" y="550" width="608" height="36" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1.4" />
+  <text x="328" y="572" fill="#ffffff" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">TP4 All-Reduce  (rank 0 -&gt; 3 FP32 sum, round to BF16)</text>
+  <line x1="632" y1="568" x2="669" y2="568" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#0f172a" points="676,568 669.0,571.8 669.0,564.2" />
+  <rect x="676" y="550" width="200" height="36" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="776.0" y="572.5" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Output  [M, 5120]</text>
 </svg>

@@ -1,39 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="228" viewBox="0 0 900 228">
-  <title>Workgroup synchronization before reading and reusing the LDS buffer</title>
-  <rect width="900" height="228" fill="#ffffff" />
-  <rect x="10" y="12" width="754" height="141" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="387" y="40" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">One LDS buffer for partial sums   (8,192 B)</text>
-  <rect x="22" y="74" width="118" height="62" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
-  <text x="81" y="99" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Write gate</text>
-  <text x="81" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">8 waves</text>
-  <line x1="140" y1="111" x2="209" y2="111" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="218,111 209,116 209,106" />
-  <text x="179" y="81" fill="#07685e" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">All writes</text>
-  <text x="179" y="99" fill="#07685e" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">done</text>
-  <rect x="218" y="74" width="126" height="62" rx="9" fill="#ffffff" stroke="#07685e" stroke-width="1.5" />
-  <text x="281" y="99" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Reduce gate</text>
-  <text x="281" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">96 threads</text>
-  <rect x="430" y="74" width="118" height="62" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="489" y="99" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Write up</text>
-  <text x="489" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">8 waves</text>
-  <line x1="548" y1="111" x2="617" y2="111" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="626,111 617,116 617,106" />
-  <text x="587" y="81" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">All writes</text>
-  <text x="587" y="99" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">done</text>
-  <rect x="626" y="74" width="126" height="62" rx="9" fill="#ffffff" stroke="#205999" stroke-width="1.5" />
-  <text x="689" y="99" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Reduce up</text>
-  <text x="689" y="122" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">96 threads</text>
-  <line x1="344" y1="111" x2="421" y2="111" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="430,111 421,116 421,106" />
-  <text x="387" y="81" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">All reads</text>
-  <text x="387" y="99" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">done</text>
-  <rect x="792" y="74" width="98" height="62" rx="9" fill="#183349" stroke="#183349" stroke-width="1.5" />
-  <text x="841" y="112" fill="#ffffff" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">SwiGLU</text>
-  <line x1="752" y1="111" x2="783" y2="111" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="792,111 783,116 783,106" />
-  <path d="M281 136 V203" fill="none" stroke="#07685e" stroke-width="2" />
-  <path d="M281 203 H841" fill="none" stroke="#07685e" stroke-width="2" />
-  <line x1="841" y1="203" x2="841" y2="145" stroke="#07685e" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#07685e" points="841,136 846,145 836,145" />
-  <text x="561" y="191" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate values stay in registers</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="262" viewBox="0 0 900 262">
+  <title>Reusing the 8,192 B LDS buffer across gate, up, and SwiGLU</title>
+  <rect x="0" y="0" width="900" height="262" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reusing the 8,192 B LDS buffer across gate, up, and SwiGLU</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Three workgroup barriers order writes and reads; gate results stay in VGPRs while up overwrites LDS</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="76" y="105" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS (8,192 B)</text>
+  <text x="76" y="121" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">shared buffer</text>
+  <text x="76" y="180" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">VGPRs</text>
+  <text x="76" y="196" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96 threads</text>
+  <rect x="144" y="82" width="118" height="56" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="203.0" y="106.0" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Write gate</text>
+  <text x="203.0" y="123.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8 waves (FP32)</text>
+  <rect x="284" y="82" width="124" height="56" rx="6" fill="#ffffff" stroke="#065f5b" stroke-width="1.4" />
+  <text x="346.0" y="106.0" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reduce gate</text>
+  <text x="346.0" y="123.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96 threads -&gt; reg</text>
+  <rect x="430" y="82" width="118" height="56" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="489.0" y="106.0" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Write up</text>
+  <text x="489.0" y="123.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8 waves (overwrite)</text>
+  <rect x="570" y="82" width="124" height="56" rx="6" fill="#ffffff" stroke="#1e40af" stroke-width="1.4" />
+  <text x="632.0" y="106.0" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reduce up</text>
+  <text x="632.0" y="123.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96 threads -&gt; reg</text>
+  <line x1="273" y1="70" x2="273" y2="150" stroke="#92400e" stroke-width="1.6" stroke-dasharray="4 3" />
+  <rect x="245" y="152" width="56" height="18" rx="9.0" fill="#fce8c5" stroke="#d97706" stroke-width="0.9" />
+  <text x="273.0" y="164.325" fill="#92400e" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">barrier 1</text>
+  <line x1="419" y1="70" x2="419" y2="150" stroke="#92400e" stroke-width="1.6" stroke-dasharray="4 3" />
+  <rect x="391" y="152" width="56" height="18" rx="9.0" fill="#fce8c5" stroke="#d97706" stroke-width="0.9" />
+  <text x="419.0" y="164.325" fill="#92400e" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">barrier 2</text>
+  <line x1="559" y1="70" x2="559" y2="150" stroke="#92400e" stroke-width="1.6" stroke-dasharray="4 3" />
+  <rect x="531" y="152" width="56" height="18" rx="9.0" fill="#fce8c5" stroke="#d97706" stroke-width="0.9" />
+  <text x="559.0" y="164.325" fill="#92400e" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">barrier 3</text>
+  <line x1="694" y1="110" x2="723" y2="110" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="730,110 723.0,113.8 723.0,106.2" />
+  <rect x="730" y="82" width="146" height="56" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1.4" />
+  <text x="803.0" y="106.0" fill="#ffffff" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU</text>
+  <text x="803.0" y="123.0" fill="#e2e8f0" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">SiLU(gate) x up -&gt; BF16</text>
+  <rect x="284" y="182" width="410" height="26" rx="5" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
+  <text x="489" y="199" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate values stay live in VGPRs (zero LDS cost)</text>
+  <line x1="346" y1="138" x2="346" y2="175" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="4 3" />
+  <polygon fill="#065f5b" points="346,182 342.2,175.0 349.8,175.0" />
+  <path d="M694 195 H803" fill="none" stroke="#065f5b" stroke-width="1.5" />
+  <line x1="803" y1="195" x2="803" y2="145" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="803,138 806.8,145.0 799.2,145.0" />
+  <text x="450" y="240" fill="#475569" text-anchor="middle" font-size="10.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Time flows left to right.  Barrier 2 guarantees all 96 threads finish reading gate before up writes the same addresses.</text>
 </svg>

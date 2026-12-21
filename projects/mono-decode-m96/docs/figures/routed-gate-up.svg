@@ -1,83 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="443" viewBox="0 0 900 443">
-  <title>Routed gate and up: one task per interleaved tile, eight waves per task</title>
-  <rect width="900" height="443" fill="#ffffff" />
-  <text x="450" y="28" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">One expert   /   7 rows x 1152 interleaved columns   /   18 tasks</text>
-  <text x="181" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">0-127</text>
-  <rect x="143" y="72" width="76" height="55" rx="9" fill="#205999" stroke="#205999" stroke-width="1.5" />
-  <rect x="143" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="264" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">128-255</text>
-  <rect x="226" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="226" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="347" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">256-383</text>
-  <rect x="309" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="309" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="430" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">384-511</text>
-  <rect x="392" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="392" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="513" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">512-639</text>
-  <rect x="475" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="475" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="596" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">640-767</text>
-  <rect x="558" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="558" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="679" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">768-895</text>
-  <rect x="641" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="641" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="762" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">896-1023</text>
-  <rect x="724" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="724" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="845" y="61" fill="#183349" text-anchor="middle" font-size="14" font-family="Arial, Helvetica, sans-serif" font-weight="700">1024-1151</text>
-  <rect x="807" y="72" width="76" height="55" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <rect x="807" y="133" width="76" height="27" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="72" y="61" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Columns</text>
-  <text x="72" y="105" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rows 0-5</text>
-  <text x="72" y="152" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Row 6</text>
-  <text x="181" y="105" fill="#ffffff" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">6 x 128</text>
-  <text x="181" y="152" fill="#205999" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="700">1 x 128</text>
-  <text x="450" y="194" fill="#205999" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">One workgroup   /   128 columns = 64 gate and up pairs</text>
-  <text x="72" y="230" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Columns</text>
-  <text x="72" y="272" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">K  0-2559</text>
-  <text x="72" y="323" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">K  2560-5119</text>
-  <text x="72" y="391" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">LDS</text>
-  <text x="72" y="413" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">reduction</text>
-  <text x="232" y="230" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">0-31</text>
-  <rect x="143" y="245" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="232" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 0</text>
-  <rect x="143" y="296" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="232" y="323" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 2</text>
-  <line x1="232" y1="339" x2="232" y2="355" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="232,364 227,355 237,355" />
-  <rect x="143" y="367" width="178" height="56" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="232" y="389" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 0 + wave 2</text>
-  <text x="232" y="412" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">6 x 32   /   Pairs 0-15</text>
-  <text x="419" y="230" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">32-63</text>
-  <rect x="330" y="245" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="419" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 1</text>
-  <rect x="330" y="296" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="419" y="323" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 3</text>
-  <line x1="419" y1="339" x2="419" y2="355" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="419,364 414,355 424,355" />
-  <rect x="330" y="367" width="178" height="56" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="419" y="389" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 1 + wave 3</text>
-  <text x="419" y="412" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">6 x 32   /   Pairs 16-31</text>
-  <text x="606" y="230" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">64-95</text>
-  <rect x="517" y="245" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="606" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 4</text>
-  <rect x="517" y="296" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="606" y="323" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 6</text>
-  <line x1="606" y1="339" x2="606" y2="355" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="606,364 601,355 611,355" />
-  <rect x="517" y="367" width="178" height="56" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="606" y="389" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 4 + wave 6</text>
-  <text x="606" y="412" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">6 x 32   /   Pairs 32-47</text>
-  <text x="793" y="230" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">96-127</text>
-  <rect x="704" y="245" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="793" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 5</text>
-  <rect x="704" y="296" width="178" height="42" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="793" y="323" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 7</text>
-  <line x1="793" y1="339" x2="793" y2="355" stroke="#205999" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#205999" points="793,364 788,355 798,355" />
-  <rect x="704" y="367" width="178" height="56" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="793" y="389" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Wave 5 + wave 7</text>
-  <text x="793" y="412" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">6 x 32   /   Pairs 48-63</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="414" viewBox="0 0 900 414">
+  <title>Routed gate/up: 128-column task tiling and 4 wave pairs</title>
+  <rect x="0" y="0" width="900" height="414" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routed gate/up: 128-column task tiling and 4 wave pairs</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Example expert receives R = 7 tokens -&gt; 2 rows x 9 tiles = 18 tasks.  Each wave pair splits K = 5120 in half.</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="76" y="86" fill="#1e293b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rows 0-5</text>
+  <text x="76" y="128" fill="#1e293b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Row 6</text>
+  <text x="174" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">0-127</text>
+  <rect x="136" y="78" width="76" height="36" rx="4" fill="#1e40af" stroke="#1e40af" stroke-width="1.1" />
+  <rect x="136" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="256" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">128-255</text>
+  <rect x="218" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="218" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="338" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">256-383</text>
+  <rect x="300" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="300" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="420" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">384-511</text>
+  <rect x="382" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="382" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="502" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">512-639</text>
+  <rect x="464" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="464" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="584" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">640-767</text>
+  <rect x="546" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="546" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="666" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">768-895</text>
+  <rect x="628" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="628" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="748" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">896-1023</text>
+  <rect x="710" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="710" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="830" y="70" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1024-1151</text>
+  <rect x="792" y="78" width="76" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <rect x="792" y="120" width="76" height="22" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.0" />
+  <text x="174" y="100" fill="#ffffff" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">6 x 128</text>
+  <text x="174" y="135" fill="#1e40af" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1 x 128</text>
+  <line x1="24" y1="160" x2="876" y2="160" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="296" y="170" width="308" height="24" rx="12.0" fill="#d8e6fb" stroke="#2563eb" stroke-width="0.9" />
+  <text x="450.0" y="185.85" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Zoom: 1 workgroup = 128 cols (64 gate/up pairs)</text>
+  <text x="76" y="222" fill="#1e293b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Cols</text>
+  <text x="76" y="256" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K: 0-2559</text>
+  <text x="76" y="300" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K: 2560-5119</text>
+  <text x="76" y="362" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS</text>
+  <text x="76" y="377" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">reduction</text>
+  <text x="225" y="222" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">0-31</text>
+  <rect x="136" y="234" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="225" y="256" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 0</text>
+  <rect x="136" y="278" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="225" y="300" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 2</text>
+  <line x1="225" y1="314" x2="225" y2="331" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="225,338 221.2,331.0 228.8,331.0" />
+  <rect x="136" y="340" width="178" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="225.0" y="362.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 0 + Wave 2</text>
+  <text x="225.0" y="379.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">6 x 32  |  pairs 0-15</text>
+  <text x="411" y="222" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">32-63</text>
+  <rect x="322" y="234" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="411" y="256" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 1</text>
+  <rect x="322" y="278" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="411" y="300" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 3</text>
+  <line x1="411" y1="314" x2="411" y2="331" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="411,338 407.2,331.0 414.8,331.0" />
+  <rect x="322" y="340" width="178" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="411.0" y="362.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 1 + Wave 3</text>
+  <text x="411.0" y="379.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">6 x 32  |  pairs 16-31</text>
+  <text x="597" y="222" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">64-95</text>
+  <rect x="508" y="234" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="597" y="256" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 4</text>
+  <rect x="508" y="278" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="597" y="300" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 6</text>
+  <line x1="597" y1="314" x2="597" y2="331" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="597,338 593.2,331.0 600.8,331.0" />
+  <rect x="508" y="340" width="178" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="597.0" y="362.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 4 + Wave 6</text>
+  <text x="597.0" y="379.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">6 x 32  |  pairs 32-47</text>
+  <text x="783" y="222" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">96-127</text>
+  <rect x="694" y="234" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="783" y="256" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 5</text>
+  <rect x="694" y="278" width="178" height="36" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="783" y="300" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 7</text>
+  <line x1="783" y1="314" x2="783" y2="331" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="783,338 779.2,331.0 786.8,331.0" />
+  <rect x="694" y="340" width="178" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="783.0" y="362.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 5 + Wave 7</text>
+  <text x="783.0" y="379.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">6 x 32  |  pairs 48-63</text>
 </svg>

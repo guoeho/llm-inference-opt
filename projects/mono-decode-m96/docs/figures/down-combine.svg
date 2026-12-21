@@ -1,47 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="375" viewBox="0 0 900 375">
-  <title>Token 4: combine seven vectors in LDS and send one partial sum to every rank</title>
-  <rect width="900" height="375" fill="#ffffff" />
-  <text x="450" y="28" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 4   /   Columns 0-15   /   16 values per box</text>
-  <text x="249" y="63" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Weighted routed results in LDS</text>
-  <text x="249" y="87" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[6M, 16] per task</text>
-  <text x="580" y="63" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Shared in LDS</text>
-  <text x="580" y="87" fill="#07685e" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[M, 16] per task</text>
-  <text x="790" y="63" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Temporary LDS</text>
-  <text x="790" y="87" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Up to 6 rows x 16</text>
-  <rect x="17" y="103" width="73" height="44" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="53" y="131" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 0</text>
-  <rect x="95" y="103" width="73" height="44" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="131" y="131" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 1</text>
-  <rect x="173" y="103" width="73" height="44" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="209" y="131" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 2</text>
-  <rect x="251" y="103" width="73" height="44" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="287" y="131" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 3</text>
-  <rect x="329" y="103" width="73" height="44" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="365" y="131" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 4</text>
-  <rect x="407" y="103" width="73" height="44" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="443" y="131" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 5</text>
-  <text x="249" y="173" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Add from left to right in top-6 order</text>
-  <text x="504" y="132" fill="#183349" text-anchor="middle" font-size="23" font-family="Arial, Helvetica, sans-serif" font-weight="700">+</text>
-  <rect x="524" y="103" width="112" height="44" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
-  <text x="580" y="131" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Shared</text>
-  <line x1="649" y1="125" x2="681" y2="125" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="690,125 681,130 681,120" />
-  <rect x="700" y="103" width="179" height="44" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="789" y="131" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rank partial sum</text>
-  <line x1="789" y1="149" x2="789" y2="198" stroke="#183349" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#183349" points="789,207 784,198 794,198" />
-  <rect x="17" y="210" width="862" height="148" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="450" y="239" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Write the same 16 values to all four peer buffers in HBM</text>
-  <rect x="36" y="255" width="196" height="82" rx="9" fill="#ffffff" stroke="#183349" stroke-width="1.5" />
-  <text x="134" y="285" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rank 0</text>
-  <text x="134" y="314" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">16 BF16 values</text>
-  <rect x="246" y="255" width="196" height="82" rx="9" fill="#ffffff" stroke="#183349" stroke-width="1.5" />
-  <text x="344" y="285" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rank 1</text>
-  <text x="344" y="314" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">16 BF16 values</text>
-  <rect x="456" y="255" width="196" height="82" rx="9" fill="#ffffff" stroke="#183349" stroke-width="1.5" />
-  <text x="554" y="285" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rank 2</text>
-  <text x="554" y="314" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">16 BF16 values</text>
-  <rect x="666" y="255" width="196" height="82" rx="9" fill="#ffffff" stroke="#183349" stroke-width="1.5" />
-  <text x="764" y="285" fill="#183349" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rank 3</text>
-  <text x="764" y="314" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">16 BF16 values</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="338" viewBox="0 0 900 338">
+  <title>Token 4 combine: fixed top-6 order in LDS before TP4 All-Reduce</title>
+  <rect x="0" y="0" width="900" height="338" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Token 4 combine: fixed top-6 order in LDS before TP4 All-Reduce</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Because every addition rounds to BF16, waves write separate slots; one barrier precedes ordered summation</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="246" y="78" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Weighted routed results in LDS</text>
+  <text x="246" y="94" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[6M, 16] per slot  (2 B/elem)</text>
+  <text x="568" y="78" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared in LDS</text>
+  <text x="568" y="94" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 16] per slot</text>
+  <text x="780" y="78" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Temp LDS</text>
+  <text x="780" y="94" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">up to 6 x 16</text>
+  <rect x="24" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="58" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 0</text>
+  <rect x="99" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="133" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 1</text>
+  <rect x="174" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="208" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 2</text>
+  <rect x="249" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="283" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 3</text>
+  <rect x="324" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="358" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 4</text>
+  <rect x="399" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="433" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 5</text>
+  <text x="246" y="164" fill="#1e40af" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Sum left -&gt; right in fixed top-6 order</text>
+  <text x="494" y="131" fill="#0f172a" text-anchor="middle" font-size="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">+</text>
+  <rect x="514" y="106" width="108" height="40" rx="5" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
+  <text x="568" y="130" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared</text>
+  <line x1="628" y1="126" x2="677" y2="126" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="684,126 677.0,129.8 677.0,122.2" />
+  <rect x="684" y="106" width="192" height="40" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="780" y="130" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank partial sum (BF16)</text>
+  <line x1="780" y1="146" x2="780" y2="189" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="780,196 776.2,189.0 783.8,189.0" />
+  <rect x="24" y="196" width="852" height="118" rx="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="450" y="222" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Broadcast the same 16 BF16 values to all 4 peer buffers in HBM</text>
+  <rect x="42" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="138.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 0 peer buffer</text>
+  <text x="138.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <rect x="250" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="346.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 1 peer buffer</text>
+  <text x="346.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <rect x="458" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="554.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 2 peer buffer</text>
+  <text x="554.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <rect x="666" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="762.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 3 peer buffer</text>
+  <text x="762.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
 </svg>

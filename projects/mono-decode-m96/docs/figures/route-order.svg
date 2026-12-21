@@ -1,44 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="306" viewBox="0 0 900 306">
-  <title>Pick 26 keeps its identity across two different layouts</title>
-  <rect width="900" height="306" fill="#ffffff" />
-  <text x="450" y="28" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="700">One routing choice in two orders</text>
-  <text x="109" y="70" fill="#914919" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 4</text>
-  <text x="109" y="93" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">In top-6 order</text>
-  <rect x="214" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="265" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 0</text>
-  <text x="265" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 24</text>
-  <rect x="325" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="376" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 1</text>
-  <text x="376" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 25</text>
-  <rect x="436" y="46" width="102" height="60" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
-  <text x="487" y="68" fill="#914919" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 2</text>
-  <text x="487" y="94" fill="#914919" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 26</text>
-  <rect x="547" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="598" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 3</text>
-  <text x="598" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 27</text>
-  <rect x="658" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="709" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 4</text>
-  <text x="709" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 28</text>
-  <rect x="769" y="46" width="102" height="60" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="820" y="68" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Pick 5</text>
-  <text x="820" y="94" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">ID 29</text>
-  <line x1="487" y1="108" x2="487" y2="139" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#914919" points="487,148 482,139 492,139" />
-  <text x="657" y="133" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Pick 2 selects expert 7</text>
-  <text x="109" y="174" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Expert 7</text>
-  <text x="109" y="197" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">In token order</text>
-  <rect x="214" y="151" width="174" height="59" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="301" y="174" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 1</text>
-  <text x="301" y="198" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">First</text>
-  <rect x="400" y="151" width="174" height="59" rx="9" fill="#fff5e9" stroke="#914919" stroke-width="1.5" />
-  <text x="487" y="174" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 4</text>
-  <text x="487" y="198" fill="#914919" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Second: ID 26</text>
-  <rect x="586" y="151" width="174" height="59" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
-  <text x="673" y="174" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Token 6</text>
-  <text x="673" y="198" fill="#205999" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">Third</text>
-  <line x1="487" y1="211" x2="487" y2="230" stroke="#914919" stroke-width="2" stroke-dasharray="none" />
-  <polygon fill="#914919" points="487,239 482,230 492,230" />
-  <rect x="20" y="241" width="860" height="50" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
-  <text x="234" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate / up reads row 4 of X</text>
-  <text x="674" y="272" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Down writes token 4, pick 2</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="302" viewBox="0 0 900 302">
+  <title>Pick #26 keeps its identity across two orderings</title>
+  <rect x="0" y="0" width="900" height="302" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick #26 keeps its identity across two orderings</text>
+  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">divmod(26, 6) = (token 4, pick 2): gate/up reads row 4 of X; down writes token 4's Pick 2 slot</text>
+  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="100" y="92" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Token 4</text>
+  <text x="100" y="108" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">top-6 order</text>
+  <rect x="188" y="72" width="104" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="240.0" y="94.0" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">ID 24</text>
+  <text x="240.0" y="111.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick 0</text>
+  <rect x="302" y="72" width="104" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="354.0" y="94.0" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">ID 25</text>
+  <text x="354.0" y="111.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick 1</text>
+  <rect x="416" y="72" width="104" height="52" rx="6" fill="#fce8c5" stroke="#92400e" stroke-width="1.4" />
+  <text x="468.0" y="94.0" fill="#92400e" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">ID 26</text>
+  <text x="468.0" y="111.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick 2</text>
+  <rect x="530" y="72" width="104" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="582.0" y="94.0" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">ID 27</text>
+  <text x="582.0" y="111.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick 3</text>
+  <rect x="644" y="72" width="104" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="696.0" y="94.0" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">ID 28</text>
+  <text x="696.0" y="111.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick 4</text>
+  <rect x="758" y="72" width="104" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="810.0" y="94.0" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">ID 29</text>
+  <text x="810.0" y="111.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick 5</text>
+  <line x1="468" y1="124" x2="468" y2="155" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="468,162 464.2,155.0 471.8,155.0" />
+  <rect x="510" y="134" width="152" height="20" rx="10.0" fill="#fce8c5" stroke="#d97706" stroke-width="0.9" />
+  <text x="586.0" y="147.5" fill="#92400e" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 2 selects expert 7</text>
+  <text x="100" y="186" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Expert 7</text>
+  <text x="100" y="202" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">token order</text>
+  <rect x="188" y="164" width="174" height="52" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="275.0" y="186.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">First</text>
+  <text x="275.0" y="203.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Token 1</text>
+  <rect x="376" y="164" width="174" height="52" rx="6" fill="#fce8c5" stroke="#92400e" stroke-width="1.4" />
+  <text x="463.0" y="186.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Second: ID 26</text>
+  <text x="463.0" y="203.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Token 4</text>
+  <rect x="564" y="164" width="174" height="52" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="651.0" y="186.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Third</text>
+  <text x="651.0" y="203.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Token 6</text>
+  <line x1="468" y1="216" x2="468" y2="233" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="468,240 464.2,233.0 471.8,233.0" />
+  <rect x="24" y="242" width="852" height="42" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+  <text x="238" y="267" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">gate/up reads row 4 of X   (26 // 6 = 4)</text>
+  <line x1="450" y1="250" x2="450" y2="276" stroke="#94a3b8" stroke-width="1" />
+  <text x="662" y="267" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">down writes token 4, pick 2   (26 % 6 = 2)</text>
 </svg>
