@@ -221,22 +221,25 @@ for a, b in [(272, 300), (424, 452), (570, 598), (724, 752)]:
 label(450, 319, "To the next layer: updated residuals, MoE output and new coefficients", size=17)
 save("layer-launches.svg")
 
-# Solid arrows indicate execution order. Dashed arrows carry FP8 quantization inputs.
-svg = canvas(292, "M48: two workgroups execute two shared gate/up tasks each")
-for x, title in [(308, "First task"), (710, "Second task")]:
-    label(x, 29, title, size=18, bold=True)
-for y, group, color, tint, first, second, col in [
-    (50, "A", SHARED, MINT, 0, 256, 0),
-    (207, "B", ROUTED, SKY, 1, 257, 16),
-]:
-    label(83, y+37, "Workgroup " + group, color, 18, True)
-    for x, task, rows, start in [(163, first, "0-5", col), (565, second, "42-47", 64+col)]:
-        node(x, y, 290, f"Task {task}", f"Rows {rows}, columns {start}-{start+15}", color, tint)
-    arrow(453, y+31, 565, y+31, color)
-for x, cols in [(308, "0-15"), (710, "64-79")]:
-    arrow(x-106, 112, x-106, 207, ROUTER, True)
-    label(x+14, 152, f"Read columns {cols}", ROUTER, 17, True)
-    label(x+14, 177, "Quantize 32 columns")
+# Only show the values B reads from A. Both groups also store their own tile.
+svg = canvas(356, "M48: two tasks reuse local storage but write different output coordinates")
+for y, name, color in [(61, "Workgroup A", SHARED), (182, "HBM", ROUTER), (303, "Workgroup B", ROUTED)]:
+    label(80, y, name, color, 18, True)
+for x, task in [(166, 0), (586, 256)]:
+    row, col = divmod(task, 36)
+    row, col = row * 6, col * 16
+    mid = x + 146
+    node(x, 24, 292, f"Task {task}", f"Columns {col}-{col+15}", SHARED, MINT)
+    arrow(mid, 86, mid, 145, SHARED)
+    label(mid+42, 121, "Write", SHARED, 16, True)
+    node(x, 145, 292, f"Rows {row}-{row+5}", f"Columns {col}-{col+15}", ROUTER, SAND)
+    arrow(mid, 207, mid, 266, ROUTED)
+    label(mid+42, 242, "Read", ROUTED, 16, True)
+    node(x, 266, 292, f"Task {task+1}   |   Columns {col+16}-{col+31}",
+         f"Quantize columns {col}-{col+31}", ROUTED, SKY)
+for y, color in [(55, SHARED), (297, ROUTED)]:
+    arrow(458, y, 586, y, color)
+    label(522, y-12, "Reuse LDS", color, 16, True)
 save("shared-two-passes.svg")
 
 # Show one legal ordering. Box widths do not encode measured durations.
@@ -279,30 +282,163 @@ label(651, 296, "Skip the other 40 lanes", INK, 17, True)
 save("mfma-lanes.svg")
 
 
-svg = canvas(329, "One down task on one rank: columns 0-15 across all experts")
-label(450, 29, "One down task on one rank   /   Output columns 0-15", size=19, bold=True)
-label(310, 67, "Weighted routed outputs in LDS", ROUTED, 17, True)
-label(589, 67, "Shared in LDS", SHARED, 17, True)
-label(792, 67, "Rank partial sum", INK, 17, True)
-for x, desc in [(310, "[6M, 16]"), (589, "[M, 16]"), (792, "[M, 16]")]:
-    label(x, 90, desc)
-for y, row in [(106, "Token 0"), (178, "Token 4"), (250, "Token M-1")]:
-    label(58, y+25, row, bold=True)
-    for k in range(6):
-        x = 115 + k*66
-        box(x, y, 60, 39, SKY, ROUTED)
-        label(x+30, y+25, f"Pick {k}", ROUTED, 15, True)
-    label(522, y+26, "+", size=22, bold=True)
-    box(541, y, 96, 39, MINT, SHARED)
-    label(589, y+25, "16 values", SHARED, 16, True)
-    arrow(650, y+19, 696, y+19)
-    box(709, y, 166, 39, PALE, INK)
-    label(792, y+25, "16 values", bold=True)
-for x in [58, 310, 589, 792]:
-    for y in (166, 238):
-        label(x, y, "...", size=18, bold=True)
-label(310, 314, "Add from left to right in top-6 order", ROUTED, 15)
+svg = canvas(336, "Down on one rank: one task follows 16 columns through all active experts")
+label(450, 28, "One TP4 rank   /   5120 output columns   /   320 down tasks", size=19, bold=True)
+box(426, 43, 129, 281, SAND, ROUTER)
+label(180, 81, "MXFP8 in HBM", bold=True)
+label(320, 81, "Down weights", bold=True)
+for j, x in [(0, 490), (1, 627), (319, 815)]:
+    ink = ROUTER if j == 0 else INK
+    label(x, 69, f"Task {j}", ink, 17, True)
+    label(x, 90, f"Cols {16*j}-{16*j+15}", ink, 15)
+for y, name, rows, color, fill in [
+        (102, "Shared", "M", SHARED, MINT),
+        (152, "Routed A", "7", ROUTED, SKY),
+        (202, "Routed B", "2", ROUTED, SKY)]:
+    label(62, y+26, name, color, 17, True)
+    for x, w, value in [(180, 116, f"[{rows}, 576]"), (320, 116, "[576, 5120]")]:
+        box(x-w//2, y, w, 40, fill, color)
+        label(x, y+26, value, color, 17, True)
+    label(250, y+26, "x", size=18, bold=True)
+    arrow(386, y+20, 417, y+20)
+    for x in (490, 627, 815):
+        box(x-54, y, 108, 40, fill, color)
+        label(x, y+26, f"[{rows}, 16]", color, 17, True)
+    label(721, y+26, "...", size=19, bold=True)
+label(180, 261, "...", size=18, bold=True)
+label(320, 261, "...", size=18, bold=True)
+label(180, 293, "Output per task on this rank", size=17, bold=True)
+label(180, 315, "M rows in total, written in batches")
+arrow(343, 298, 409, 298)
+for x in (490, 627, 815):
+    arrow(x, 247, x, 273, ROUTER if x == 490 else INK)
+    box(x-54, 277, 108, 39, PALE, INK)
+    label(x, 303, "[M, 16]", size=17, bold=True)
+label(721, 303, "...", size=19, bold=True)
+save("down-columns.svg")
+
+
+svg = canvas(375, "Token 4: combine seven vectors in LDS and send one partial sum to every rank")
+label(450, 28, "Token 4   /   Columns 0-15   /   16 values per box", size=19, bold=True)
+for x, title, size, color in [
+        (249, "Weighted routed results in LDS", "[6M, 16] per task", ROUTED),
+        (580, "Shared in LDS", "[M, 16] per task", SHARED),
+        (790, "Temporary LDS", "Up to 6 rows x 16", INK)]:
+    label(x, 63, title, color, 17, True)
+    label(x, 87, size, color)
+for k in range(6):
+    x = 17 + k*78
+    box(x, 103, 73, 44, SKY, ROUTED)
+    label(x+36, 131, f"Pick {k}", ROUTED, 16, True)
+label(249, 173, "Add from left to right in top-6 order", ROUTED)
+label(504, 132, "+", size=23, bold=True)
+box(524, 103, 112, 44, MINT, SHARED)
+label(580, 131, "Shared", SHARED, 17, True)
+arrow(649, 125, 690, 125)
+box(700, 103, 179, 44, PALE, INK)
+label(789, 131, "Rank partial sum", size=17, bold=True)
+arrow(789, 149, 789, 207)
+box(17, 210, 862, 148, PALE, INK)
+label(450, 239, "Write the same 16 values to all four peer buffers in HBM", size=18, bold=True)
+for rank in range(4):
+    x = 36 + rank*210
+    box(x, 255, 196, 82, WHITE, INK)
+    label(x+98, 285, f"Rank {rank}", size=17, bold=True)
+    label(x+98, 314, "16 BF16 values")
 save("down-combine.svg")
+
+
+svg = canvas(329, "Gate and up share X. Interleaving puts each pair in adjacent columns.")
+projections = [("Gate", "G", SHARED, MINT), ("Up", "U", ROUTED, SKY)]
+for x, title in [(94, "Input"), (374, "Weights  [5120, 1152]"), (735, "Output  [R, 1152]")]:
+    label(x, 27, title, size=18, bold=True)
+node(18, 64, 152, "Rows of X", "[R, 5120]")
+label(199, 102, "x", size=23, bold=True)
+label(555, 103, "=", size=23, bold=True)
+for j, (name, _, color, tint) in enumerate(projections):
+    x = 226 + 150*j
+    box(x, 42, 145, 106, tint, color)
+    label(x+72, 88, name + " weights", color, 17, True)
+    label(x+72, 114, "[5120, 576]")
+    node(x+361, 64, 145, name, "[R, 576]", color, tint)
+
+for interleaved, title, columns in [
+    (False, "Concatenated", [0, 1, None, 574, 575, 576, 577, None, 1150, 1151]),
+    (True, "Interleaved", [0, 1, 2, 3, None, None, 1148, 1149, 1150, 1151]),
+]:
+    y = 252 if interleaved else 172
+    label(87, y+26, title, size=16, bold=True)
+    label(87, y+61, "Column index", size=15)
+    for j, col in enumerate(columns):
+        x = 173 + 71*j
+        if col is None:
+            if columns[j-1] is not None:
+                label(x + (68 if columns[j+1] is None else 33), y+24, "...", size=19)
+            continue
+        part, channel = (col % 2, col // 2) if interleaved else divmod(col, 576)
+        _, letter, color, tint = projections[part]
+        box(x, y, 66, 39, tint, color)
+        label(x+33, y+26, f"{letter}{channel}", color, 17, True)
+        label(x+33, y+61, str(col), size=15)
+save("routed-weights.svg")
+
+
+svg = canvas(443, "Routed gate and up: one task per interleaved tile, eight waves per task")
+label(450, 28, "One expert   /   7 rows x 1152 interleaved columns   /   18 tasks",
+      size=19, bold=True)
+for j in range(9):
+    x = 143 + 83*j
+    label(x+38, 61, f"{128*j}-{128*j+127}", size=14, bold=True)
+    box(x, 72, 76, 55, ROUTED if j == 0 else SKY, ROUTED)
+    box(x, 133, 76, 27, SKY, ROUTED)
+label(72, 61, "Columns", bold=True)
+label(72, 105, "Rows 0-5", bold=True)
+label(72, 152, "Row 6", bold=True)
+label(181, 105, "6 x 128", WHITE, 17, True)
+label(181, 152, "1 x 128", ROUTED, 15, True)
+label(450, 194, "One workgroup   /   128 columns = 64 gate and up pairs", ROUTED, 19, True)
+label(72, 230, "Columns", bold=True)
+label(72, 272, "K  0-2559", bold=True)
+label(72, 323, "K  2560-5119", bold=True)
+label(72, 391, "LDS", bold=True)
+label(72, 413, "reduction", bold=True)
+for j, wave in enumerate((0, 1, 4, 5)):
+    x = 143 + 187*j
+    label(x+89, 230, f"{32*j}-{32*j+31}", ROUTED, 17, True)
+    for half in range(2):
+        y = 245 + 51*half
+        box(x, y, 178, 42, SKY, ROUTED)
+        label(x+89, y+27, f"Wave {wave+2*half}", ROUTED, 17, True)
+    arrow(x+89, 339, x+89, 364, ROUTED)
+    box(x, 367, 178, 56, PALE, INK)
+    label(x+89, 389, f"Wave {wave} + wave {wave+2}", size=16, bold=True)
+    label(x+89, 412, f"6 x 32   /   Pairs {16*j}-{16*j+15}", size=15)
+save("routed-gate-up.svg")
+
+
+svg = canvas(311, "Wave 0: two FP8 MFMAs share one 32-element slice of K")
+label(450, 27, "Wave 0   /   32 weight columns in one slice of K", size=19, bold=True)
+box(130, 43, 640, 44, PALE, INK)
+label(450, 71, "Same activation tile for both instructions    [6, 32] padded to [16, 32]",
+      size=17, bold=True)
+for h in range(2):
+    x = 18 + 440*h
+    mid = x+212
+    arrow(mid, 88, mid, 112)
+    label(mid, 134, f"MFMA {h}    /    Weight columns {16*h}-{16*h+15}", size=17, bold=True)
+    for i in range(8):
+        left = x + 53*i
+        label(left+25, 160, str(8*h+i), size=16, bold=True)
+        for j, (_, letter, color, tint) in enumerate(projections):
+            pos = left + 25*j
+            draw("rect", x=pos, y=170, width=24, height=39, rx=4, fill=tint,
+                 stroke=color, stroke_width=1)
+            label(pos+12, 196, letter, color, 16, True)
+    arrow(mid, 213, mid, 235)
+    box(x, 238, 422, 58, PALE, INK)
+    label(mid, 261, "[16, 32] x [32, 16]  ->  [16, 16]", size=17, bold=True)
+    label(mid, 284, f"Partial sums for pairs {8*h}-{8*h+7}")
+save("routed-mfma.svg")
 
 
 svg = canvas(258, "Seam dependencies for one token: two independent tasks read 160 slices")

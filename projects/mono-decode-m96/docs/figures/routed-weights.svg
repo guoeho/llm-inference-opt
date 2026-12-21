@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="329" viewBox="0 0 900 329">
+  <title>Gate and up share X. Interleaving puts each pair in adjacent columns.</title>
+  <rect width="900" height="329" fill="#ffffff" />
+  <text x="94" y="27" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Input</text>
+  <text x="374" y="27" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Weights  [5120, 1152]</text>
+  <text x="735" y="27" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Output  [R, 1152]</text>
+  <rect x="18" y="64" width="152" height="62" rx="9" fill="#eff4f8" stroke="#183349" stroke-width="1.5" />
+  <text x="94" y="89" fill="#183349" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Rows of X</text>
+  <text x="94" y="112" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[R, 5120]</text>
+  <text x="199" y="102" fill="#183349" text-anchor="middle" font-size="23" font-family="Arial, Helvetica, sans-serif" font-weight="700">x</text>
+  <text x="555" y="103" fill="#183349" text-anchor="middle" font-size="23" font-family="Arial, Helvetica, sans-serif" font-weight="700">=</text>
+  <rect x="226" y="42" width="145" height="106" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="298" y="88" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate weights</text>
+  <text x="298" y="114" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[5120, 576]</text>
+  <rect x="587" y="64" width="145" height="62" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="659" y="89" fill="#07685e" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Gate</text>
+  <text x="659" y="112" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[R, 576]</text>
+  <rect x="376" y="42" width="145" height="106" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="448" y="88" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">Up weights</text>
+  <text x="448" y="114" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[5120, 576]</text>
+  <rect x="737" y="64" width="145" height="62" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="809" y="89" fill="#205999" text-anchor="middle" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700">Up</text>
+  <text x="809" y="112" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="400">[R, 576]</text>
+  <text x="87" y="198" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Concatenated</text>
+  <text x="87" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Column index</text>
+  <rect x="173" y="172" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="206" y="198" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G0</text>
+  <text x="206" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">0</text>
+  <rect x="244" y="172" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="277" y="198" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G1</text>
+  <text x="277" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1</text>
+  <text x="348" y="196" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="400">...</text>
+  <rect x="386" y="172" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="419" y="198" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G574</text>
+  <text x="419" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">574</text>
+  <rect x="457" y="172" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="490" y="198" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G575</text>
+  <text x="490" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">575</text>
+  <rect x="528" y="172" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="561" y="198" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U0</text>
+  <text x="561" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">576</text>
+  <rect x="599" y="172" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="632" y="198" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U1</text>
+  <text x="632" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">577</text>
+  <text x="703" y="196" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="400">...</text>
+  <rect x="741" y="172" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="774" y="198" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U574</text>
+  <text x="774" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1150</text>
+  <rect x="812" y="172" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="845" y="198" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U575</text>
+  <text x="845" y="233" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1151</text>
+  <text x="87" y="278" fill="#183349" text-anchor="middle" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Interleaved</text>
+  <text x="87" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">Column index</text>
+  <rect x="173" y="252" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="206" y="278" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G0</text>
+  <text x="206" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">0</text>
+  <rect x="244" y="252" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="277" y="278" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U0</text>
+  <text x="277" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1</text>
+  <rect x="315" y="252" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="348" y="278" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G1</text>
+  <text x="348" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">2</text>
+  <rect x="386" y="252" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="419" y="278" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U1</text>
+  <text x="419" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">3</text>
+  <text x="525" y="276" fill="#183349" text-anchor="middle" font-size="19" font-family="Arial, Helvetica, sans-serif" font-weight="400">...</text>
+  <rect x="599" y="252" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="632" y="278" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G574</text>
+  <text x="632" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1148</text>
+  <rect x="670" y="252" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="703" y="278" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U574</text>
+  <text x="703" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1149</text>
+  <rect x="741" y="252" width="66" height="39" rx="9" fill="#eaf7f3" stroke="#07685e" stroke-width="1.5" />
+  <text x="774" y="278" fill="#07685e" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">G575</text>
+  <text x="774" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1150</text>
+  <rect x="812" y="252" width="66" height="39" rx="9" fill="#edf5ff" stroke="#205999" stroke-width="1.5" />
+  <text x="845" y="278" fill="#205999" text-anchor="middle" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="700">U575</text>
+  <text x="845" y="313" fill="#183349" text-anchor="middle" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="400">1151</text>
+</svg>
