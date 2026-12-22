@@ -13,7 +13,7 @@
 
 ![权重占用、KV 容量、单机 1P1D 压力测试与只测 decode 时的输出吞吐](results/fig3_mono_dedup_and_decode_only.svg)
 
-[机制详解](docs/mechanism-m96-kernel.md)从一层的执行顺序推导出 42 行上限，再逐项核算 96 行所需的资源。[实测分析](docs/evaluation-and-profiling.md)分别验证调度、释放权重和单层调优的效果。
+[M96 扩容](docs/mechanism-m96-kernel.md)解释 42 行上限和 96 行的资源预算。[MoE 路由表](docs/mechanism-moe-routing.md)用 7 个 token 演示建表和查表。[实测分析](docs/evaluation-and-profiling.md)分别验证调度、释放权重和单层调优的效果。
 
 ---
 
@@ -29,7 +29,7 @@
 
 上游 vLLM 的 `--monokernel` 选项启用 [persistent decode megakernel（mono）](docs/mechanism-m96-kernel.md#11-一层里的工作怎样分给两个-kernel)。K1 准备 Query 和 KV，K2 完成注意力、前馈网络（FFN）和两次 All-Reduce。每次 launch 内，同一批 workgroup 接连执行多个任务，各卡直接把 partial sum 写入对端显存。需要筛选历史 KV 的层还会在两次 launch 之间运行外部模块。
 
-只测 decode、8K/512、C42 时，原版和扩展版都不会因行数过多而 fallback。NUMA 1 上，Dedup 相对 No Mono 的输出吞吐从 1,307.6 提高到 1,871.9 tok/s（+43.1%），引擎平均 TPOT 从 31.6 降到 22.0 ms。在 NUMA 0 上与原版比较，Dedup 的吞吐只高 0.26%。前一组比较整套部署与常规路径，后一组检查扩展并释放权重后，小 batch 的吞吐是否受影响。
+[只测 decode 的 8K/512 对照](#42-只测-decode-的吞吐与长上下文)中，C42 时原版和扩展版都能运行 `mono`。在 NUMA 1 上，Dedup 的输出吞吐比关闭 `mono` 高 43.15%。在 NUMA 0 上，Dedup 比原版只高 0.26%。要看扩展行数上限的作用，得看原版开始 fallback 之后的表现。
 
 ### 1.2 第 43 行需要多出 36 个任务
 
@@ -83,16 +83,9 @@ K2 的各阶段分时复用同一块 LDS。FFN 前的残差更新和归一化（
 - **从 65 行起**，每个专家的 token 位图扩到 3 个 32-bit word。gate/up 的 reduction 只保存 16 列中有效的 6 列，仍用 FP32 累加。与其他阶段共用的缓冲区由 16,384 B 减到 8,192 B。
 - **从 81 行起**，把 4 张索引表改存 Int16，最大索引值为 576。再移走建表时临时用的专家索引，删掉后续不读的映射，M96 的路由表就能缩到 9,808 B，刚好能保留两个 down 任务槽。
 
-下表在同一组四卡上单独测 M96 FFN，合成输入相同，关闭内置时间戳。每个窗口做 50 次 Graph replay，取四卡最慢值，再取 10 个窗口的中位数。同一行数下各版本输出逐位一致。FRESH96 和 SDL288 是两个对照版本。先固定组数，改路由表和任务槽数，再固定 kernel 源码，只改组数。
+[单层 FFN 对照](docs/evaluation-and-profiling.md#32-单层-ffn-的两次配对)在同一组四卡上使用相同的 M96 合成输入，关闭内置时间戳，各版本输出逐位一致。每个窗口做 50 次 Graph replay，取四卡最慢值，再取 10 个窗口的中位数。
 
-| 版本 | M > 80 时的分工 | 单层 M96 FFN 中位耗时 | 相对上一行的耗时变化 |
-|---|---|---:|---:|
-| Stock M42 | 原版仅支持 M ≤ 42 | 不支持 | — |
-| FRESH96 | 288 组，一个 down 任务槽 | 694.9 μs | — |
-| SDL288 | 288 组，Int16 索引和两个任务槽 | 625.2 μs | −10.03% |
-| **SDL304** | 沿用 SDL288 的 kernel，改为 304 组 | **621.4 μs** | **−0.61%** |
-
-单层耗时的降幅主要来自压缩路由表并恢复第二个任务槽。下图右下角的 `+3.1 pp` 是两次独立服务实验相对各自原版的吞吐增幅之差，不能据此估算增加 16 个 workgroup 的端到端收益。[逐轮配对](docs/evaluation-and-profiling.md#11-同一批次内比较服务吞吐)和[单层消融](docs/evaluation-and-profiling.md#32-单层-ffn-的两次配对)分开列出。
+下图右侧列出两组对照。固定 288 组，从一个 down 任务槽（FRESH96）改为压缩路由表并保留两个槽（SDL288），单层 FFN 中位耗时降低 **10.03%**。沿用同一份 kernel，只把组数从 288 增到 304（SDL304），耗时再降 **0.61%**。图中的 `+3.1 pp` 是[两次独立服务实验](docs/evaluation-and-profiling.md#11-同一批次内比较服务吞吐)相对各自原版的吞吐增幅之差，不能据此估算增加 16 个 workgroup 的端到端收益。
 
 左图标注了源码字段。`red` 暂存 partial sum，`rl`、`fl`、`pl` 依次存残差、投影权重和 Attention 输出。MoE 的 `tab` 为路由表，`stage` 为各阶段共用的工作区，`pair` 用于量化和合并，`tls` 为时间戳占位。[逐字节布局](docs/mechanism-m96-kernel.md#42-四张索引表中最大的数是多少)给出各字段的起点。
 
@@ -203,26 +196,15 @@ Disaggregated Serving 把 prefill 和 decode 分到两个实例。decode 端只�
 
 ### 5.1 哪些结果逐位一致
 
-[四卡合成测试](results/gate-audit-3876.json)将输入拆成不超过 42 行的小批，拼接参考输出。除随机路由外，还让所有 token 选同一组 6 个专家，检查位图的第 3 个 word 和长队列。480 个输出张量的字节比对和 952 份路由记录重建均通过。交替执行 100 次 Graph replay，轮次计数增量正确，第 50、100 次检查的输出一致。
+[四卡合成测试](docs/evaluation-and-profiling.md#21-分开验证调度和权重释放)把输入拆成不超过 42 行的小批，拼接各小批的输出作为参考，再与扩展版一次算完整批的结果比较。测试覆盖随机路由和所有 token 选同一组 6 个专家的情况。480 个输出张量的字节比对和 952 份路由记录重建均通过。单独检查权重释放时，固定 prefill，在 M42、M80、M96 下，4 个 rank 的最终 hidden state 和 logits 都逐位一致。
 
-[释放权重前后](results/mono_dedup_bitwise_gate.csv)，固定同一份 prefill，在 M42、M80、M96 下检查全部 4 个 rank。最终 hidden state 和 logits 逐位一致，最大绝对误差和 KL 散度均为 0。
+扩容还会改变实际服务中的执行路径。对 96 个请求分别固定 128 个 token 的 prefill 输入，再做[首步 decode 对照](docs/evaluation-and-profiling.md#22-首步误差与自由生成的分叉)。在 M96 下只把 SDL288 换成 SDL304，192 行 logits 完全相同。固定 SDL304、改变 M 时，首步 top-1 仍全部一致，深层 hidden state 已有差异。比较 M96 下的原版 fallback 和 SDL304，则只有 **180/192** 行的 top-1 相同。两条路径的权重表示、激活量化和累加方式都不同，无法单独归因。
 
-再固定 96 个请求、每个 128 个 token 的 prefill，比较首步 decode。下表节选[五组对照](docs/evaluation-and-profiling.md#22-首步误差与自由生成的分叉)，KL 和余弦相似度针对完整词表，最后一列是第 0、19、39 层（L0、L19、L39）hidden state 的平均相对 L2 误差。原版在 M96 会 fallback。
-
-| 首步 decode 对照 | 样本行 | 平均 KL（nat） | 平均余弦 | Top-1 一致 | L0 / L19 / L39 相对 L2 |
-|---|---:|---:|---:|---:|---:|
-| **M96，SDL288 与 SDL304** | 192 | **0.000000** | **1.000000** | **192/192** | **0 / 0 / 0** |
-| SDL304，M42 与 M96 | 84 | 0.000065 | 0.999848 | **84/84** | 0 / 0 / 0.24% |
-| SDL304，M80 与 M96 | 160 | 0.000798 | 0.999352 | **160/160** | 0 / 1.04% / 1.10% |
-| M96，原版 fallback 与 SDL304 | 192 | 0.027903 | 0.994446 | 180/192 | 2.15% / 12.31% / 11.52% |
-
-只改 workgroup 数时 192 行 logits 完全相同。切换 M 后，首步 top-1 一致，深层 hidden state 已有差异。最后一行同时更换了权重和激活的计算路径，第 0 层就有差异。这组数据无法单独分离权重量化与激活量化的影响。
-
-[GPQA Diamond](results/mono_gpqa_c96_summary.csv) 用 C96、温度 0、关闭 thinking。原版截断 7 题，SDL304 截断 6 题。SDL304 有 790 步超过 80 行，全部用 304 组，其中 664 步达到 M96。[选项发生变化的 27 题](results/mono_gpqa_c96_flips.csv)中，9 题仅原版答对，13 题仅 SDL304 答对。本次多答对 4 题，缺少相同配置下的重复测试，无法估计基线波动。
+[GPQA Diamond 逐题对照](docs/evaluation-and-profiling.md#23-gpqa-diamond-的逐题变化)固定 C96、温度 0，关闭 thinking。198 题中，9 题仅原版答对，13 题仅 SDL304 答对。缺少相同配置下的重复测试，无法判断净增的 4 题是否超出基线波动。
 
 ### 5.2 K2 还有哪些开销
 
-8K/256 的真实模型 profile 中，M96 的 GPU 计算跨度为 25.73 ms，单层 K2 平均约 493 μs。只测 decode 的 8K/512 平均 TPOT 为 36.45 ms，Aggregated Serving 的 8K/1K 为 45.53 ms。[三个时间的测量范围不同](docs/evaluation-and-profiling.md#31-从一次-decode-step-到单层-k2)，不能直接相减。
+[真实模型的 GPU 记录](docs/evaluation-and-profiling.md#31-从一次-decode-step-到单层-k2)中，输入 8K、输出 256、M96 时，一个纯 decode step 从首个 kernel 开始到最后一个结束共用 25.73 ms。40 层的 K2 累计耗时就有 19.73 ms，因此进一步检查了 K2 的寄存器使用和各阶段耗时。
 
 在单层合成输入上，M96 K2 每个 lane 的 scratch 为 0 B。反汇编在 K 每次前进 32 维的热循环内没有发现保存或恢复标量寄存器的指令。9,728 个 workgroup 样本中，routed gate/up 中位耗时最长，down 各组之间的耗时差距更大。两种静态重分配方案都让单层 FFN 变慢。
 
@@ -236,10 +218,4 @@ Disaggregated Serving 把 prefill 和 decode 分到两个实例。decode 端只�
 - **上游实现**在 gfx942 上支持 42 行，已包含每层两次常驻 launch 和跨卡求和。routed expert 的 MXFP4 权重解包、FP8 MFMA 和 down 阶段对 BF16 partial sum 的打包也都来自上游。
 - **本人改动**包括 [shared 两轮调度](src/amd/mono/stages/moe.py#L2152-L2186)、[分别设置 K1 和 K2 的组数](src/amd/mono_decode.py#L115-L129)、[残差暂存与寄存器控制](src/amd/mono/stages/seam.py#L151-L216)、[MoE 暂存](src/amd/mono/stages/moe.py#L1995-L2059)、[路由表压缩](src/amd/mono/stages/moe_shape.py#L192-L241)和[同步缓冲区扩展](src/amd/mono/layer.py#L51-L62)。可逐项对照[九个核心文件](src/amd/)和[上游差异](patches/mono-m42-to-m96.patch)。只做 decode 的实例另有[原始权重释放](src/dedup/mono_release.py#L128-L185)和 [fallback 检查](src/dedup/install_release.py#L17-L37)。
 
-在仓库根目录运行以下命令即可复算 8K/1K 和单层 FFN 指标，并检查各行数的 LDS 与任务分配。[绘图脚本](results/plot_charts.py)单独提供。
-
-```bash
-cd projects/mono-decode-m96
-python3 tools/check-results.py
-python3 tools/inspect-resources.py --rows 42,64,80,96,97
-```
+按[无 GPU 复算步骤](docs/evaluation-and-profiling.md#5-无-gpu-复算)可以核对 8K/1K 的逐请求记录和单层 FFN 耗时，并检查不同 M 下的 LDS 占用与任务分配。
