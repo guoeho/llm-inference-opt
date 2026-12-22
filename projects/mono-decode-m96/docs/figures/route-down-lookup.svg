@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="454" viewBox="0 0 900 454">
+  <title>Expert 7   |   Read row 3, write to index 26</title>
+  <rect x="0" y="0" width="900" height="454" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Expert 7   |   Read row 3, write to index 26</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">One down task covers 16 output columns. The same index selects the activation row and the pick ID.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <text x="235" y="82" fill="#1e40af" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">HBM   |   SwiGLU activations  [42, 576]</text>
+  <text x="665" y="82" fill="#92400e" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   |   Sorted pick IDs  [42]</text>
+  <rect x="56" y="96" width="358" height="33" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="104" y="117" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Row 2</text>
+  <text x="279" y="117" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">576 values for token 1</text>
+  <rect x="486" y="96" width="358" height="33" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="534" y="117" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Index 2</text>
+  <text x="709" y="117" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick ID 6   =   1 × 6 + 0</text>
+  <rect x="56" y="135" width="358" height="33" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.3" />
+  <text x="104" y="156" fill="#1e40af" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Row 3</text>
+  <text x="279" y="156" fill="#1e40af" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">576 values for token 4</text>
+  <rect x="486" y="135" width="358" height="33" rx="4" fill="#fce8c5" stroke="#d97706" stroke-width="1.3" />
+  <text x="534" y="156" fill="#92400e" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Index 3</text>
+  <text x="709" y="156" fill="#92400e" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick ID 26   =   4 × 6 + 2</text>
+  <rect x="56" y="174" width="358" height="33" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="104" y="195" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Row 4</text>
+  <text x="279" y="195" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">576 values for token 6</text>
+  <rect x="486" y="174" width="358" height="33" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+  <text x="534" y="195" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Index 4</text>
+  <text x="709" y="195" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pick ID 37   =   6 × 6 + 1</text>
+  <line x1="414" y1="151" x2="486" y2="151" stroke="#94a3b8" stroke-dasharray="4 4" />
+  <line x1="56" y1="151" x2="26" y2="151" stroke="#2563eb" stroke-width="1.5" />
+  <line x1="26" y1="151" x2="26" y2="257" stroke="#2563eb" stroke-width="1.5" />
+  <line x1="26" y1="257" x2="49" y2="257" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#2563eb" points="56,257 49.0,260.8 49.0,253.2" />
+  <line x1="844" y1="151" x2="874" y2="151" stroke="#d97706" stroke-width="1.5" />
+  <line x1="874" y1="151" x2="874" y2="257" stroke="#d97706" stroke-width="1.5" />
+  <line x1="874" y1="257" x2="851" y2="257" stroke="#d97706" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#d97706" points="844,257 851.0,253.2 851.0,260.8" />
+  <rect x="56" y="229" width="358" height="56" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="235.0" y="253.0" fill="#1e40af" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down projection for row 3</text>
+  <text x="235.0" y="271.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[1, 576] × [576, 16]  =  [1, 16]</text>
+  <rect x="486" y="229" width="358" height="56" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="665.0" y="253.0" fill="#92400e" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   |   Routing weight for pick 26</text>
+  <text x="665.0" y="271.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">divmod(26, 6) = (4, 2)    |    weight[4, 2] = 0.25</text>
+  <line x1="235" y1="285" x2="235" y2="316" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="235,323 231.2,316.0 238.8,316.0" />
+  <text x="247" y="308" fill="#1e40af" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">16 values</text>
+  <line x1="665" y1="285" x2="665" y2="316" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="665,323 661.2,316.0 668.8,316.0" />
+  <text x="677" y="308" fill="#92400e" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">One scalar</text>
+  <rect x="147" y="323" width="606" height="36" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="450.0" y="345.5" fill="#0f172a" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Multiply all 16 values by 0.25, then round to BF16</text>
+  <line x1="450" y1="359" x2="450" y2="376" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="450,383 446.2,376.0 453.8,376.0" />
+  <rect x="147" y="383" width="606" height="50" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="450.0" y="404.0" fill="#065f5b" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   |   Weighted outputs  [42, 16]</text>
+  <text x="450.0" y="422.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Write 16 BF16 values at index 26 for token 4, choice 2</text>
+</svg>

@@ -1,143 +1,143 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="284" viewBox="0 0 900 284">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="296" viewBox="0 0 900 296">
   <title>Shared gate projection: 40 K-steps -&gt; 8 partial sums in LDS</title>
-  <rect x="0" y="0" width="900" height="284" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared gate projection: 40 K-steps -&gt; 8 partial sums in LDS</text>
-  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Each of 8 waves accumulates 5 interleaved K-steps in VGPRs before writing one 16x16 FP32 tile (1,024 B)</text>
-  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
-  <rect x="24" y="68" width="852" height="58" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.2" />
-  <text x="84" y="93" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS (red)</text>
-  <text x="84" y="111" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8,192 B</text>
-  <text x="84" y="152" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">40 K-steps</text>
-  <text x="84" y="168" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">5 per wave</text>
-  <text x="84" y="224" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">VGPRs</text>
-  <text x="84" y="240" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 x 16 FP32</text>
-  <text x="84" y="255" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(4/lane)</text>
-  <rect x="154" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="190" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W0</text>
-  <text x="190" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="186" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 0</text>
-  <rect x="156.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="168.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="181.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="193.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="206.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="186" y1="173" x2="186" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="0" y="0" width="900" height="296" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared gate projection: 40 K-steps -&gt; 8 partial sums in LDS</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Each wave sums 5 interleaved K-steps in VGPRs, then writes one 16×16 FP32 tile (1,024 B)</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="24" y="70" width="852" height="58" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.2" />
+  <text x="84" y="95" fill="#1e40af" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS (red)</text>
+  <text x="84" y="113" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8,192 B</text>
+  <text x="84" y="154" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">40 K-steps</text>
+  <text x="84" y="171" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">5 per wave</text>
+  <text x="84" y="228" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">VGPRs</text>
+  <text x="84" y="245" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 × 16 FP32</text>
+  <text x="84" y="261" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(4 / lane)</text>
+  <rect x="154" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="190" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W0</text>
+  <text x="190" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="186" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 0</text>
+  <rect x="156.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="168.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="181.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="193.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="206.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="186" y1="174" x2="186" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="186,200 182.2,193.0 189.8,193.0" />
-  <rect x="158" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M165 202v56 M158 209h56 M172 202v56 M158 216h56 M179 202v56 M158 223h56 M186 202v56 M158 230h56 M193 202v56 M158 237h56 M200 202v56 M158 244h56 M207 202v56 M158 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M214 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H194 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="190" y1="126" x2="190" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="190,116 193.8,123.0 186.2,123.0" />
-  <rect x="242" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="278" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W1</text>
-  <text x="278" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="274" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 1</text>
-  <rect x="244.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="256.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="269.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="281.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="294.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="274" y1="173" x2="274" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="154" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M158 202v64 M154 206h64 M162 202v64 M154 210h64 M166 202v64 M154 214h64 M170 202v64 M154 218h64 M174 202v64 M154 222h64 M178 202v64 M154 226h64 M182 202v64 M154 230h64 M186 202v64 M154 234h64 M190 202v64 M154 238h64 M194 202v64 M154 242h64 M198 202v64 M154 246h64 M202 202v64 M154 250h64 M206 202v64 M154 254h64 M210 202v64 M154 258h64 M214 202v64 M154 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M218 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H193 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="190" y1="130" x2="190" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="190,118 193.8,125.0 186.2,125.0" />
+  <rect x="242" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="278" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W1</text>
+  <text x="278" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="274" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 1</text>
+  <rect x="244.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="256.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="269.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="281.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="294.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="274" y1="174" x2="274" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="274,200 270.2,193.0 277.8,193.0" />
-  <rect x="246" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M253 202v56 M246 209h56 M260 202v56 M246 216h56 M267 202v56 M246 223h56 M274 202v56 M246 230h56 M281 202v56 M246 237h56 M288 202v56 M246 244h56 M295 202v56 M246 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M302 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H282 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="278" y1="126" x2="278" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="278,116 281.8,123.0 274.2,123.0" />
-  <rect x="330" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="366" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W2</text>
-  <text x="366" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="362" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 2</text>
-  <rect x="332.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="344.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="357.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="369.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="382.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="362" y1="173" x2="362" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="242" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M246 202v64 M242 206h64 M250 202v64 M242 210h64 M254 202v64 M242 214h64 M258 202v64 M242 218h64 M262 202v64 M242 222h64 M266 202v64 M242 226h64 M270 202v64 M242 230h64 M274 202v64 M242 234h64 M278 202v64 M242 238h64 M282 202v64 M242 242h64 M286 202v64 M242 246h64 M290 202v64 M242 250h64 M294 202v64 M242 254h64 M298 202v64 M242 258h64 M302 202v64 M242 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M306 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H281 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="278" y1="130" x2="278" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="278,118 281.8,125.0 274.2,125.0" />
+  <rect x="330" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="366" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W2</text>
+  <text x="366" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="362" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 2</text>
+  <rect x="332.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="344.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="357.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="369.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="382.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="362" y1="174" x2="362" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="362,200 358.2,193.0 365.8,193.0" />
-  <rect x="334" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M341 202v56 M334 209h56 M348 202v56 M334 216h56 M355 202v56 M334 223h56 M362 202v56 M334 230h56 M369 202v56 M334 237h56 M376 202v56 M334 244h56 M383 202v56 M334 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M390 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H370 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="366" y1="126" x2="366" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="366,116 369.8,123.0 362.2,123.0" />
-  <rect x="418" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="454" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W3</text>
-  <text x="454" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="450" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 3</text>
-  <rect x="420.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="432.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="445.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="457.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="470.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="450" y1="173" x2="450" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="330" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M334 202v64 M330 206h64 M338 202v64 M330 210h64 M342 202v64 M330 214h64 M346 202v64 M330 218h64 M350 202v64 M330 222h64 M354 202v64 M330 226h64 M358 202v64 M330 230h64 M362 202v64 M330 234h64 M366 202v64 M330 238h64 M370 202v64 M330 242h64 M374 202v64 M330 246h64 M378 202v64 M330 250h64 M382 202v64 M330 254h64 M386 202v64 M330 258h64 M390 202v64 M330 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M394 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H369 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="366" y1="130" x2="366" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="366,118 369.8,125.0 362.2,125.0" />
+  <rect x="418" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="454" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W3</text>
+  <text x="454" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="450" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 3</text>
+  <rect x="420.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="432.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="445.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="457.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="470.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="450" y1="174" x2="450" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="450,200 446.2,193.0 453.8,193.0" />
-  <rect x="422" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M429 202v56 M422 209h56 M436 202v56 M422 216h56 M443 202v56 M422 223h56 M450 202v56 M422 230h56 M457 202v56 M422 237h56 M464 202v56 M422 244h56 M471 202v56 M422 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M478 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H458 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="454" y1="126" x2="454" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="454,116 457.8,123.0 450.2,123.0" />
-  <rect x="506" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="542" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W4</text>
-  <text x="542" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="538" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 4</text>
-  <rect x="508.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="520.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="533.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="545.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="558.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="538" y1="173" x2="538" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="418" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M422 202v64 M418 206h64 M426 202v64 M418 210h64 M430 202v64 M418 214h64 M434 202v64 M418 218h64 M438 202v64 M418 222h64 M442 202v64 M418 226h64 M446 202v64 M418 230h64 M450 202v64 M418 234h64 M454 202v64 M418 238h64 M458 202v64 M418 242h64 M462 202v64 M418 246h64 M466 202v64 M418 250h64 M470 202v64 M418 254h64 M474 202v64 M418 258h64 M478 202v64 M418 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M482 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H457 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="454" y1="130" x2="454" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="454,118 457.8,125.0 450.2,125.0" />
+  <rect x="506" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="542" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W4</text>
+  <text x="542" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="538" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 4</text>
+  <rect x="508.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="520.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="533.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="545.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="558.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="538" y1="174" x2="538" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="538,200 534.2,193.0 541.8,193.0" />
-  <rect x="510" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M517 202v56 M510 209h56 M524 202v56 M510 216h56 M531 202v56 M510 223h56 M538 202v56 M510 230h56 M545 202v56 M510 237h56 M552 202v56 M510 244h56 M559 202v56 M510 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M566 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H546 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="542" y1="126" x2="542" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="542,116 545.8,123.0 538.2,123.0" />
-  <rect x="594" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="630" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W5</text>
-  <text x="630" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="626" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 5</text>
-  <rect x="596.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="608.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="621.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="633.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="646.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="626" y1="173" x2="626" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="506" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M510 202v64 M506 206h64 M514 202v64 M506 210h64 M518 202v64 M506 214h64 M522 202v64 M506 218h64 M526 202v64 M506 222h64 M530 202v64 M506 226h64 M534 202v64 M506 230h64 M538 202v64 M506 234h64 M542 202v64 M506 238h64 M546 202v64 M506 242h64 M550 202v64 M506 246h64 M554 202v64 M506 250h64 M558 202v64 M506 254h64 M562 202v64 M506 258h64 M566 202v64 M506 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M570 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H545 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="542" y1="130" x2="542" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="542,118 545.8,125.0 538.2,125.0" />
+  <rect x="594" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="630" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W5</text>
+  <text x="630" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="626" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 5</text>
+  <rect x="596.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="608.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="621.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="633.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="646.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="626" y1="174" x2="626" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="626,200 622.2,193.0 629.8,193.0" />
-  <rect x="598" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M605 202v56 M598 209h56 M612 202v56 M598 216h56 M619 202v56 M598 223h56 M626 202v56 M598 230h56 M633 202v56 M598 237h56 M640 202v56 M598 244h56 M647 202v56 M598 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M654 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H634 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="630" y1="126" x2="630" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="630,116 633.8,123.0 626.2,123.0" />
-  <rect x="682" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="718" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W6</text>
-  <text x="718" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="714" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 6</text>
-  <rect x="684.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="696.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="709.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="721.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="734.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="714" y1="173" x2="714" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="594" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M598 202v64 M594 206h64 M602 202v64 M594 210h64 M606 202v64 M594 214h64 M610 202v64 M594 218h64 M614 202v64 M594 222h64 M618 202v64 M594 226h64 M622 202v64 M594 230h64 M626 202v64 M594 234h64 M630 202v64 M594 238h64 M634 202v64 M594 242h64 M638 202v64 M594 246h64 M642 202v64 M594 250h64 M646 202v64 M594 254h64 M650 202v64 M594 258h64 M654 202v64 M594 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M658 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H633 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="630" y1="130" x2="630" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="630,118 633.8,125.0 626.2,125.0" />
+  <rect x="682" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="718" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W6</text>
+  <text x="718" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="714" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 6</text>
+  <rect x="684.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="696.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="709.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="721.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="734.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="714" y1="174" x2="714" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="714,200 710.2,193.0 717.8,193.0" />
-  <rect x="686" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M693 202v56 M686 209h56 M700 202v56 M686 216h56 M707 202v56 M686 223h56 M714 202v56 M686 230h56 M721 202v56 M686 237h56 M728 202v56 M686 244h56 M735 202v56 M686 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M742 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H722 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="718" y1="126" x2="718" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="718,116 721.8,123.0 714.2,123.0" />
-  <rect x="770" y="78" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
-  <text x="806" y="96" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W7</text>
-  <text x="806" y="110" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
-  <text x="802" y="146" fill="#1e293b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 7</text>
-  <rect x="772.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="784.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="797.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="809.5" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <rect x="822.0" y="154" width="9.5" height="14" rx="2" fill="#065f5b" />
-  <line x1="802" y1="173" x2="802" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
+  <rect x="682" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M686 202v64 M682 206h64 M690 202v64 M682 210h64 M694 202v64 M682 214h64 M698 202v64 M682 218h64 M702 202v64 M682 222h64 M706 202v64 M682 226h64 M710 202v64 M682 230h64 M714 202v64 M682 234h64 M718 202v64 M682 238h64 M722 202v64 M682 242h64 M726 202v64 M682 246h64 M730 202v64 M682 250h64 M734 202v64 M682 254h64 M738 202v64 M682 258h64 M742 202v64 M682 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M746 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H721 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="718" y1="130" x2="718" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="718,118 721.8,125.0 714.2,125.0" />
+  <rect x="770" y="80" width="72" height="38" rx="5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+  <text x="806" y="98" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">W7</text>
+  <text x="806" y="113" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,024 B</text>
+  <text x="802" y="148" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Wave 7</text>
+  <rect x="772.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="784.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="797.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="809.5" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <rect x="822.0" y="156" width="9.5" height="14" rx="2" fill="#065f5b" />
+  <line x1="802" y1="174" x2="802" y2="193" stroke="#065f5b" stroke-width="1.3" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="802,200 798.2,193.0 805.8,193.0" />
-  <rect x="774" y="202" width="56" height="56" rx="3" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
-  <path d="M781 202v56 M774 209h56 M788 202v56 M774 216h56 M795 202v56 M774 223h56 M802 202v56 M774 230h56 M809 202v56 M774 237h56 M816 202v56 M774 244h56 M823 202v56 M774 251h56" stroke="#0d9488" stroke-width="0.6" />
-  <path d="M830 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H810 q-4 0 -4 -4" fill="none" stroke="#1e40af" stroke-width="1.4" />
-  <line x1="806" y1="126" x2="806" y2="123" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="806,116 809.8,123.0 802.2,123.0" />
+  <rect x="770" y="202" width="64" height="64" rx="2" fill="#ccebe7" stroke="#065f5b" stroke-width="1.2" />
+  <path d="M774 202v64 M770 206h64 M778 202v64 M770 210h64 M782 202v64 M770 214h64 M786 202v64 M770 218h64 M790 202v64 M770 222h64 M794 202v64 M770 226h64 M798 202v64 M770 230h64 M802 202v64 M770 234h64 M806 202v64 M770 238h64 M810 202v64 M770 242h64 M814 202v64 M770 246h64 M818 202v64 M770 250h64 M822 202v64 M770 254h64 M826 202v64 M770 258h64 M830 202v64 M770 262h64" stroke="#0d9488" stroke-width="0.45" opacity="0.75" />
+  <path d="M834 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H809 q-3 0 -3 -3" fill="none" stroke="#1e40af" stroke-width="1.4" />
+  <line x1="806" y1="130" x2="806" y2="125" stroke="#1e40af" stroke-width="1.4" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="806,118 809.8,125.0 802.2,125.0" />
 </svg>

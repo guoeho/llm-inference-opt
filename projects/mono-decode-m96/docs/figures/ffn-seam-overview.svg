@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="942" viewBox="0 0 900 942">
+  <title>M96 FFN seam   |   Update four residual streams for 96 tokens</title>
+  <rect x="0" y="0" width="900" height="942" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">M96 FFN seam   |   Update four residual streams for 96 tokens</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Build the MoE input [96, 5120] and compute 24 new mixing coefficients per token for the next layer.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <text x="162" y="80" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Attention output</text>
+  <text x="162" y="100" fill="#1e293b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[96, 5120]</text>
+  <line x1="162" y1="106" x2="162" y2="113" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="162,120 158.2,113.0 165.8,113.0" />
+  <line x1="162" y1="158" x2="162" y2="169" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="162,176 158.2,169.0 165.8,169.0" />
+  <text x="459" y="80" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Four residual streams</text>
+  <text x="459" y="100" fill="#1e293b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[96, 4, 5120]</text>
+  <line x1="459" y1="106" x2="459" y2="113" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="459,120 455.2,113.0 462.8,113.0" />
+  <line x1="459" y1="158" x2="459" y2="169" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="459,176 455.2,169.0 462.8,169.0" />
+  <text x="747" y="80" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Projection weights</text>
+  <text x="747" y="100" fill="#1e293b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[24, 4 x 5120]</text>
+  <line x1="747" y1="106" x2="747" y2="113" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="747,120 743.2,113.0 750.8,113.0" />
+  <line x1="747" y1="158" x2="747" y2="169" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="747,176 743.2,169.0 750.8,169.0" />
+  <rect x="24" y="120" width="852" height="38" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.1" />
+  <text x="450" y="144" fill="#1e293b" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">5120 columns / 160 workgroups = 32 columns per stream    |    Each group processes all 96 tokens</text>
+  <rect x="24" y="176" width="276" height="78" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="162.0" y="198" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Attention after TP4 All-Reduce</text>
+  <text x="162.0" y="220" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32  [96, 32]</text>
+  <text x="162.0" y="240" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   12 KiB   |   BF16-rounded values</text>
+  <rect x="316" y="176" width="286" height="78" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="459.0" y="198" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Old residuals and K1 coefficients</text>
+  <text x="459.0" y="220" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">BF16 [96, 4, 32]    |    FP32 [96, 24]</text>
+  <text x="459.0" y="240" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Global memory (HBM)</text>
+  <rect x="618" y="176" width="258" height="78" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="747.0" y="198" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">One weight slice</text>
+  <text x="747.0" y="220" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32  [24, 4 x 32] = [24, 128]</text>
+  <text x="747.0" y="240" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Global memory (HBM)</text>
+  <line x1="162" y1="254" x2="162" y2="271" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="162,278 158.2,271.0 165.8,271.0" />
+  <line x1="459" y1="254" x2="459" y2="271" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="459,278 455.2,271.0 462.8,271.0" />
+  <line x1="747" y1="254" x2="747" y2="271" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="747,278 743.2,271.0 750.8,271.0" />
+  <rect x="24" y="278" width="578" height="78" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.3" />
+  <text x="313.0" y="300" fill="#065f5b" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Update residuals with 20 of the 24 K1 coefficients</text>
+  <text x="313.0" y="322" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 weights mix old streams   |   4 weights scale the Attention output</text>
+  <text x="313.0" y="342" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   24 KiB   |   BF16 [96, 4, 32]   |   Copy to global memory</text>
+  <rect x="618" y="278" width="258" height="78" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.3" />
+  <text x="747.0" y="300" fill="#92400e" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Load weights once</text>
+  <text x="747.0" y="322" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32  [24, 128]</text>
+  <text x="747.0" y="342" fill="#92400e" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   12 KiB   |   All 16 batches</text>
+  <line x1="144" y1="356" x2="144" y2="373" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="144,380 140.2,373.0 147.8,373.0" />
+  <line x1="390" y1="356" x2="390" y2="373" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="390,380 386.2,373.0 393.8,373.0" />
+  <line x1="556" y1="356" x2="556" y2="373" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="556,380 552.2,373.0 559.8,373.0" />
+  <line x1="747" y1="356" x2="747" y2="373" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="747,380 743.2,373.0 750.8,373.0" />
+  <rect x="24" y="380" width="240" height="78" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="144.0" y="402" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Mix 4 new streams into 1</text>
+  <text x="144.0" y="424" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Use the remaining 4 coefficients</text>
+  <text x="144.0" y="444" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32 accumulation in VGPRs</text>
+  <rect x="280" y="380" width="220" height="78" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="390.0" y="402" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Sum of squares</text>
+  <text x="390.0" y="424" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">128 values per token</text>
+  <text x="390.0" y="444" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32 wave reduction in VGPRs</text>
+  <rect x="516" y="380" width="360" height="78" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="696.0" y="402" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">FP32 MFMA   |   6 tokens per batch</text>
+  <text x="696.0" y="424" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[6, 128]  x  [128, 24]   |   8 waves split K</text>
+  <text x="696.0" y="444" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">VGPRs   |   Two 16 x 16 FP32 tiles per wave</text>
+  <line x1="696" y1="458" x2="696" y2="473" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="696,480 692.2,473.0 699.8,473.0" />
+  <rect x="516" y="480" width="360" height="78" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.3" />
+  <text x="696.0" y="502" fill="#1e40af" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reduce across 8 waves</text>
+  <text x="696.0" y="524" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32  [8, 2, 16, 16]  with padding</text>
+  <text x="696.0" y="544" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS   16 KiB   |   Reused for each batch</text>
+  <line x1="144" y1="458" x2="144" y2="577" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="144,584 140.2,577.0 147.8,577.0" />
+  <line x1="390" y1="458" x2="390" y2="577" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="390,584 386.2,577.0 393.8,577.0" />
+  <line x1="696" y1="558" x2="696" y2="577" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="696,584 692.2,577.0 699.8,577.0" />
+  <text x="157" y="505" fill="#1e293b" text-anchor="start" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">32 mixed values</text>
+  <text x="157" y="523" fill="#475569" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">per token</text>
+  <text x="403" y="505" fill="#1e293b" text-anchor="start" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1 sum</text>
+  <text x="403" y="523" fill="#475569" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">per token</text>
+  <rect x="24" y="584" width="240" height="72" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="144.0" y="603" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">GLOBAL MEMORY</text>
+  <text x="144.0" y="625" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm input</text>
+  <text x="144.0" y="644" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">BF16  [96, 32]</text>
+  <rect x="280" y="584" width="220" height="72" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="390.0" y="603" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">GLOBAL MEMORY</text>
+  <text x="390.0" y="625" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Residual sum of squares</text>
+  <text x="390.0" y="644" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FP32  [96]</text>
+  <rect x="516" y="584" width="360" height="72" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="696.0" y="603" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">GLOBAL MEMORY</text>
+  <text x="696.0" y="625" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Projection partial sums</text>
+  <text x="696.0" y="644" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 batches of FP32 [6, 24]  =  [96, 24]</text>
+  <line x1="144" y1="656" x2="144" y2="694" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="144,701 140.2,694.0 147.8,694.0" />
+  <line x1="390" y1="656" x2="390" y2="694" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="390,701 386.2,694.0 393.8,694.0" />
+  <line x1="696" y1="656" x2="696" y2="694" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="696,701 692.2,694.0 699.8,694.0" />
+  <text x="157" y="683" fill="#475569" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">160 x 32 values</text>
+  <text x="403" y="683" fill="#475569" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">160 sums</text>
+  <text x="709" y="683" fill="#475569" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">160 sets of 24</text>
+  <rect x="24" y="701" width="240" height="104" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="144.0" y="723" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm per token</text>
+  <text x="144.0" y="744" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reuse LDS   |   4 FP32 sums</text>
+  <text x="144.0" y="770" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">GLOBAL MEMORY</text>
+  <text x="144.0" y="790" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">MoE input   BF16 [96, 5120]</text>
+  <rect x="280" y="701" width="596" height="104" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+  <text x="578.0" y="723" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Compute the next layer's coefficients per token</text>
+  <text x="578.0" y="744" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reuse LDS   |   20 x (24 projection sums + 1 sum of squares) in FP32</text>
+  <text x="578.0" y="770" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">GLOBAL MEMORY</text>
+  <text x="578.0" y="790" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Next coefficients   FP32 [96, 24]</text>
+  <line x1="24" y1="824" x2="876" y2="824" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="848" fill="#0f172a" text-anchor="middle" font-size="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS per workgroup   |   64 KiB allocated once</text>
+  <rect x="24" y="862" width="213.0" height="58" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="130.5" y="885" fill="#1e40af" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reduction</text>
+  <text x="130.5" y="906" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 KiB   (16,384 B)</text>
+  <rect x="237.0" y="862" width="319.5" height="58" rx="3" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
+  <text x="396.75" y="885" fill="#065f5b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">New residuals</text>
+  <text x="396.75" y="906" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">24 KiB   (24,576 B)</text>
+  <rect x="556.5" y="862" width="159.75" height="58" rx="3" fill="#fce8c5" stroke="#d97706" stroke-width="1.1" />
+  <text x="636.375" y="885" fill="#92400e" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Weights</text>
+  <text x="636.375" y="906" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">12 KiB   (12,288 B)</text>
+  <rect x="716.25" y="862" width="159.75" height="58" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+  <text x="796.125" y="885" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Attention</text>
+  <text x="796.125" y="906" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">12 KiB   (12,288 B)</text>
+</svg>

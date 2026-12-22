@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="442" viewBox="0 0 900 442">
+  <title>K2 FFN seam: 160 column tasks feed two independent sets of row tasks</title>
+  <rect x="0" y="0" width="900" height="442" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K2 FFN seam: 160 column tasks feed two independent sets of row tasks</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">M tokens per rank. Each column task updates all M tokens. Each row task handles one token.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="32" y="70" width="394" height="51" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="229.0" y="91.5" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Four residual streams</text>
+  <text x="229.0" y="109.5" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 4, 5120]</text>
+  <rect x="474" y="70" width="394" height="51" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="671.0" y="91.5" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Attention output after All-Reduce</text>
+  <text x="671.0" y="109.5" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120]</text>
+  <line x1="229" y1="121" x2="229" y2="135" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="229,142 225.2,135.0 232.8,135.0" />
+  <line x1="671" y1="121" x2="671" y2="135" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="671,142 667.2,135.0 674.8,135.0" />
+  <rect x="32" y="142" width="836" height="113" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="450" y="166" fill="#0f172a" text-anchor="middle" font-size="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Update four residual streams    |    5120 / 32 = 160 tasks</text>
+  <rect x="54" y="181" width="207" height="8" fill="#0f172a" rx="1" />
+  <rect x="54" y="190" width="207" height="8" fill="#0f172a" rx="1" />
+  <rect x="54" y="199" width="207" height="8" fill="#0f172a" rx="1" />
+  <rect x="54" y="208" width="207" height="8" fill="#0f172a" rx="1" />
+  <text x="157.5" y="237" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Columns 0-31</text>
+  <rect x="261" y="181" width="207" height="8" fill="#94a3b8" rx="1" />
+  <rect x="261" y="190" width="207" height="8" fill="#94a3b8" rx="1" />
+  <rect x="261" y="199" width="207" height="8" fill="#94a3b8" rx="1" />
+  <rect x="261" y="208" width="207" height="8" fill="#94a3b8" rx="1" />
+  <text x="364.5" y="237" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Columns 32-63</text>
+  <rect x="639" y="181" width="207" height="8" fill="#94a3b8" rx="1" />
+  <rect x="639" y="190" width="207" height="8" fill="#94a3b8" rx="1" />
+  <rect x="639" y="199" width="207" height="8" fill="#94a3b8" rx="1" />
+  <rect x="639" y="208" width="207" height="8" fill="#94a3b8" rx="1" />
+  <text x="742.5" y="237" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Columns 5088-5119</text>
+  <text x="553" y="202" fill="#475569" text-anchor="middle" font-size="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">...</text>
+  <line x1="229" y1="255" x2="229" y2="274" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="229,281 225.2,274.0 232.8,274.0" />
+  <text x="229" y="299" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">From each of the 160 tasks, per token</text>
+  <text x="229" y="319" fill="#1e40af" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">24 projection partial sums + 1 sum of squares</text>
+  <line x1="229" y1="329" x2="229" y2="342" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="229,349 225.2,342.0 232.8,342.0" />
+  <rect x="32" y="349" width="394" height="72" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="229" y="378" fill="#1e40af" text-anchor="middle" font-size="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Compute new coefficients    |    M tasks</text>
+  <text x="229" y="402" fill="#1e293b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 24]   for the next layer</text>
+  <line x1="671" y1="255" x2="671" y2="274" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="671,281 667.2,274.0 674.8,274.0" />
+  <text x="671" y="299" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">From each of the 160 tasks, per token</text>
+  <text x="671" y="319" fill="#065f5b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">32 values after mixing with the 4 weights from K1</text>
+  <line x1="671" y1="329" x2="671" y2="342" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="671,349 667.2,342.0 674.8,342.0" />
+  <rect x="474" y="349" width="394" height="72" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="671" y="378" fill="#065f5b" text-anchor="middle" font-size="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm    |    M tasks</text>
+  <text x="671" y="402" fill="#1e293b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120]   input to MoE</text>
+</svg>

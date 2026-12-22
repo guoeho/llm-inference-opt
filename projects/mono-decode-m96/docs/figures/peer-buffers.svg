@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="264" viewBox="0 0 900 264">
   <title>Alternating peer buffers prevent overwriting unread partial sums</title>
   <rect x="0" y="0" width="900" height="264" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Alternating peer buffers prevent overwriting unread partial sums</text>
-  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">One legal ordering across two TP4 ranks: even rounds use Buffer A, odd rounds use Buffer B</text>
-  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Alternating peer buffers prevent overwriting unread partial sums</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">One legal ordering across two TP4 ranks: even rounds use Buffer A, odd rounds use Buffer B</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
   <text x="252" y="78" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Round e (even)</text>
   <line x1="134" y1="86" x2="370" y2="86" stroke="#cbd5e1" stroke-width="1" />
   <text x="508" y="78" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Round e + 1 (odd)</text>
@@ -14,28 +14,28 @@
   <text x="76" y="214" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 1</text>
   <rect x="134" y="96" width="236" height="54" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
   <text x="252.0" y="119.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Buffer A</text>
-  <text x="252.0" y="136.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Read complete (fast rank)</text>
+  <text x="252.0" y="137.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Read complete (fast rank)</text>
   <rect x="390" y="96" width="236" height="54" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
   <text x="508.0" y="119.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Buffer B</text>
-  <text x="508.0" y="136.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Wait for Rank 1 to publish</text>
+  <text x="508.0" y="137.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Wait for Rank 1 to publish</text>
   <rect x="646" y="96" width="236" height="54" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
   <text x="764.0" y="119.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reuse Buffer A</text>
-  <text x="764.0" y="136.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Safe after round e + 1 completes</text>
+  <text x="764.0" y="137.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Safe after round e + 1 completes</text>
   <line x1="370" y1="123" x2="383" y2="123" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
   <polygon fill="#1e293b" points="390,123 383.0,126.8 383.0,119.2" />
   <line x1="626" y1="123" x2="639" y2="123" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
   <polygon fill="#1e293b" points="646,123 639.0,126.8 639.0,119.2" />
   <rect x="134" y="184" width="236" height="54" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
   <text x="252.0" y="207.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Buffer A</text>
-  <text x="252.0" y="224.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Still reading A (slow rank)</text>
+  <text x="252.0" y="225.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Still reading A (slow rank)</text>
   <rect x="390" y="184" width="236" height="54" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
   <text x="508.0" y="207.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Buffer B</text>
-  <text x="508.0" y="224.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Write partial sum + release</text>
+  <text x="508.0" y="225.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Write partial sum + release</text>
   <line x1="370" y1="211" x2="383" y2="211" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
   <polygon fill="#1e293b" points="390,211 383.0,214.8 383.0,207.2" />
   <line x1="508" y1="184" x2="508" y2="157" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
   <polygon fill="#92400e" points="508,150 511.8,157.0 504.2,157.0" />
   <rect x="522" y="157" width="118" height="19" rx="9.5" fill="#fce8c5" stroke="#d97706" stroke-width="0.9" />
-  <text x="581.0" y="169.825" fill="#92400e" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">partial sum ready</text>
-  <text x="450" y="252" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Because Rank 1 must finish reading A before writing B, Rank 0 cannot reach round e + 2 and overwrite A prematurely.</text>
+  <text x="581.0" y="169.825" fill="#92400e" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">partial sum ready</text>
+  <text x="450" y="252" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Because Rank 1 must finish reading A before writing B, Rank 0 cannot reach round e + 2 and overwrite A prematurely.</text>
 </svg>

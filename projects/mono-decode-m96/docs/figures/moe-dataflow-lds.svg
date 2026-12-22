@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="914" viewBox="0 0 900 914">
+  <title>M96 MoE   |   Two activation quantizations on one TP4 rank</title>
+  <rect x="0" y="0" width="900" height="914" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">M96 MoE   |   Two activation quantizations on one TP4 rank</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Read down each expert path for tensor shapes. The timeline below shows how one workgroup reuses LDS.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="24" y="70" width="852" height="36" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="450.0" y="92.5" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">FFN seam output X   |   BF16 [96, 5120] in global memory</text>
+  <line x1="297" y1="106" x2="297" y2="119" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="297,126 293.2,119.0 300.8,119.0" />
+  <line x1="732" y1="106" x2="732" y2="119" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="732,126 728.2,119.0 735.8,119.0" />
+  <rect x="24" y="126" width="546" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="297.0" y="147" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1. Quantize X for gate/up</text>
+  <text x="297.0" y="168" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Two MXFP8 copies in global memory, one per path</text>
+  <text x="297.0" y="187" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Each copy: FP8 [96, 5120]  +  160 scales per token</text>
+  <rect x="588" y="126" width="288" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="732.0" y="147" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Router reads BF16 X</text>
+  <text x="732.0" y="168" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Top 6 of 384 experts per token</text>
+  <text x="732.0" y="187" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96 x 6 = 576 expert selections</text>
+  <line x1="232" y1="200" x2="232" y2="217" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="232,224 228.2,217.0 235.8,217.0" />
+  <line x1="526" y1="200" x2="526" y2="217" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="526,224 522.2,217.0 529.8,217.0" />
+  <line x1="732" y1="200" x2="732" y2="217" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="732,224 728.2,217.0 735.8,217.0" />
+  <rect x="24" y="224" width="416" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="232.0" y="245" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared expert   |   Gate, then up</text>
+  <text x="232.0" y="266" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Read X in batches of 6 tokens via LDS</text>
+  <text x="232.0" y="285" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">SwiGLU: 96 tokens x 576 channels</text>
+  <rect x="460" y="224" width="416" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="668.0" y="245" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routed experts   |   Interleaved gate/up</text>
+  <text x="668.0" y="266" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Gather up to 6 rows of X per expert tile via LDS</text>
+  <text x="668.0" y="285" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">SwiGLU: (96 x 6) selections x (2304 / 4) channels</text>
+  <line x1="232" y1="298" x2="232" y2="313" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="232,320 228.2,313.0 235.8,313.0" />
+  <line x1="232" y1="394" x2="232" y2="409" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="232,416 228.2,409.0 235.8,409.0" />
+  <line x1="232" y1="490" x2="232" y2="505" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="232,512 228.2,505.0 235.8,505.0" />
+  <line x1="668" y1="298" x2="668" y2="313" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="668,320 664.2,313.0 671.8,313.0" />
+  <line x1="668" y1="394" x2="668" y2="409" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="668,416 664.2,409.0 671.8,409.0" />
+  <line x1="668" y1="490" x2="668" y2="505" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e293b" points="668,512 664.2,505.0 671.8,505.0" />
+  <rect x="24" y="320" width="416" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="232.0" y="341" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">2. Quantize SwiGLU for down</text>
+  <text x="232.0" y="362" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Pair adjacent 16-column tiles</text>
+  <text x="232.0" y="381" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Global memory: FP8 [96, 576]  +  18 scales per row</text>
+  <rect x="460" y="320" width="416" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 3" />
+  <text x="668.0" y="341" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">2. Quantize SwiGLU for down</text>
+  <text x="668.0" y="362" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Quantize two groups within a 64-column tile</text>
+  <text x="668.0" y="381" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Global memory: FP8 [576, 576]  +  18 scales per row</text>
+  <rect x="24" y="416" width="416" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="232.0" y="437" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared down   |   16 output columns</text>
+  <text x="232.0" y="458" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Load 6 rows and their scales into LDS</text>
+  <text x="232.0" y="477" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">LDS per task: BF16 [96, 16]</text>
+  <rect x="460" y="416" width="416" height="74" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="668.0" y="437" fill="#0f172a" text-anchor="middle" font-size="14.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routed down   |   Same 16 columns</text>
+  <text x="668.0" y="458" fill="#1e293b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Load activations and scales directly into VGPRs</text>
+  <text x="668.0" y="477" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">LDS per task: weighted BF16 [576, 16]</text>
+  <rect x="24" y="512" width="852" height="52" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="450.0" y="534.0" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Combine 6 routed results and 1 shared result per token in a fixed order</text>
+  <text x="450.0" y="552.0" fill="#1e293b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">One task produces [96, 16]. Together, 320 tasks cover [96, 5120] for the TP4 All-Reduce.</text>
+  <line x1="24" y1="583" x2="876" y2="583" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="608" fill="#0f172a" text-anchor="middle" font-size="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">LDS per workgroup   |   Read each row from left to right</text>
+  <text x="450" y="629" fill="#475569" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Each row reserves its largest entry. Different rows occupy separate addresses.</text>
+  <text x="257" y="655" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Router</text>
+  <text x="395" y="655" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared gate/up</text>
+  <text x="533" y="655" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Build route table</text>
+  <text x="671" y="655" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routed gate/up</text>
+  <text x="809" y="655" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down + combine</text>
+  <text x="101" y="683" fill="#1e40af" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Reduction</text>
+  <text x="101" y="700" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">red   |   8,192 B</text>
+  <rect x="191" y="666" width="132" height="43" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="257.0" y="683" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Router</text>
+  <text x="257.0" y="700" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8,192 B</text>
+  <rect x="329" y="666" width="132" height="43" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="395.0" y="683" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate, then up</text>
+  <text x="395.0" y="700" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8,192 B</text>
+  <rect x="467" y="666" width="132" height="43" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="533.0" y="683" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Scratch</text>
+  <text x="533.0" y="700" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">6,400 B</text>
+  <rect x="605" y="666" width="132" height="43" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="671.0" y="683" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up</text>
+  <text x="671.0" y="700" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">6,144 B</text>
+  <rect x="743" y="666" width="132" height="43" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="809.0" y="683" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared down</text>
+  <text x="809.0" y="700" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">8,192 B</text>
+  <text x="101" y="733" fill="#065f5b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Inputs and slots</text>
+  <text x="101" y="750" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">stage   |   47,136 B</text>
+  <rect x="329" y="716" width="132" height="43" rx="5" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
+  <text x="395.0" y="733" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared X</text>
+  <text x="395.0" y="750" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">34,752 B</text>
+  <rect x="605" y="716" width="132" height="43" rx="5" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
+  <text x="671.0" y="733" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routed X</text>
+  <text x="671.0" y="750" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">34,752 B</text>
+  <rect x="743" y="716" width="132" height="43" rx="5" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
+  <text x="809.0" y="733" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Input + 2 slots</text>
+  <text x="809.0" y="750" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">47,136 B</text>
+  <text x="101" y="783" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Temporary tile</text>
+  <text x="101" y="800" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">pair   |   384 B</text>
+  <rect x="329" y="766" width="132" height="43" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+  <text x="395.0" y="783" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU</text>
+  <text x="395.0" y="800" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">384 B</text>
+  <rect x="743" y="766" width="132" height="43" rx="5" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+  <text x="809.0" y="783" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Combine</text>
+  <text x="809.0" y="800" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">384 B</text>
+  <text x="101" y="833" fill="#92400e" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Route table</text>
+  <text x="101" y="850" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">tab   |   9,808 B</text>
+  <rect x="467" y="816" width="132" height="43" rx="5" fill="#fce8c5" stroke="#d97706" stroke-width="1.1" />
+  <text x="533.0" y="833" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Write</text>
+  <text x="533.0" y="850" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">9,808 B</text>
+  <rect x="605" y="816" width="270" height="43" rx="5" fill="#fce8c5" stroke="#d97706" stroke-width="1.1" />
+  <text x="740.0" y="833" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Read the same table</text>
+  <text x="740.0" y="850" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">9,808 B</text>
+  <text x="450" y="889" fill="#0f172a" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">8,192  +  47,136  +  384  +  9,808  +  16 (timestamp slot and alignment)  =  65,536 B</text>
+</svg>

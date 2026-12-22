@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all 22 unified SVG figures for mechanism-m96-kernel.md (stdlib only)."""
+"""Generate unified SVG figures for mechanism-m96-kernel.md (stdlib only)."""
 import importlib.util
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -54,27 +54,27 @@ def canvas(height, title, subtitle=None):
     )
     if subtitle is not None:
         t = ET.SubElement(
-            root, "text", x="450", y="26", fill=INK,
+            root, "text", x="450", y="27", fill=INK,
             **{
                 "text-anchor": "middle",
-                "font-size": "15.5",
+                "font-size": "16.5",
                 "font-family": FONT,
                 "font-weight": "700",
             },
         )
         t.text = title
         s = ET.SubElement(
-            root, "text", x="450", y="44", fill=MUTED,
+            root, "text", x="450", y="46", fill=MUTED,
             **{
                 "text-anchor": "middle",
-                "font-size": "11.5",
+                "font-size": "12",
                 "font-family": FONT,
                 "font-weight": "400",
             },
         )
         s.text = subtitle
         ET.SubElement(
-            root, "line", x1="24", y1="54", x2="876", y2="54",
+            root, "line", x1="24", y1="56", x2="876", y2="56",
             stroke=HAIRLINE, **{"stroke-width": "1"},
         )
     return root
@@ -101,7 +101,10 @@ def accent_box(x, y, w, h, fill, stroke, accent, rx=6):
     draw("rect", x=x, y=y, width=4, height=h, rx=2, fill=accent)
 
 
-def label(x, y, text, color=INK, size=12, bold=False, anchor="middle"):
+def label(x, y, text, color=INK, size=13, bold=False, anchor="middle"):
+    # Keep visual hierarchy readable on GitHub and narrower screens
+    if size < 11:
+        size = 11
     el = draw(
         "text", x=x, y=y, fill=color, text_anchor=anchor,
         font_size=size, font_family=FONT, font_weight=700 if bold else 400,
@@ -110,7 +113,7 @@ def label(x, y, text, color=INK, size=12, bold=False, anchor="middle"):
     return el
 
 
-def pill(x, y, w, h, text, fill, fg, stroke=None, size=10.5):
+def pill(x, y, w, h, text, fill, fg, stroke=None, size=11.5):
     box(x, y, w, h, fill, stroke or fg, sw=0.9, rx=h / 2)
     label(x + w / 2, y + h / 2 + size * 0.35, text, fg, size, True)
 
@@ -127,11 +130,11 @@ def arrow(x, y, end_x, end_y, color=BODY, dashed=False, sw=1.5):
     draw("polygon", fill=color, points=f"{end_x},{end_y} {a - 3.8 * dy},{b + 3.8 * dx} {a + 3.8 * dy},{b - 3.8 * dx}")
 
 
-def card(x, y, w, h, title, caption=None, color=INK, fill=PALE, stroke=None, tsize=12.5, sub_color=None):
+def card(x, y, w, h, title, caption=None, color=INK, fill=PALE, stroke=None, tsize=13.5, sub_color=None):
     box(x, y, w, h, fill, stroke or color, sw=1.4, rx=6)
     if caption:
         label(x + w / 2, y + h / 2 - 4, title, color, tsize, True)
-        label(x + w / 2, y + h / 2 + 13, caption, sub_color or MUTED, 10.5)
+        label(x + w / 2, y + h / 2 + 14, caption, sub_color or MUTED, 11.5)
     else:
         label(x + w / 2, y + h / 2 + 4.5, title, color, tsize, True)
 
@@ -161,18 +164,18 @@ draw("path", d="M718 156 V192 H644", fill="none", stroke=BORDER, stroke_width=1.
 arrow(644, 192, 622, 192, BODY)
 box(278, 174, 344, 36, SAND, ROUTER_BD, sw=1.1, rx=6)
 label(450, 196, "Optional KV compression or token selection", ROUTER, 11.5, True)
-draw("path", d="M278 192 H176", fill="none", stroke=BORDER, stroke_width=1.5)
-arrow(176, 192, 176, 232, BODY)
+draw("path", d="M278 192 H191", fill="none", stroke=BORDER, stroke_width=1.5)
+arrow(191, 192, 191, 234, BODY)
 
 # K2 container
 box(24, 222, 852, 72, MINT, SHARED_BD, sw=1.2, rx=7)
 pill(38, 244, 48, 28, "K2", SHARED, WHITE, SHARED, 12.5)
-card(102, 234, 148, 48, "Attention + O-proj", "[M, 2048] x [5120, 2048]^T", SHARED, WHITE, SHARED_BD)
-card(276, 234, 116, 48, "All-Reduce #1", "TP4 attn sum", INK, PALE, BORDER)
-card(418, 234, 128, 48, "FFN seam", "mHC + RMSNorm", SHARED, WHITE, SHARED_BD)
-card(572, 234, 134, 48, "MoE (shared+routed)", "FP32 acc, top-6", SHARED, WHITE, SHARED_BD)
-card(732, 234, 128, 48, "All-Reduce #2", "TP4 MoE sum", INK, PALE, BORDER)
-for a, b in [(250, 276), (392, 418), (546, 572), (706, 732)]:
+card(102, 234, 178, 48, "Attention + O-proj", "[M, 2048] x [5120, 2048]^T", SHARED, WHITE, SHARED_BD)
+card(298, 234, 114, 48, "All-Reduce #1", "TP4 attn sum", INK, PALE, BORDER)
+card(430, 234, 118, 48, "FFN seam", "mHC + RMSNorm", SHARED, WHITE, SHARED_BD)
+card(566, 234, 162, 48, "MoE (shared + routed)", "FP32 acc, top-6", SHARED, WHITE, SHARED_BD)
+card(746, 234, 114, 48, "All-Reduce #2", "TP4 MoE sum", INK, PALE, BORDER)
+for a, b in [(280, 298), (412, 430), (548, 566), (728, 746)]:
     arrow(a, 258, b, 258, SHARED)
 
 arrow(450, 294, 450, 308, MUTED)
@@ -184,55 +187,67 @@ save("layer-launches.svg")
 # 2. moe-tp4.svg
 # =====================================================================
 svg = canvas(
-    598,
+    616,
     "MoE on one TP4 rank and the final All-Reduce",
-    "TP4 shards the intermediate dim (2304 -> 576/rank); both experts quantize X and SwiGLU output to MXFP8",
+    "stage_xq quantizes all M rows before routing; routed experts gather R rows from x8r using the top-6 table",
 )
-# Input X
+# Input X (BF16)
 box(24, 68, 608, 42, PALE, BORDER, sw=1.2)
-label(328, 93, "X after FFN seam RMSNorm     [M, 5120]     BF16  (replicated on all 4 ranks)", INK, 12.5, True)
+label(328, 94, "X after FFN seam RMSNorm   [M, 5120] BF16   (same on all 4 ranks)", INK, 13, True)
 
-# Shared & Routed columns
-for cx, title, rows, wt, col, fill, bd in [
-    (168, "Shared expert (M rows)", "M", "MXFP8", SHARED, MINT, SHARED_BD),
-    (488, "One routed expert (R rows)", "R", "MXFP4", ROUTED, SKY, ROUTED_BD),
+# stage_xq runs FIRST on all M rows before routing/gather
+arrow(168, 110, 168, 132, SHARED)
+arrow(488, 110, 488, 132, ROUTED)
+card(24, 132, 288, 48, "Quantize X -> x8 (all M rows)", "[M, 5120] MXFP8 (normal order)", SHARED, MINT, SHARED_BD, 12.5)
+card(344, 132, 288, 48, "Quantize X -> x8r (all M rows)", "[M, 5120] MXFP8 (even/odd order)", ROUTED, SKY, ROUTED_BD, 12.5)
+
+# Shared column (reads all M rows directly)
+arrow(168, 180, 168, 200, SHARED)
+card(24, 200, 288, 46, "Shared expert (M rows)", "Reads all M rows from x8", SHARED, MINT, SHARED_BD, 12.5)
+for y, t1, t2, bg in [
+    (264, "Gate and up  (MXFP8)", "[M, 5120] × [576, 5120]^T -> [M, 576]", WHITE),
+    (330, "SwiGLU  [M, 576]", "Clamp, BF16 round, quantize MXFP8", MINT),
+    (396, "Down  (MXFP8)", "[M, 576] × [5120, 576]^T -> [M, 5120]", WHITE),
 ]:
-    arrow(cx, 110, cx, 132, col)
-    card(cx - 144, 132, 288, 50, title, f"Quantize X -> [{rows}, 5120]  MXFP8", col, fill, bd)
-    steps = [
-        (202, f"Gate and up  ({wt})", f"[{rows}, 5120] x [576, 5120]^T  ->  FP32 [{rows}, 576]", WHITE),
-        (280, f"SwiGLU  [{rows}, 576]", "Clamp, BF16 round, quantize to MXFP8", fill),
-        (350, f"Down  ({wt})", f"[{rows}, 576] x [5120, 576]^T  ->  partial [{rows}, 5120]", WHITE),
-    ]
-    for y, t1, t2, bg in steps:
-        arrow(cx, y - 20, cx, y, col)
-        card(cx - 144, y, 288, 54, t1, t2, col, bg, bd, 12)
+    arrow(168, y - 18, 168, y, SHARED)
+    card(24, y, 288, 48, t1, t2, SHARED, bg, SHARED_BD, 12.5)
 
-# Router sidebar
+# Routed column (gathers R rows AFTER router + route table)
+arrow(488, 180, 488, 200, ROUTED)
+card(344, 200, 288, 46, "Gather R rows from x8r", "Indexed by sorted route table", ROUTED, SKY, ROUTED_BD, 12.5)
+for y, t1, t2, bg in [
+    (264, "Gate and up  (MXFP4)", "[R, 5120] × [576, 5120]^T -> [R, 576]", WHITE),
+    (330, "SwiGLU  [R, 576]", "Clamp, BF16 round, quantize MXFP8", SKY),
+    (396, "Down  (MXFP4)", "[R, 576] × [5120, 576]^T -> [R, 5120]", WHITE),
+]:
+    arrow(488, y - 18, 488, y, ROUTED)
+    card(344, y, 288, 48, t1, t2, ROUTED, bg, ROUTED_BD, 12.5)
+
+# Router sidebar (reads BF16 X directly, feeds Gather and Combine)
 arrow(632, 89, 676, 89, ROUTER)
-card(676, 68, 200, 42, "Router", "Scores  [M, 384]", ROUTER, SAND, ROUTER_BD, 12)
-arrow(776, 110, 776, 132, ROUTER)
-card(676, 132, 200, 50, "Top-6 per token", "Expert IDs  [M, 6]", ROUTER, SAND, ROUTER_BD, 12)
-arrow(676, 157, 632, 157, ROUTER, dashed=True)
-arrow(776, 182, 776, 266, ROUTER, dashed=True)
-card(676, 266, 200, 48, "Routing weights", "[M, 6]  (FP32)", ROUTER, SAND, ROUTER_BD, 12)
-arrow(776, 314, 776, 426, ROUTER, dashed=True)
+card(676, 68, 200, 42, "Router", "BF16 X -> scores [M, 384]", ROUTER, SAND, ROUTER_BD, 12.5)
+arrow(776, 110, 776, 198, ROUTER)
+card(676, 198, 200, 50, "Top-6 route table", "Expert IDs + sort order", ROUTER, SAND, ROUTER_BD, 12.5)
+arrow(676, 223, 632, 223, ROUTER, dashed=True)
+arrow(776, 248, 776, 294, ROUTER, dashed=True)
+card(676, 294, 200, 48, "Routing weights", "[M, 6]  (FP32)", ROUTER, SAND, ROUTER_BD, 12.5)
+arrow(776, 342, 776, 462, ROUTER, dashed=True)
 
 # Weighted combine
-arrow(488, 404, 488, 426, ROUTED)
-card(344, 426, 532, 48, "Weighted sum of 6 routed outputs per token",
-     "Combine 6M routed rows in top-6 order -> [M, 5120] partial sum", ROUTED, SKY, ROUTED_BD, 12)
+arrow(488, 444, 488, 462, ROUTED)
+card(344, 462, 532, 46, "Weighted sum of 6 routed outputs per token",
+     "Combine 6M rows in top-6 order -> [M, 5120] partial sum", ROUTED, SKY, ROUTED_BD, 12.5)
 
 # Add & All-Reduce
-arrow(168, 404, 168, 496, SHARED)
-arrow(488, 474, 488, 496, ROUTED)
-box(24, 496, 608, 38, PALE, BORDER, sw=1.2)
-label(328, 520, "Add shared + routed on this rank     [M, 5120]", INK, 12.5, True)
-arrow(328, 534, 328, 550, INK)
-box(24, 550, 608, 36, INK, INK)
-label(328, 572, "TP4 All-Reduce  (rank 0 -> 3 FP32 sum, round to BF16)", WHITE, 12.5, True)
-arrow(632, 568, 676, 568, INK)
-card(676, 550, 200, 36, "Output  [M, 5120]", None, INK, PALE, BORDER, 12)
+arrow(168, 444, 168, 524, SHARED)
+arrow(488, 508, 488, 524, ROUTED)
+box(24, 524, 608, 36, PALE, BORDER, sw=1.2)
+label(328, 547, "Add shared + routed on this rank   [M, 5120]", INK, 13, True)
+arrow(328, 560, 328, 574, INK)
+box(24, 574, 608, 34, INK, INK)
+label(328, 596, "TP4 All-Reduce   (rank 0 -> 3 FP32 sum, round to BF16)", WHITE, 13, True)
+arrow(632, 591, 676, 591, INK)
+card(676, 574, 200, 34, "Output  [M, 5120]", None, INK, PALE, BORDER, 12.5)
 save("moe-tp4.svg")
 
 
@@ -298,8 +313,8 @@ draw("rect", x=bx + 18 + w_ok, y=290, width=200 - w_ok, height=18, rx=3, fill=DA
 label(bx + bw / 2, 328, "32 WGs short -> fallback", DANGER, 11, True)
 
 accent_box(24, 286, 594, 58, SKY, ROUTED_BD, ROUTED)
-label(321, 310, "Even M = 43 triggers a full extra row (576 cols / 16 = 36 tasks)", ROUTED, 12, True)
-label(321, 329, "Tasks #252-#255 use the 4 idle WGs;  #256-#287 wrap back to WGs 0-31 in pass 2 (Section 2).", BODY, 10.8)
+label(321, 310, "Even M = 43 triggers a full extra row (576 / 16 = 36 tasks)", ROUTED, 12.5, True)
+label(321, 330, "M48 (shared0 = 288): #256-#287 wrap to WGs 32-63 in pass 2 (Section 2)", BODY, 11.5)
 save("shared-grid-m42-m48.svg")
 
 
@@ -307,35 +322,37 @@ save("shared-grid-m42-m48.svg")
 # 4. shared-gate-lds.svg
 # =====================================================================
 svg = canvas(
-    284,
+    296,
     "Shared gate projection: 40 K-steps -> 8 partial sums in LDS",
-    "Each of 8 waves accumulates 5 interleaved K-steps in VGPRs before writing one 16x16 FP32 tile (1,024 B)",
+    "Each wave sums 5 interleaved K-steps in VGPRs, then writes one 16×16 FP32 tile (1,024 B)",
 )
-box(24, 68, 852, 58, SKY, ROUTED_BD, sw=1.2)
-label(84, 93, "LDS (red)", ROUTED, 12.5, True)
-label(84, 111, "8,192 B", MUTED, 11)
+box(24, 70, 852, 58, SKY, ROUTED_BD, sw=1.2)
+label(84, 95, "LDS (red)", ROUTED, 13, True)
+label(84, 113, "8,192 B", MUTED, 11.5)
 
-label(84, 152, "40 K-steps", INK, 12, True)
-label(84, 168, "5 per wave", MUTED, 10.5)
-label(84, 224, "VGPRs", SHARED, 12, True)
-label(84, 240, "16 x 16 FP32", MUTED, 10.5)
-label(84, 255, "(4/lane)", MUTED, 10)
+label(84, 154, "40 K-steps", INK, 12.5, True)
+label(84, 171, "5 per wave", MUTED, 11)
+label(84, 228, "VGPRs", SHARED, 12.5, True)
+label(84, 245, "16 × 16 FP32", MUTED, 11)
+label(84, 261, "(4 / lane)", MUTED, 11)
 
 for wave in range(8):
     x = 186 + 88 * wave
-    box(x - 32, 78, 72, 38, WHITE, ROUTED_BD, sw=1.1, rx=5)
-    label(x + 4, 96, f"W{wave}", ROUTED, 11, True)
-    label(x + 4, 110, "1,024 B", MUTED, 9.5)
-    label(x, 146, f"Wave {wave}", BODY, 10.5, True)
+    box(x - 32, 80, 72, 38, WHITE, ROUTED_BD, sw=1.1, rx=5)
+    label(x + 4, 98, f"W{wave}", ROUTED, 12, True)
+    label(x + 4, 113, "1,024 B", MUTED, 11)
+    label(x, 148, f"Wave {wave}", BODY, 11.5, True)
     for step in range(5):
-        draw("rect", x=x - 30 + 12.5 * step, y=154, width=9.5, height=14, rx=2, fill=SHARED)
-    arrow(x, 173, x, 200, SHARED, sw=1.3)
-    draw("rect", x=x - 28, y=202, width=56, height=56, rx=3, fill=MINT, stroke=SHARED, stroke_width=1.2)
-    grid = " ".join(f"M{x - 28 + i} 202v56 M{x - 28} {202 + i}h56" for i in range(7, 56, 7))
-    draw("path", d=grid, stroke=SHARED_BD, stroke_width=0.6)
-    draw("path", d=f"M{x + 28} 230 h8 q4 0 4 -4 V134 q0 -4 -4 -4 H{x + 8} q-4 0 -4 -4",
+        draw("rect", x=x - 30 + 12.5 * step, y=156, width=9.5, height=14, rx=2, fill=SHARED)
+    arrow(x, 174, x, 200, SHARED, sw=1.3)
+    # Exact 16x16 grid (64x64 px, 4 px per cell)
+    gx, gy = x - 32, 202
+    draw("rect", x=gx, y=gy, width=64, height=64, rx=2, fill=MINT, stroke=SHARED, stroke_width=1.2)
+    grid = " ".join(f"M{gx + i} {gy}v64 M{gx} {gy + i}h64" for i in range(4, 64, 4))
+    draw("path", d=grid, stroke=SHARED_BD, stroke_width=0.45, opacity="0.75")
+    draw("path", d=f"M{gx + 64} 234 h6 q3 0 3 -3 V136 q0 -3 -3 -3 H{x + 7} q-3 0 -3 -3",
          fill="none", stroke=ROUTED, stroke_width=1.4)
-    arrow(x + 4, 126, x + 4, 116, ROUTED, sw=1.4)
+    arrow(x + 4, 130, x + 4, 118, ROUTED, sw=1.4)
 save("shared-gate-lds.svg")
 
 
@@ -366,7 +383,7 @@ for bx, bw, t1, t2, fill, fg, bd in blocks:
 # Barrier vertical lines
 for bx, btxt in [(273, "barrier 1"), (419, "barrier 2"), (559, "barrier 3")]:
     draw("line", x1=bx, y1=70, x2=bx, y2=150, stroke=ROUTER, stroke_width=1.6, stroke_dasharray="4 3")
-    pill(bx - 28, 152, 56, 18, btxt, SAND, ROUTER, ROUTER_BD, 9.5)
+    pill(bx - 34, 152, 68, 22, btxt, SAND, ROUTER, ROUTER_BD, 11)
 
 # SwiGLU final stage
 arrow(694, 110, 730, 110, ROUTED)
@@ -406,11 +423,11 @@ box(282, 192, 594, 132, SKY, ROUTED_BD, sw=1.2)
 label(579, 214, "Workgroup B (CU #2)", ROUTED, 12, True)
 
 arrow(144, 192, 144, 142, SHARED)
-label(172, 174, "Write + tag", SHARED, 10.5, True)
+label(154, 177, "Write + tag", SHARED, 11, True, anchor="start")
 arrow(382, 142, 382, 192, SHARED)
-label(446, 174, "Spin until tag matches", SHARED, 10.5, True)
+label(392, 177, "Spin until tag matches", SHARED, 11, True, anchor="start")
 arrow(768, 192, 768, 142, ROUTER)
-label(732, 174, "Store FP8", ROUTER, 10.5, True)
+label(758, 177, "Store FP8", ROUTER, 11, True, anchor="end")
 
 for x, title, sub, fg, cell_fill in [
     (64, "SwiGLU tile", "Cols 0-15 (6x16)", SHARED, SHARED),
@@ -424,8 +441,8 @@ for x, title, sub, fg, cell_fill in [
     draw("path", d=" ".join(grid), stroke=WHITE, stroke_width=0.9)
     label(x + 76, 310, sub, BODY, 10)
 
-arrow(618, 270, 668, 270, ROUTER)
-card(668, 238, 190, 66, "Quantize each row", "32 FP8 values + 1 scale  (x6 rows)", ROUTER, SAND, ROUTER_BD, 11.5)
+arrow(618, 270, 648, 270, ROUTER)
+card(648, 238, 210, 66, "Quantize each row", "32 FP8 + 1 scale per row (6 rows)", ROUTER, SAND, ROUTER_BD, 11.5)
 save("shared-mxfp8.svg")
 
 
@@ -630,59 +647,74 @@ save("down-combine.svg")
 # 12. shared-two-passes.svg
 # =====================================================================
 svg = canvas(
-    336,
+    338,
     "M48 two-pass shared execution: LDS reuse without grid barrier",
-    "Workgroup A writes Task 0 and Task 256 to disjoint HBM rows; Workgroup B waits per-pair via round tags",
+    "shared0 = 288 -> Task 0/256 run on WG 32, Task 1/257 on WG 33; HBM rows do not overlap",
 )
-for y, name, fg in [(104, "Workgroup A", SHARED), (198, "HBM Mailbox", ROUTER), (288, "Workgroup B", ROUTED)]:
-    label(82, y, name, fg, 12, True)
+for y, name, sub, fg in [
+    (96, "Workgroup A", "(WG 32)", SHARED),
+    (190, "HBM Mailbox", "(round tag)", ROUTER),
+    (282, "Workgroup B", "(WG 33)", ROUTED),
+]:
+    label(86, y, name, fg, 12.5, True)
+    label(86, y + 16, sub, MUTED, 11)
 
 for x, task in [(164, 0), (582, 256)]:
     row, col = divmod(task, 36)
     row, col = row * 6, col * 16
     mid = x + 146
-    card(x, 76, 292, 52, f"Task {task}   |   Cols {col}-{col + 15}", "Computes left half of pair", SHARED, MINT, SHARED_BD, 11.5)
+    card(x, 76, 292, 52, f"Task {task}   |   Cols {col}-{col + 15}", "Computes left half of pair", SHARED, MINT, SHARED_BD, 12.5)
     arrow(mid, 128, mid, 170, SHARED)
-    label(mid + 34, 154, "Write", SHARED, 10.5, True)
-    card(x, 170, 292, 52, f"Rows {row}-{row + 5}   |   Cols {col}-{col + 15}", "Disjoint HBM addresses", ROUTER, SAND, ROUTER_BD, 11.5)
+    label(mid + 36, 154, "Write", SHARED, 11.5, True)
+    card(x, 170, 292, 52, f"Rows {row}-{row + 5}   |   Cols {col}-{col + 15}", "Disjoint HBM addresses", ROUTER, SAND, ROUTER_BD, 12.5)
     arrow(mid, 222, mid, 260, ROUTED)
-    label(mid + 34, 246, "Read", ROUTED, 10.5, True)
+    label(mid + 36, 246, "Read", ROUTED, 11.5, True)
     card(x, 260, 292, 52, f"Task {task + 1}   |   Cols {col + 16}-{col + 31}",
-         f"Quantizes cols {col}-{col + 31}", ROUTED, SKY, ROUTED_BD, 11.5)
+         f"Quantizes cols {col}-{col + 31}", ROUTED, SKY, ROUTED_BD, 12.5)
 
 for y, col in [(102, SHARED), (286, ROUTED)]:
     arrow(456, y, 582, y, col)
-    label(519, y - 10, "Reuse LDS", col, 10.5, True)
+    label(519, y - 10, "Reuse LDS", col, 11.5, True)
 save("shared-two-passes.svg")
 
 
 # =====================================================================
-# 13. seam-dependencies.svg
+# 13. ffn-seam-dataflow.svg
 # =====================================================================
 svg = canvas(
-    262,
-    "Seam data dependencies for one token",
-    "160 column-split residual updates feed two independent row-wise reductions (RMSNorm and 24 coefficients)",
+    442,
+    "K2 FFN seam: 160 column tasks feed two independent sets of row tasks",
+    "M tokens per rank. Each column task updates all M tokens. Each row task handles one token.",
 )
-label(144, 76, "160 workgroups (pass 1)", MUTED, 11, True)
-label(460, 76, "Per-group output", MUTED, 11, True)
-label(752, 76, "Row-wise task (all 160)", MUTED, 11, True)
+card(32, 70, 394, 51, "Four residual streams", "[M, 4, 5120]", INK, PALE, BORDER, 14)
+card(474, 70, 394, 51, "Attention output after All-Reduce", "[M, 5120]", INK, PALE, BORDER, 14)
+for x in (229, 671):
+    arrow(x, 121, x, 142)
 
-box(24, 92, 240, 146, PALE, BORDER, sw=1.2, rx=7)
-label(144, 126, "Update 4-stream residuals", INK, 12.5, True)
-label(144, 152, "4 streams × 32 cols", BODY, 11.5)
-label(144, 172, "= 128 new values / token", MUTED, 11)
-pill(88, 196, 112, 22, "One token slice", WHITE, BODY, BORDER, 10)
-
-for y, t1, s1, t2, s2, fg, fill, bd in [
-    (92, "Mix 4 streams", "32 values / group", "RMSNorm", "160 × 32 = 5,120 values", SHARED, MINT, SHARED_BD),
-    (180, "Project + sum squares", "24 partial + 1 sq sum", "Compute 24 coeffs", "160 × (24 + 1) values", ROUTED, SKY, ROUTED_BD),
+# A column task handles the same slice of all four residual streams.
+box(32, 142, 836, 113, WHITE, BORDER)
+label(450, 166, "Update four residual streams    |    5120 / 32 = 160 tasks", INK, 15, True)
+for i, (x, cols) in enumerate([(54, "0-31"), (261, "32-63"), (639, "5088-5119")]):
+    for stream in range(4):
+        draw("rect", x=x, y=181 + stream * 9, width=207, height=8,
+             fill=INK if i == 0 else BORDER, rx=1)
+    label(x + 103.5, 237, f"Columns {cols}", BODY, 12, True)
+label(553, 202, "...", MUTED, 20, True)
+for x, fg, fill, bd, part, task, output in [
+    (32, ROUTED, SKY, ROUTED_BD, "24 projection partial sums + 1 sum of squares",
+     "Compute new coefficients", "[M, 24]   for the next layer"),
+    (474, SHARED, MINT, SHARED_BD, "32 values after mixing with the 4 weights from K1",
+     "RMSNorm", "[M, 5120]   input to MoE"),
 ]:
-    arrow(264, y + 29, 326, y + 29, fg)
-    card(326, y, 268, 58, t1, s1, fg, fill, bd, 12)
-    arrow(594, y + 29, 634, y + 29, fg)
-    card(634, y, 242, 58, t2, s2, fg, fill, bd, 12)
-save("seam-dependencies.svg")
+    cx = x + 197
+    arrow(cx, 255, cx, 281, fg)
+    label(cx, 299, "From each of the 160 tasks, per token", MUTED, 12)
+    label(cx, 319, part, fg, 13, True)
+    arrow(cx, 329, cx, 349, fg)
+    box(x, 349, 394, 72, fill, bd)
+    label(cx, 378, f"{task}    |    M tasks", fg, 15, True)
+    label(cx, 402, output, BODY, 14)
+save("ffn-seam-dataflow.svg")
 
 
 # =====================================================================
@@ -691,8 +723,14 @@ save("seam-dependencies.svg")
 svg = canvas(
     350,
     "Seam task wrap-around at M96  (160 + 2M = 352 tasks)",
-    "Assign by task_id % grid_size.  Pass 1 updates residuals (0..159) before any wrapped row task runs.",
+    "Read down a column to see both tasks assigned to the same workgroup. Each group runs its own tasks in order.",
 )
+
+
+def strip_label(x, y, text, color):
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        label(x, y + 4 + 15 * (i - (len(lines) - 1) / 2), line, color, 11, True)
 
 
 def draw_wg_strip(y, title, sub, grid_n, segs_p1, segs_p2, limit_txt, ok=True):
@@ -712,13 +750,13 @@ def draw_wg_strip(y, title, sub, grid_n, segs_p1, segs_p2, limit_txt, ok=True):
     for a, b, txt, fill, fg, bd in segs_p1:
         sx, sw = x0 + a * scale, (b - a) * scale
         box(sx, y, sw, 36, fill, bd, sw=1.1, rx=4)
-        label(sx + sw / 2, y + 22, txt, fg, 10.5 if sw < 120 else 11, True)
+        strip_label(sx + sw / 2, y + 18, txt, fg)
     box(x0, y + 44, gw, 34, WHITE, BORDER, sw=1.0, rx=4, dash="4 3")
     label(x0 - 12, y + 65, "Pass 2", MUTED, 10.5, True, anchor="end")
     for a, b, txt, fill, fg, bd in segs_p2:
         sx, sw = x0 + a * scale, (b - a) * scale
         box(sx, y + 44, sw, 34, fill, bd, sw=1.1, rx=4)
-        label(sx + sw / 2, y + 65, txt, fg, 9.8 if sw < 120 else 11, True)
+        strip_label(sx + sw / 2, y + 61, txt, fg)
     if grid_n < 304:
         ux = x0 + gw + 8
         uw = (304 - grid_n) * scale - 8
@@ -739,8 +777,8 @@ draw_wg_strip(
     224, "K2 (304 WGs)", "FFN seam", 304,
     [(0, 160, "Update residuals  0..159", PALE, INK, BORDER),
      (160, 256, "Coeffs  160..255", SKY, ROUTED, ROUTED_BD),
-     (256, 304, "RMSNorm  256..303", MINT, SHARED, SHARED_BD)],
-    [(0, 48, "RMSNorm 304..351", MINT, SHARED, SHARED_BD)],
+     (256, 304, "RMSNorm\n256..303", MINT, SHARED, SHARED_BD)],
+    [(0, 48, "RMSNorm\n304..351", MINT, SHARED, SHARED_BD)],
     "K2 moves 256 -> 304 WGs at M81 (160 + 2×81 = 322 > 320).  Cap: 160 + 2M ≤ 304 + 64 = 368 (M96 passes).",
 )
 save("seam-grid-wrap.svg")
@@ -779,40 +817,95 @@ save("peer-buffers.svg")
 
 
 # =====================================================================
-# 16. moe-lds-reuse.svg
+# 16. moe-dataflow-lds.svg
 # =====================================================================
 svg = canvas(
-    300,
-    "LDS reuse within one workgroup in MoE (M96)",
-    "Four non-overlapping regions share 65,536 B across five phases; each region reserves its largest phase",
+    914,
+    "M96 MoE   |   Two activation quantizations on one TP4 rank",
+    "Read down each expert path for tensor shapes. The timeline below shows how one workgroup reuses LDS.",
 )
-for i, name in enumerate(["Router", "Shared g/u", "Build table", "Routed g/u", "Down"]):
-    label(268 + i * 124, 76, name, BODY, 11, True)
 
-for i, (name, sub, fg, fill, bd, cells) in enumerate([
-    ("red", "8,192 B", ROUTED, SKY, ROUTED_BD,
-     [(0, 1, "Router", "8,192 B"), (1, 1, "Gate, then up", "8,192 B"), (2, 1, "Sort tmp", "6,400 B"),
-      (3, 1, "Gate / up", "6,144 B"), (4, 1, "Shared down", "8,192 B")]),
-    ("stage", "47,136 B", SHARED, MINT, SHARED_BD,
-     [(1, 1, "Shared X", "34,752 B"), (3, 1, "Routed X", "34,752 B"),
-      (4, 1, "In + 2 slots", "47,136 B")]),
-    ("tab", "9,808 B", ROUTER, SAND, ROUTER_BD,
-     [(2, 1, "Write", "9,808 B"), (3, 2, "Read the same compact table", "9,808 B")]),
-    ("pair", "384 B", INK, PALE, BORDER,
-     [(1, 1, "Quantize", "384 B"), (4, 1, "Combine", "384 B")]),
-]):
-    y = 88 + 48 * i
-    label(92, y + 18, name, fg, 12.5, True)
-    label(92, y + 33, sub, MUTED, 10)
-    for start, count, caption, btxt in cells:
-        x, w = 208 + start * 124, 124 * count - 6
-        box(x, y, w, 40, fill, bd, sw=1.1, rx=5)
-        label(x + w / 2, y + 17, caption, fg, 11, True)
-        label(x + w / 2, y + 32, btxt, MUTED, 9.5)
 
-label(450, 286, "Total:  8,192 (red) + 9,808 (tab) + 384 (pair) + 47,136 (stage) + 8 (tls) + 8 (pad)  =  65,536 B (exact 64 KiB)",
-      MUTED, 10.5)
-save("moe-lds-reuse.svg")
+def draw_moe_overview():
+    members = {m["name"]: m["size_bytes"] for m in layout_model(96)["MoE_members"]}
+
+    def step(x, y, w, title, line, detail, dashed=False):
+        box(x, y, w, 74, WHITE, BORDER, sw=1.2, dash="5 3" if dashed else None)
+        cx = x + w / 2
+        label(cx, y + 21, title, INK, 14.5, True)
+        label(cx, y + 42, line, BODY, 13)
+        label(cx, y + 61, detail, MUTED, 12.5)
+
+    card(24, 70, 852, 36, "FFN seam output X   |   BF16 [96, 5120] in global memory", None, INK, PALE, BORDER, 14)
+    for x in (297, 732):
+        arrow(x, 106, x, 126)
+    step(24, 126, 546, "1. Quantize X for gate/up",
+         "Two MXFP8 copies in global memory, one per path",
+         "Each copy: FP8 [96, 5120]  +  160 scales per token")
+    step(588, 126, 288, "Router reads BF16 X",
+         "Top 6 of 384 experts per token", "96 x 6 = 576 expert selections")
+    for x in (232, 526, 732):
+        arrow(x, 200, x, 224)
+
+    step(24, 224, 416, "Shared expert   |   Gate, then up",
+         "Read X in batches of 6 tokens via LDS",
+         "SwiGLU: 96 tokens x 576 channels")
+    step(460, 224, 416, "Routed experts   |   Interleaved gate/up",
+         "Gather up to 6 rows of X per expert tile via LDS",
+         "SwiGLU: (96 x 6) selections x (2304 / 4) channels")
+    for x in (232, 668):
+        arrow(x, 298, x, 320)
+        arrow(x, 394, x, 416)
+        arrow(x, 490, x, 512)
+    for x, rows, how in [(24, 96, "Pair adjacent 16-column tiles"),
+                         (460, 576, "Quantize two groups within a 64-column tile")]:
+        step(x, 320, 416, "2. Quantize SwiGLU for down", how,
+             f"Global memory: FP8 [{rows}, 576]  +  18 scales per row", dashed=True)
+    step(24, 416, 416, "Shared down   |   16 output columns",
+         "Load 6 rows and their scales into LDS",
+         "LDS per task: BF16 [96, 16]")
+    step(460, 416, 416, "Routed down   |   Same 16 columns",
+         "Load activations and scales directly into VGPRs",
+         "LDS per task: weighted BF16 [576, 16]")
+    card(24, 512, 852, 52, "Combine 6 routed results and 1 shared result per token in a fixed order",
+         "One task produces [96, 16]. Together, 320 tasks cover [96, 5120] for the TP4 All-Reduce.",
+         INK, PALE, BORDER, 14, BODY)
+
+    draw("line", x1=24, y1=583, x2=876, y2=583, stroke=HAIRLINE, stroke_width=1)
+    label(450, 608, "LDS per workgroup   |   Read each row from left to right", INK, 16, True)
+    label(450, 629, "Each row reserves its largest entry. Different rows occupy separate addresses.", MUTED, 12.5)
+    start, pitch = 191, 138
+    for i, name in enumerate(["Router", "Shared gate/up", "Build route table", "Routed gate/up", "Down + combine"]):
+        label(start + i * pitch + 66, 655, name, BODY, 12, True)
+
+    def region(y, key, title, palette, cells):
+        fill, fg, stroke = palette
+        size = members[key]
+        assert max(n for _, _, _, n in cells) == size
+        label(101, y + 17, title, fg, 13, True)
+        label(101, y + 34, f"{key}   |   {size:,} B", MUTED, 12)
+        for col, span, use, count in cells:
+            x, w = start + col * pitch, span * pitch - 6
+            box(x, y, w, 43, fill, stroke, sw=1.1, rx=5)
+            label(x + w / 2, y + 17, use, fg, 12, True)
+            label(x + w / 2, y + 34, f"{count:,} B", BODY, 12)
+
+    region(666, "red", "Reduction", (SKY, ROUTED, ROUTED_BD),
+           [(0, 1, "Router", 8192), (1, 1, "Gate, then up", 8192), (2, 1, "Scratch", 6400),
+            (3, 1, "Gate and up", 6144), (4, 1, "Shared down", 8192)])
+    region(716, "stage", "Inputs and slots", (MINT, SHARED, SHARED_BD),
+           [(1, 1, "Shared X", 34752), (3, 1, "Routed X", 34752), (4, 1, "Input + 2 slots", 47136)])
+    region(766, "pair", "Temporary tile", (PALE, INK, BORDER),
+           [(1, 1, "SwiGLU", 384), (4, 1, "Combine", 384)])
+    region(816, "tab", "Route table", (SAND, ROUTER, ROUTER_BD),
+           [(2, 1, "Write", 9808), (3, 2, "Read the same table", 9808)])
+    assert sum(members.values()) + 8 == 65536
+    label(450, 889, "8,192  +  47,136  +  384  +  9,808  +  16 (timestamp slot and alignment)  =  65,536 B",
+          INK, 13.5, True)
+
+
+draw_moe_overview()
+save("moe-dataflow-lds.svg")
 
 
 # =====================================================================
@@ -860,23 +953,24 @@ def bscale(b):
 
 
 def draw_lds_bar(y, title, sub, segs, total_b, overflow_b=0):
-    label(98, y + 17, title, INK, 12, True)
-    label(98, y + 32, sub, MUTED, 10)
+    label(98, y + 17, title, INK, 12.5, True)
+    label(98, y + 33, sub, MUTED, 11)
     cx = x0
     for val, txt, fill, fg, bd in segs:
         sw = bscale(val)
-        box(cx, y, sw, 38, fill, bd, sw=1.0, rx=3)
-        if sw >= 64:
-            label(cx + sw / 2, y + 16, txt, fg, 10, True)
-            label(cx + sw / 2, y + 30, f"{val:,}", MUTED, 9.5)
-        elif sw >= 38:
-            label(cx + sw / 2, y + 23, txt, fg, 9.5, True)
+        box(cx, y, sw, 38, fill, bd, sw=1.0 if sw >= 4 else 0.7, rx=3 if sw >= 8 else 0)
+        if txt:
+            if sw >= 72:
+                label(cx + sw / 2, y + 16, txt, fg, 11, True)
+                label(cx + sw / 2, y + 31, f"{val:,}", MUTED, 11)
+            elif sw >= 40:
+                label(cx + sw / 2, y + 23, txt, fg, 11, True)
         cx += sw
     if overflow_b > 0:
-        label(cx + 8, y + 16, f"{total_b:,} B", DANGER, 11, True, anchor="start")
-        label(cx + 8, y + 31, f"+{overflow_b:,} B", DANGER, 10, True, anchor="start")
+        label(cx + 8, y + 16, f"{total_b:,} B", DANGER, 11.5, True, anchor="start")
+        label(cx + 8, y + 31, f"+{overflow_b:,} B", DANGER, 11, True, anchor="start")
     else:
-        label(cx + 8, y + 23, f"{total_b:,} B (exact)", SHARED, 11, True, anchor="start")
+        label(cx + 8, y + 23, f"{total_b:,} B (exact)", SHARED, 11.5, True, anchor="start")
 
 
 label(450, 74, "FFN seam  (one workgroup updates 32 cols for all 96 tokens)", BODY, 12, True)
@@ -897,141 +991,142 @@ draw_lds_bar(
     65536, 0,
 )
 
-label(450, 206, "MoE  (M96, 2 down task slots, reduction = 8,192 B)", BODY, 12, True)
+label(450, 206, "MoE  (M96, 2 down task slots, reduction = 8,192 B)", BODY, 12.5, True)
 draw_lds_bar(
     218, "Uncompacted tab", "32-bit route table",
     [(8192, "red", SKY, ROUTED, ROUTED_BD),
-     (17296, "tab (17,296 B)", DANGER_BG, DANGER, DANGER_BD),
-     (47136, "stage (47,136 B)", MINT, SHARED, SHARED_BD)],
+     (17296, "tab (17,296)", DANGER_BG, DANGER, DANGER_BD),
+     (384, "", PALE, INK, BORDER),
+     (47136, "stage (47,136 B)", MINT, SHARED, SHARED_BD),
+     (16, "", PALE, INK, BORDER)],
     73024, 7488,
 )
 draw_lds_bar(
     268, "SDL304 compact tab", "Saves 7,488 B",
     [(8192, "red", SKY, ROUTED, ROUTED_BD),
      (9808, "tab", SAND, ROUTER, ROUTER_BD),
-     (47136, "stage (in + 2 down slots)", MINT, SHARED, SHARED_BD)],
+     (384, "", PALE, INK, BORDER),
+     (47136, "stage (in + 2 down slots)", MINT, SHARED, SHARED_BD),
+     (16, "", PALE, INK, BORDER)],
     65536, 0,
 )
 
 lx = x0 + bscale(65536)
 draw("line", x1=lx, y1=78, x2=lx, y2=318, stroke=DANGER, stroke_width=2, stroke_dasharray="5 3")
-label(lx, 333, "65,536 B (64 KiB CU limit)", DANGER, 11, True)
-label(x0, 333, "0 B", MUTED, 10)
-label(450, 353, "SDL304 MoE offsets:  red [0..8,192)  |  tab [8,192..18,000)  |  pair [18,000..18,384)  |  stage [18,384..65,520)  |  tls+pad [65,520..65,536)",
-      MUTED, 10)
+label(lx, 333, "65,536 B (64 KiB CU limit)", DANGER, 11.5, True)
+label(x0, 333, "0 B", MUTED, 11)
+label(450, 353, "SDL304 MoE: red [0..8,192) | tab [8,192..18,000) | pair 384 B | stage [18,384..65,520) | tls+pad 16 B",
+      MUTED, 11)
 save("lds-m96-budget.svg")
 
 
 # =====================================================================
-# 19. route-order.svg
+# 19. route-pick-order.svg
 # =====================================================================
+def route_pick_order():
+    # Show the beginning of the order array, grouped by expert and then token.
+    picks = [(3, 0, 0), (3, 2, 0), (7, 1, 0), (7, 4, 2), (7, 6, 1)]
+    focus = picks.index((7, 4, 2))
+    assert sorted(picks) == picks and focus == 3
+    x0, pitch = 176, 138
+    for i, (expert, token, choice) in enumerate(picks):
+        x = x0 + pitch * i
+        pick_id = 6 * token + choice
+        highlight = i == focus
+        fg, bg, edge = (ROUTER, SAND, ROUTER_BD) if highlight else (INK, WHITE, HAIRLINE)
+        if i == 0 or picks[i - 1][0] != expert:
+            count = sum(e == expert for e, _, _ in picks)
+            color, fill, stroke = (ROUTED, SKY, ROUTED_BD) if expert == 7 else (BODY, PALE, BORDER)
+            card(x, 72, pitch * count - 6, 32, f"Expert {expert}", color=color, fill=fill, stroke=stroke)
+        box(x, 111, pitch - 6, 99, bg, edge, sw=1.2)
+        cx = x + (pitch - 6) / 2
+        label(cx, 133, f"{i}", fg, 14, True)
+        label(cx, 166, f"#{pick_id}", fg, 17, True)
+        label(cx, 196, f"({token}, {choice})", fg, 13, highlight)
+    for y, name in [(92, "Sorted by expert"), (133, "Activation row"), (166, "Stored pick ID"), (196, "(Token, choice)")]:
+        label(24, y, name, BODY, 13, True, "start")
+    label(875, 164, "...", MUTED, 14, True)
+    mid = x0 + focus * pitch + (pitch - 6) / 2
+    arrow(mid, 210, mid, 237, ROUTER)
+    label(mid - 18, 227, "Pick #26 maps to row 3", ROUTER, 12, True, "end")
+    card(24, 238, 249, 60, "Gate/up for expert 7", "Read quantized X for token 4", ROUTED, SKY, ROUTED_BD)
+    card(301, 238, 264, 60, "SwiGLU output in memory", "Write and read quantized row 3", INK, PALE, BORDER)
+    card(593, 238, 283, 60, "Down for expert 7", "Use routing weight (4, 2) and store in LDS", ROUTED, SKY, ROUTED_BD)
+    arrow(273, 268, 301, 268, ROUTED)
+    arrow(565, 268, 593, 268, ROUTED)
+
+
 svg = canvas(
-    302,
-    "Pick #26 keeps its identity across two orderings",
-    "divmod(26, 6) = (token 4, pick 2): gate/up reads row 4 of X; down writes token 4's Pick 2 slot",
+    318, "From token order to expert order and back",
+    "Token 4 selects expert 7 at choice 2. Its pick ID is 4 × 6 + 2 = 26. All indices start at zero.",
 )
-label(100, 92, "Token 4", ROUTER, 12, True)
-label(100, 108, "top-6 order", MUTED, 10.5)
-for k in range(6):
-    x = 188 + 114 * k
-    hi = k == 2
-    card(x, 72, 104, 52, f"ID {24 + k}", f"Pick {k}",
-         ROUTER if hi else INK, SAND if hi else PALE, ROUTER if hi else BORDER, 12.5)
-
-arrow(468, 124, 468, 162, ROUTER)
-pill(510, 134, 152, 20, "Pick 2 selects expert 7", SAND, ROUTER, ROUTER_BD, 10)
-
-label(100, 186, "Expert 7", ROUTED, 12, True)
-label(100, 202, "token order", MUTED, 10.5)
-for i, t in enumerate((1, 4, 6)):
-    x = 188 + 188 * i
-    hi = i == 1
-    card(x, 164, 174, 52, ("First", "Second: ID 26", "Third")[i], f"Token {t}",
-         ROUTER if hi else ROUTED, SAND if hi else SKY, ROUTER if hi else ROUTED_BD, 12)
-
-arrow(468, 216, 468, 240, ROUTER)
-box(24, 242, 852, 42, PALE, BORDER, sw=1.1, rx=6)
-label(238, 267, "gate/up reads row 4 of X   (26 // 6 = 4)", ROUTED, 12, True)
-draw("line", x1=450, y1=250, x2=450, y2=276, stroke=BORDER, stroke_width=1)
-label(662, 267, "down writes token 4, pick 2   (26 % 6 = 2)", ROUTED, 12, True)
-save("route-order.svg")
+route_pick_order()
+save("route-pick-order.svg")
 
 
 # =====================================================================
-# 20. route-table-compact.svg
+# 20. route-lds-budget.svg
 # =====================================================================
+def route_lds_budget():
+    members = {m["name"]: m["size_bytes"] for m in layout_model(96)["MoE_members"]}
+    capacity = members["red"]
+    prefix, masks, slots = 64 * 4, 384 * 3 * 4, 384 * 4
+    used = prefix + masks + slots
+    assert used == 6400 < capacity == 8192
+    label(24, 81, "1    Reduction buffer during the build", INK, 14, True, "start")
+    label(876, 81, f"{used:,} B used out of {capacity:,} B", ROUTED, 13, True, "end")
+    start, width = 123, 753
+    label(64, 112, "Prefix sums", BODY, 12, True)
+    label(64, 130, f"{prefix} B", MUTED, 12)
+    arrow(106, 119, start, 119, MUTED)
+    offset = 0
+    for n, name, fg, fill, edge in [
+        (prefix, "", INK, PALE, BORDER),
+        (masks, "Token bitmaps for 384 experts", ROUTED, SKY, ROUTED_BD),
+        (slots, "Expert ID to slot", ROUTER, SAND, ROUTER_BD),
+        (capacity - used, "Unused", MUTED, WHITE, HAIRLINE),
+    ]:
+        left = start + width * offset / capacity
+        extent = width * n / capacity
+        box(left, 94, extent, 50, fill, edge, sw=1.1, rx=3)
+        if name:
+            label(left + extent / 2, 114, name, fg, 13, True)
+            label(left + extent / 2, 133, f"{n:,} B", BODY, 12.5)
+        offset += n
+    assert offset == capacity
+    arrow(450, 144, 450, 176, ROUTED)
+    label(466, 164, "Workgroup barrier", MUTED, 12, False, "start")
+    card(123, 177, 753, 35, "Same addresses reused for routed gate/up (6,144 B), then shared down (8,192 B)",
+         color=ROUTED, fill=SKY, stroke=ROUTED_BD, tsize=12.5)
+    draw("line", x1=24, y1=230, x2=876, y2=230, stroke=HAIRLINE, stroke_width=1)
+    label(24, 256, "2    Route table kept through down", INK, 14, True, "start")
+    counts = (576, 385, 385, 480)
+    packed = sum((n + 1) // 2 for n in counts)
+    saved = (slots, 576 * 4, (sum(counts) - packed) * 4)
+    after = members["tab"]
+    before = after + sum(saved)
+    assert before == 17296 and after == 9808
+    label(876, 256, f"{before:,} B to {after:,} B", SHARED, 13, True, "end")
+    for i, (name, n, fg, fill, edge) in enumerate([
+        ("Move the expert-to-slot map", saved[0], ROUTER, SAND, ROUTER_BD),
+        ("Drop the pick-to-slot map", saved[1], INK, PALE, BORDER),
+        ("Pack four index arrays", saved[2], SHARED, MINT, SHARED_BD),
+    ]):
+        x = 24 + 300 * i
+        box(x, 270, 252, 57, fill, edge, sw=1.2)
+        label(x + 126, 292, name, fg, 13, True)
+        label(x + 126, 314, f"{n:,} B", fg, 14, True)
+        if i:
+            label(x - 24, 305, "+", BODY, 19, True)
+    label(450, 354, f"Total saved in the route table = {sum(saved):,} B", SHARED, 14, True)
+
+
 svg = canvas(
-    350,
-    "M96 route table: borrowing red and compacting tab (4,324 -> 2,452 words)",
-    "All units in 32-bit words (4 B each).  Temporary sorting data shares the idle 8,192 B reduction buffer.",
+    374, "M96 routing in LDS per workgroup",
+    "The bitmaps already use the reduction buffer. Only the expert-to-slot map moves out of the route table at M81.",
 )
-label(450, 74, "1. Temporary sorting arrays borrow red (2,048 words = 8,192 B)", BODY, 12, True)
-rx, rw = 44, 812
-
-
-def wscale(w):
-    return w / 2048.0 * rw
-
-
-for a, b, txt, sub, fill, fg, bd in [
-    (0, 64, "pre", "64w", PALE, INK, BORDER),
-    (64, 1216, "384 expert bitmaps × 3 words", "1,152 words (4,608 B)", SAND, ROUTER, ROUTER_BD),
-    (1216, 1600, "tmp idx (384 experts)", "384w (1,536 B)", SKY, ROUTED, ROUTED_BD),
-    (1600, 2048, "unused", "448w", WHITE, MUTED, HAIRLINE),
-]:
-    sx, sw = rx + wscale(a), wscale(b - a)
-    box(sx, 86, sw, 42, fill, bd, sw=1.0, rx=3)
-    label(sx + sw / 2, 104, txt, fg, 10.5 if sw >= 90 else 9.5, True)
-    label(sx + sw / 2, 119, sub, MUTED, 9.5)
-    label(sx, 141, str(a), MUTED, 9.5)
-label(rx + rw, 141, "2048", MUTED, 9.5)
-
-box(rx, 150, rw, 24, MINT, SHARED_BD, sw=1.0, rx=4)
-label(rx + rw / 2, 166, "workgroup barrier  ->  all 2,048 words reused for FP32 reduction  (routed gate/up: 1,536w, shared down: 2,048w)",
-      SHARED, 10.5, True)
-
-label(450, 198, "2. Persistent route table (tab) shrinks by 7,488 B  (17,296 B -> 9,808 B)", BODY, 12, True)
-tx0, tw = 166, 680
-
-
-def tscale(b):
-    return b / 18000.0 * tw
-
-
-label(84, 232, "Before (32-bit)", INK, 11.5, True)
-cx = tx0
-for val, txt, fill, fg, bd in [
-    (6148, "fixed 32-bit", PALE, INK, BORDER),
-    (1536, "tmp", SKY, ROUTED, ROUTED_BD),
-    (2304, "dead map", DANGER_BG, DANGER, DANGER_BD),
-    (7304, "4 index tables (32-bit: 1,826w)", SAND, ROUTER, ROUTER_BD),
-]:
-    sw = tscale(val)
-    box(cx, 212, sw, 34, fill, bd, sw=1.0, rx=3)
-    if sw >= 56:
-        label(cx + sw / 2, 233, txt, fg, 10.5, True)
-    cx += sw
-label(cx + 8, 233, "17,296 B", DANGER, 11, True, anchor="start")
-
-label(84, 286, "After (SDL304)", SHARED, 11.5, True)
-cx = tx0
-for val, txt, fill, fg, bd in [
-    (6148, "fixed 32-bit (1,537w)", PALE, INK, BORDER),
-    (3656, "Int16 (914w)", MINT, SHARED, SHARED_BD),
-]:
-    sw = tscale(val)
-    box(cx, 266, sw, 34, fill, bd, sw=1.0, rx=3)
-    label(cx + sw / 2, 287, txt, fg, 10.5, True)
-    cx += sw
-label(cx + 12, 287, "9,808 B  (-7,488 B, exact 64 KiB fit)", SHARED, 11, True, anchor="start")
-
-for i, (txt, fg, fill, bd) in enumerate([
-    ("Move tmp idx to red:  -384w (-1,536 B)", ROUTED, SKY, ROUTED_BD),
-    ("Drop dead expert map:  -576w (-2,304 B)", DANGER, DANGER_BG, DANGER_BD),
-    ("Pack 4 tables as Int16:  -912w (-3,648 B)", SHARED, MINT, SHARED_BD),
-]):
-    pill(44 + i * 276, 314, 260, 22, txt, fill, fg, bd, 10)
-save("route-table-compact.svg")
+route_lds_budget()
+save("route-lds-budget.svg")
 
 
 # =====================================================================
@@ -1084,9 +1179,9 @@ for r in recs:
         draw("circle", cx=f"{lx_map(r['M']):.1f}", cy=f"{ly_map(r['MoE_bytes']):.1f}", r=3.6, fill=col)
         draw("circle", cx=f"{lx_map(r['M']):.1f}", cy=f"{ly_map(r['K2_seam_bytes']):.1f}", r=3.6, fill=col)
 
-label(lx_map(53), ly_map(49000) + 12, "BF16 res.", ROUTED, 9.5, True)
-label(lx_map(70), ly_map(55800) + 12, "6-col red", SHARED, 9.5, True)
-label(lx_map(85), ly_map(56400) + 12, "Int16 tab", SHARED, 9.5, True)
+label(lx_map(55), ly_map(46400), "BF16 res.", ROUTED, 11, True)
+label(lx_map(70), ly_map(61800), "6-col red", SHARED, 11, True)
+label(lx_map(87), ly_map(55000), "Int16 tab", SHARED, 11, True)
 
 # Left legend
 draw("line", x1=px + 12, y1=py + ph + 32, x2=px + 32, y2=py + ph + 32, stroke=ROUTED, stroke_width=2.2)
@@ -1100,7 +1195,7 @@ label(px + 234, py + ph + 36, "64 KiB cap", DANGER, 10, True, anchor="start")
 qx, qy, qw, qh = 496, 82, 376, 214
 box(qx, qy, qw, qh, WHITE, BORDER, sw=1.0, rx=4)
 label(qx + qw / 2, qy - 9, "Task count / allowed capacity (%)", INK, 12, True)
-p_min, p_max = 45.0, 105.0
+p_min, p_max = 45.0, 108.0
 
 
 def qx_map(m):
@@ -1121,7 +1216,7 @@ for pv in [50, 60, 70, 80, 90, 100]:
 
 for mt in [42, 49, 65, 81, 96]:
     gx = qx_map(mt)
-    draw("line", x1=gx, y1=qy, x2=gx, y2=qy + qh, stroke="#f1f5f9", stroke_width=1)
+    draw("line", x1=gx, y1=qy_map(100), x2=gx, y2=qy + qh, stroke="#f1f5f9", stroke_width=1)
     label(gx, qy + qh + 14, str(mt), INK if mt in (42, 96) else MUTED, 10, mt in (42, 96))
 
 draw("polyline", fill="none", stroke=ROUTER, stroke_width=2.0,
@@ -1131,8 +1226,8 @@ draw("polyline", fill="none", stroke=ROUTED, stroke_width=1.9, stroke_dasharray=
 draw("polyline", fill="none", stroke=SHARED, stroke_width=1.9,
      points=" ".join(f"{qx_map(r['M']):.1f},{qy_map(100.0 * r['K2_placement_lhs'] / r['K2_placement_rhs']):.1f}" for r in recs))
 
-label(qx_map(79), qy_map(100) - 8, "M81: 256->304", SHARED, 9.5, True)
-label(qx_map(97) - 34, qy_map(101.6), "M97 > 100%", DANGER, 9.5, True)
+label(qx_map(75), qy_map(100) - 9, "M81: 256->304", SHARED, 9.5, True)
+label(qx_map(97) - 40, qy_map(100) - 9, "M97 > 100%", DANGER, 9.5, True)
 
 draw("line", x1=qx + 10, y1=qy + qh + 32, x2=qx + 30, y2=qy + qh + 32, stroke=ROUTER, stroke_width=2.2)
 label(qx + 36, qy + qh + 36, "shared / 2G", BODY, 10, anchor="start")
@@ -1177,6 +1272,10 @@ def gscale(g):
     return g / max_gib * mw
 
 
+for g_tick in [0, 50, 100, 150, 200]:
+    tx = mx0 + gscale(g_tick)
+    draw("line", x1=tx, y1=184, x2=tx, y2=308, stroke=HAIRLINE, stroke_width=1)
+    label(tx, 323, f"{g_tick}", MUTED, 9.5)
 for idx, (name, model_g, kv_g, m_fill, m_fg, m_bd) in enumerate([
     ("No Mono", 96.30, 122.51, PALE, INK, BORDER),
     ("SDL304 Dual", 165.81, 53.24, SAND, ROUTER, ROUTER_BD),
@@ -1190,9 +1289,226 @@ for idx, (name, model_g, kv_g, m_fill, m_fg, m_bd) in enumerate([
     box(mx0 + w1 + 3, y, w2, 30, SKY, ROUTED_BD, sw=1.1, rx=4)
     label(mx0 + w1 + 3 + w2 / 2, y + 19, f"KV {kv_g:.2f}", ROUTED, 11, True)
 
-for g_tick in [0, 50, 100, 150, 200]:
-    tx = mx0 + gscale(g_tick)
-    draw("line", x1=tx, y1=184, x2=tx, y2=314, stroke=HAIRLINE, stroke_width=1)
-    label(tx, 323, f"{g_tick}", MUTED, 9.5)
 label(mx0 + mw + 22, 323, "GiB", MUTED, 9.5)
 save("dedup-lifecycle.svg")
+
+
+# =====================================================================
+# 23. ffn-seam-overview.svg
+# =====================================================================
+svg = canvas(
+    942,
+    "M96 FFN seam   |   Update four residual streams for 96 tokens",
+    "Build the MoE input [96, 5120] and compute 24 new mixing coefficients per token for the next layer.",
+)
+
+
+def draw_seam_overview():
+    # In allocation order. Each dataflow node and its segment share a palette.
+    parts = {
+        "Reduction": (8 * 2 * 16 * 16 * 4, SKY, ROUTED, ROUTED_BD),
+        "New residuals": (96 * 4 * 32 * 2, MINT, SHARED, SHARED_BD),
+        "Weights": (24 * 128 * 4, SAND, ROUTER, ROUTER_BD),
+        "Attention": (96 * 32 * 4, PALE, INK, BORDER),
+    }
+    total = sum(v[0] for v in parts.values())
+    assert total == layout_model(96)["K2_seam_bytes"] == 65536
+
+    def node(x, y, w, title, line1, line2, part=None):
+        size, fill, fg, stroke = parts[part] if part else (0, WHITE, INK, BORDER)
+        box(x, y, w, 78, fill, stroke, sw=1.3)
+        mid = x + w / 2
+        label(mid, y + 22, title, fg, 14.5, True)
+        label(mid, y + 44, line1, BODY, 13)
+        foot = f"LDS   {size // 1024} KiB   |   {line2}" if part else line2
+        label(mid, y + 64, foot, fg if part else MUTED, 12.5, bool(part))
+
+    # All three slices use the same range of hidden columns. K1 coefficients are shared.
+    for x, title, dims in [
+        (162, "Attention output", "[96, 5120]"),
+        (459, "Four residual streams", "[96, 4, 5120]"),
+        (747, "Projection weights", "[24, 4 x 5120]"),
+    ]:
+        label(x, 80, title, INK, 14, True)
+        label(x, 100, dims, BODY, 14)
+        arrow(x, 106, x, 120, MUTED)
+        arrow(x, 158, x, 176, MUTED)
+    box(24, 120, 852, 38, WHITE, BORDER, sw=1.1)
+    label(450, 144, "5120 columns / 160 workgroups = 32 columns per stream    |    Each group processes all 96 tokens",
+          BODY, 13.5, True)
+
+    node(24, 176, 276, "Attention after TP4 All-Reduce",
+         "FP32  [96, 32]", "BF16-rounded values", "Attention")
+    node(316, 176, 286, "Old residuals and K1 coefficients",
+         "BF16 [96, 4, 32]    |    FP32 [96, 24]", "Global memory (HBM)")
+    node(618, 176, 258, "One weight slice",
+         "FP32  [24, 4 x 32] = [24, 128]", "Global memory (HBM)")
+    for x in (162, 459, 747):
+        arrow(x, 254, x, 278)
+
+    node(24, 278, 578, "Update residuals with 20 of the 24 K1 coefficients",
+         "16 weights mix old streams   |   4 weights scale the Attention output", "BF16 [96, 4, 32]   |   Copy to global memory", "New residuals")
+    node(618, 278, 258, "Load weights once",
+         "FP32  [24, 128]", "All 16 batches", "Weights")
+    for x in (144, 390, 556, 747):
+        arrow(x, 356, x, 380)
+
+    node(24, 380, 240, "Mix 4 new streams into 1",
+         "Use the remaining 4 coefficients", "FP32 accumulation in VGPRs")
+    node(280, 380, 220, "Sum of squares",
+         "128 values per token", "FP32 wave reduction in VGPRs")
+    node(516, 380, 360, "FP32 MFMA   |   6 tokens per batch",
+         "[6, 128]  x  [128, 24]   |   8 waves split K",
+         "VGPRs   |   Two 16 x 16 FP32 tiles per wave")
+    arrow(696, 458, 696, 480, ROUTED)
+    node(516, 480, 360, "Reduce across 8 waves",
+         "FP32  [8, 2, 16, 16]  with padding", "Reused for each batch", "Reduction")
+
+    for x, top in [(144, 458), (390, 458), (696, 558)]:
+        arrow(x, top, x, 584)
+    for x, title, shape in [
+        (144, "32 mixed values", "per token"),
+        (390, "1 sum", "per token"),
+    ]:
+        label(x + 13, 505, title, BODY, 13, True, "start")
+        label(x + 13, 523, shape, MUTED, 12, anchor="start")
+
+    # Global payloads exclude the mailbox tags. Only the right path is batched.
+    for x, w, name, shape in [
+        (24, 240, "RMSNorm input", "BF16  [96, 32]"),
+        (280, 220, "Residual sum of squares", "FP32  [96]"),
+        (516, 360, "Projection partial sums", "16 batches of FP32 [6, 24]  =  [96, 24]"),
+    ]:
+        box(x, 584, w, 72, WHITE, BORDER, sw=1.2, dash="5 3")
+        label(x + w / 2, 603, "GLOBAL MEMORY", MUTED, 11, True)
+        label(x + w / 2, 625, name, INK, 14, True)
+        label(x + w / 2, 644, shape, BODY, 13)
+    for x in (144, 390, 696):
+        arrow(x, 656, x, 701)
+    label(157, 683, "160 x 32 values", MUTED, 12, True, "start")
+    label(403, 683, "160 sums", MUTED, 12, True, "start")
+    label(709, 683, "160 sets of 24", MUTED, 12, True, "start")
+
+    # Row tasks reuse a fraction of the same reduction allocation.
+    for x, w, title, count, output in [
+        (24, 240, "RMSNorm per token", "4 FP32 sums", "MoE input   BF16 [96, 5120]"),
+        (280, 596, "Compute the next layer's coefficients per token",
+         "20 x (24 projection sums + 1 sum of squares) in FP32", "Next coefficients   FP32 [96, 24]"),
+    ]:
+        box(x, 701, w, 104, WHITE, BORDER, sw=1.3)
+        mid = x + w / 2
+        label(mid, 723, title, INK, 14, True)
+        label(mid, 744, "Reuse LDS   |   " + count, ROUTED, 12.5, True)
+        label(mid, 770, "GLOBAL MEMORY", MUTED, 11, True)
+        label(mid, 790, output, BODY, 13)
+
+    draw("line", x1=24, y1=824, x2=876, y2=824, stroke=HAIRLINE, stroke_width=1)
+    label(450, 848, "LDS per workgroup   |   64 KiB allocated once", INK, 15, True)
+    x = 24
+    for name, (size, fill, fg, stroke) in parts.items():
+        width = 852 * size / total
+        box(x, 862, width, 58, fill, stroke, sw=1.1, rx=3)
+        label(x + width / 2, 885, name, fg, 14, True)
+        label(x + width / 2, 906, f"{size // 1024} KiB   ({size:,} B)", BODY, 12.5)
+        x += width
+    assert x == 876
+
+
+draw_seam_overview()
+save("ffn-seam-overview.svg")
+
+
+# =====================================================================
+# Route-table walkthrough: gather the inputs of one expert.
+# =====================================================================
+def route_gather():
+    # All 42 choices are visible. Expert 12 also illustrates a second tile.
+    ids = [
+        [3, 12, 15, 18, 23, 36],
+        [7, 23, 12, 36, 52, 89],
+        [3, 15, 18, 12, 52, 89],
+        [18, 36, 15, 23, 12, 89],
+        [23, 15, 7, 36, 52, 12],
+        [52, 12, 89, 18, 23, 15],
+        [12, 7, 36, 52, 89, 18],
+    ]
+    assert all(len(row) == len(set(row)) == 6 for row in ids)
+    order = sorted((e, 6 * t + k) for t, row in enumerate(ids) for k, e in enumerate(row))
+    assert order[:5] == [(3, 0), (3, 12), (7, 6), (7, 26), (7, 37)]
+    assert order[11] == (12, 36)
+    label(260, 83, "Router output   |   Expert IDs", INK, 14, True)
+    label(720, 83, "Input to expert 7", ROUTED, 14, True)
+    label(720, 106, "3 rows of X, each with 5,120 values", MUTED, 12.5)
+    for k in range(6):
+        label(134 + 66 * k, 110, f"Choice {k}", MUTED, 12, True)
+    n = 0
+    for t, row in enumerate(ids):
+        y = 136 + 37 * t
+        active = 7 in row
+        label(56, y + 5, f"Token {t}", ROUTED if active else MUTED, 13, active)
+        for k, expert in enumerate(row):
+            x = 134 + 66 * k
+            fg, bg, edge = (ROUTED, SKY, ROUTED_BD) if expert == 7 else (MUTED, WHITE, HAIRLINE)
+            box(x - 30, y - 16, 60, 32, bg, edge, sw=1.2, rx=4)
+            label(x, y + 5, str(expert), fg, 14, expert == 7)
+        if active:
+            dest = 199 + n * 54
+            draw("line", x1=495, y1=y, x2=531, y2=y, stroke=ROUTED_BD, stroke_width=1.5)
+            draw("line", x1=531, y1=y, x2=531, y2=dest, stroke=ROUTED_BD, stroke_width=1.5)
+            arrow(531, dest, 567, dest, ROUTED_BD)
+            box(568, dest - 24, 304, 48, SKY, ROUTED_BD, sw=1.2)
+            label(720, dest + 5, f"X[{t}, :]    (token {t})", ROUTED, 14, True)
+            n += 1
+    assert n == 3
+
+
+svg = canvas(
+    396, "Which tokens selected expert 7?",
+    "Each cell holds an expert ID. A match selects the entire input row for that token.",
+)
+route_gather()
+save("route-gather.svg")
+
+
+# Expert 7: the same row indexes activations and sorted pick IDs.
+def route_down_lookup():
+    label(235, 82, "HBM   |   SwiGLU activations  [42, 576]", ROUTED, 14, True)
+    label(665, 82, "LDS   |   Sorted pick IDs  [42]", ROUTER, 14, True)
+    for row, pick in enumerate((6, 26, 37), start=2):
+        y = 96 + 39 * (row - 2)
+        focus = row == 3
+        token, col = divmod(pick, 6)
+        for x, fg, bg, edge, name, value in [
+            (56, ROUTED, SKY, ROUTED_BD, f"Row {row}", f"576 values for token {token}"),
+            (486, ROUTER, SAND, ROUTER_BD, f"Index {row}", f"Pick ID {pick}   =   {token} × 6 + {col}"),
+        ]:
+            box(x, y, 358, 33, bg if focus else WHITE, edge if focus else HAIRLINE, sw=1.3, rx=4)
+            color = fg if focus else MUTED
+            label(x + 48, y + 21, name, color, 13, True)
+            label(x + 223, y + 21, value, color, 13, focus)
+    draw("line", x1=414, y1=151, x2=486, y2=151, stroke=BORDER, stroke_dasharray="4 4")
+    # Branch from the highlighted cells, avoiding the neighboring rows.
+    for x, side, fg in [(56, 26, ROUTED_BD), (844, 874, ROUTER_BD)]:
+        draw("line", x1=x, y1=151, x2=side, y2=151, stroke=fg, stroke_width=1.5)
+        draw("line", x1=side, y1=151, x2=side, y2=257, stroke=fg, stroke_width=1.5)
+        arrow(side, 257, x, 257, fg)
+    card(56, 229, 358, 56, "Down projection for row 3",
+         "[1, 576] × [576, 16]  =  [1, 16]", ROUTED, SKY, ROUTED_BD)
+    card(486, 229, 358, 56, "LDS   |   Routing weight for pick 26",
+         "divmod(26, 6) = (4, 2)    |    weight[4, 2] = 0.25", ROUTER, SAND, ROUTER_BD)
+    for x, name, fg in [(235, "16 values", ROUTED), (665, "One scalar", ROUTER)]:
+        arrow(x, 285, x, 323, fg)
+        label(x + 12, 308, name, fg, 12, True, "start")
+    card(147, 323, 606, 36, "Multiply all 16 values by 0.25, then round to BF16",
+         color=INK, fill=PALE, stroke=BORDER)
+    arrow(450, 359, 450, 383, SHARED)
+    card(147, 383, 606, 50, "LDS   |   Weighted outputs  [42, 16]",
+         "Write 16 BF16 values at index 26 for token 4, choice 2", SHARED, MINT, SHARED_BD)
+
+
+svg = canvas(
+    454, "Expert 7   |   Read row 3, write to index 26",
+    "One down task covers 16 output columns. The same index selects the activation row and the pick ID.",
+)
+route_down_lookup()
+save("route-down-lookup.svg")

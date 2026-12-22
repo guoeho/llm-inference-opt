@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="318" viewBox="0 0 900 318">
+  <title>From token order to expert order and back</title>
+  <rect x="0" y="0" width="900" height="318" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">From token order to expert order and back</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Token 4 selects expert 7 at choice 2. Its pick ID is 4 × 6 + 2 = 26. All indices start at zero.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="176" y="72" width="270" height="32" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="311.0" y="92.5" fill="#1e293b" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Expert 3</text>
+  <rect x="176" y="111" width="132" height="99" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="242.0" y="133" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">0</text>
+  <text x="242.0" y="166" fill="#0f172a" text-anchor="middle" font-size="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">#0</text>
+  <text x="242.0" y="196" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(0, 0)</text>
+  <rect x="314" y="111" width="132" height="99" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="380.0" y="133" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1</text>
+  <text x="380.0" y="166" fill="#0f172a" text-anchor="middle" font-size="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">#12</text>
+  <text x="380.0" y="196" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(2, 0)</text>
+  <rect x="452" y="72" width="408" height="32" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="656.0" y="92.5" fill="#1e40af" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Expert 7</text>
+  <rect x="452" y="111" width="132" height="99" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="518.0" y="133" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">2</text>
+  <text x="518.0" y="166" fill="#0f172a" text-anchor="middle" font-size="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">#6</text>
+  <text x="518.0" y="196" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(1, 0)</text>
+  <rect x="590" y="111" width="132" height="99" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.2" />
+  <text x="656.0" y="133" fill="#92400e" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">3</text>
+  <text x="656.0" y="166" fill="#92400e" text-anchor="middle" font-size="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">#26</text>
+  <text x="656.0" y="196" fill="#92400e" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">(4, 2)</text>
+  <rect x="728" y="111" width="132" height="99" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+  <text x="794.0" y="133" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">4</text>
+  <text x="794.0" y="166" fill="#0f172a" text-anchor="middle" font-size="17" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">#37</text>
+  <text x="794.0" y="196" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(6, 1)</text>
+  <text x="24" y="92" fill="#1e293b" text-anchor="start" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Sorted by expert</text>
+  <text x="24" y="133" fill="#1e293b" text-anchor="start" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Activation row</text>
+  <text x="24" y="166" fill="#1e293b" text-anchor="start" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Stored pick ID</text>
+  <text x="24" y="196" fill="#1e293b" text-anchor="start" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">(Token, choice)</text>
+  <text x="875" y="164" fill="#475569" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">...</text>
+  <line x1="656.0" y1="210" x2="656.0" y2="230" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="656.0,237 652.2,230.0 659.8,230.0" />
+  <text x="638.0" y="227" fill="#92400e" text-anchor="end" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick #26 maps to row 3</text>
+  <rect x="24" y="238" width="249" height="60" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="148.5" y="264.0" fill="#1e40af" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate/up for expert 7</text>
+  <text x="148.5" y="282.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Read quantized X for token 4</text>
+  <rect x="301" y="238" width="264" height="60" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="433.0" y="264.0" fill="#0f172a" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU output in memory</text>
+  <text x="433.0" y="282.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Write and read quantized row 3</text>
+  <rect x="593" y="238" width="283" height="60" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="734.5" y="264.0" fill="#1e40af" text-anchor="middle" font-size="13.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down for expert 7</text>
+  <text x="734.5" y="282.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Use routing weight (4, 2) and store in LDS</text>
+  <line x1="273" y1="268" x2="294" y2="268" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="301,268 294.0,271.8 294.0,264.2" />
+  <line x1="565" y1="268" x2="586" y2="268" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="593,268 586.0,271.8 586.0,264.2" />
+</svg>

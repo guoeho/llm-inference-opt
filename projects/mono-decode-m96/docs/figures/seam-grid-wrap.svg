@@ -1,60 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="350" viewBox="0 0 900 350">
   <title>Seam task wrap-around at M96  (160 + 2M = 352 tasks)</title>
   <rect x="0" y="0" width="900" height="350" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Seam task wrap-around at M96  (160 + 2M = 352 tasks)</text>
-  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Assign by task_id % grid_size.  Pass 1 updates residuals (0..159) before any wrapped row task runs.</text>
-  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Seam task wrap-around at M96  (160 + 2M = 352 tasks)</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Read down a column to see both tasks assigned to the same workgroup. Each group runs its own tasks in order.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
   <text x="26" y="116" fill="#0f172a" text-anchor="start" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K1 (256 WGs)</text>
-  <text x="26" y="134" fill="#475569" text-anchor="start" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Attn seam</text>
+  <text x="26" y="134" fill="#475569" text-anchor="start" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Attn seam</text>
   <line x1="212.0" y1="86" x2="212.0" y2="174" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="212.0" y="81" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">0</text>
+  <text x="212.0" y="81" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">0</text>
   <line x1="316.2105263157895" y1="86" x2="316.2105263157895" y2="174" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="316.2105263157895" y="81" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">48</text>
+  <text x="316.2105263157895" y="81" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">48</text>
   <line x1="420.42105263157896" y1="86" x2="420.42105263157896" y2="174" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="420.42105263157896" y="81" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96</text>
+  <text x="420.42105263157896" y="81" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96</text>
   <line x1="559.3684210526316" y1="86" x2="559.3684210526316" y2="174" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="559.3684210526316" y="81" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">160</text>
+  <text x="559.3684210526316" y="81" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">160</text>
   <line x1="767.7894736842105" y1="86" x2="767.7894736842105" y2="174" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="767.7894736842105" y="81" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">256</text>
+  <text x="767.7894736842105" y="81" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">256</text>
   <rect x="212" y="90" width="555.7894736842105" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.0" />
-  <text x="200" y="112" fill="#475569" text-anchor="end" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 1</text>
+  <text x="200" y="112" fill="#475569" text-anchor="end" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 1</text>
   <rect x="212.0" y="90" width="347.36842105263156" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
-  <text x="385.6842105263158" y="112" fill="#0f172a" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Update residuals  0..159</text>
+  <text x="385.6842105263158" y="112.0" fill="#0f172a" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Update residuals  0..159</text>
   <rect x="559.3684210526316" y="90" width="208.42105263157896" height="36" rx="4" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
-  <text x="663.578947368421" y="112" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm  160..255</text>
+  <text x="663.578947368421" y="112.0" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm  160..255</text>
   <rect x="212" y="134" width="555.7894736842105" height="34" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="4 3" />
-  <text x="200" y="155" fill="#475569" text-anchor="end" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 2</text>
+  <text x="200" y="155" fill="#475569" text-anchor="end" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 2</text>
   <rect x="212.0" y="134" width="208.42105263157896" height="34" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
-  <text x="316.2105263157895" y="155" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Coeffs  256..351 -&gt; WG 0..95</text>
+  <text x="316.2105263157895" y="155.0" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Coeffs  256..351 -&gt; WG 0..95</text>
   <rect x="775.7894736842105" y="90" width="96.21052631578948" height="78" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="3 3" />
-  <text x="823.8947368421052" y="126" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">no WGs</text>
-  <text x="823.8947368421052" y="141" fill="#475569" text-anchor="middle" font-size="9.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(grid=256)</text>
+  <text x="823.8947368421052" y="126" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">no WGs</text>
+  <text x="823.8947368421052" y="141" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">(grid=256)</text>
   <text x="542.0" y="188" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K1 stays at 256 WGs so 512 Q-proj tasks divide evenly (2/WG).  Cap: 160 + 2M ≤ 256 + 96 = 352 (M96 exact).</text>
   <text x="26" y="250" fill="#0f172a" text-anchor="start" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K2 (304 WGs)</text>
-  <text x="26" y="268" fill="#475569" text-anchor="start" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FFN seam</text>
+  <text x="26" y="268" fill="#475569" text-anchor="start" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">FFN seam</text>
   <line x1="212.0" y1="220" x2="212.0" y2="308" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="212.0" y="215" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">0</text>
+  <text x="212.0" y="215" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">0</text>
   <line x1="316.2105263157895" y1="220" x2="316.2105263157895" y2="308" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="316.2105263157895" y="215" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">48</text>
+  <text x="316.2105263157895" y="215" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">48</text>
   <line x1="420.42105263157896" y1="220" x2="420.42105263157896" y2="308" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="420.42105263157896" y="215" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96</text>
+  <text x="420.42105263157896" y="215" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">96</text>
   <line x1="559.3684210526316" y1="220" x2="559.3684210526316" y2="308" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="559.3684210526316" y="215" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">160</text>
+  <text x="559.3684210526316" y="215" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">160</text>
   <line x1="767.7894736842105" y1="220" x2="767.7894736842105" y2="308" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="767.7894736842105" y="215" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">256</text>
+  <text x="767.7894736842105" y="215" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">256</text>
   <line x1="872.0" y1="220" x2="872.0" y2="308" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3" />
-  <text x="872.0" y="215" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">304</text>
+  <text x="872.0" y="215" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">304</text>
   <rect x="212" y="224" width="660.0" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.0" />
-  <text x="200" y="246" fill="#475569" text-anchor="end" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 1</text>
+  <text x="200" y="246" fill="#475569" text-anchor="end" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 1</text>
   <rect x="212.0" y="224" width="347.36842105263156" height="36" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
-  <text x="385.6842105263158" y="246" fill="#0f172a" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Update residuals  0..159</text>
+  <text x="385.6842105263158" y="246.0" fill="#0f172a" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Update residuals  0..159</text>
   <rect x="559.3684210526316" y="224" width="208.42105263157896" height="36" rx="4" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
-  <text x="663.578947368421" y="246" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Coeffs  160..255</text>
+  <text x="663.578947368421" y="246.0" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Coeffs  160..255</text>
   <rect x="767.7894736842105" y="224" width="104.21052631578948" height="36" rx="4" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
-  <text x="819.8947368421052" y="246" fill="#065f5b" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm  256..303</text>
+  <text x="819.8947368421052" y="238.5" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm</text>
+  <text x="819.8947368421052" y="253.5" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">256..303</text>
   <rect x="212" y="268" width="660.0" height="34" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.0" stroke-dasharray="4 3" />
-  <text x="200" y="289" fill="#475569" text-anchor="end" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 2</text>
+  <text x="200" y="289" fill="#475569" text-anchor="end" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pass 2</text>
   <rect x="212.0" y="268" width="104.21052631578948" height="34" rx="4" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
-  <text x="264.10526315789474" y="289" fill="#065f5b" text-anchor="middle" font-size="9.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm 304..351</text>
+  <text x="264.10526315789474" y="281.5" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">RMSNorm</text>
+  <text x="264.10526315789474" y="296.5" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">304..351</text>
   <text x="542.0" y="322" fill="#065f5b" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">K2 moves 256 -&gt; 304 WGs at M81 (160 + 2×81 = 322 &gt; 320).  Cap: 160 + 2M ≤ 304 + 64 = 368 (M96 passes).</text>
 </svg>

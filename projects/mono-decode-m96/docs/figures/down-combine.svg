@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="338" viewBox="0 0 900 338">
   <title>Token 4 combine: fixed top-6 order in LDS before TP4 All-Reduce</title>
   <rect x="0" y="0" width="900" height="338" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Token 4 combine: fixed top-6 order in LDS before TP4 All-Reduce</text>
-  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Because every addition rounds to BF16, waves write separate slots; one barrier precedes ordered summation</text>
-  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Token 4 combine: fixed top-6 order in LDS before TP4 All-Reduce</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Because every addition rounds to BF16, waves write separate slots; one barrier precedes ordered summation</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
   <text x="246" y="78" fill="#1e40af" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Weighted routed results in LDS</text>
-  <text x="246" y="94" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[6M, 16] per slot  (2 B/elem)</text>
+  <text x="246" y="94" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[6M, 16] per slot  (2 B/elem)</text>
   <text x="568" y="78" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared in LDS</text>
-  <text x="568" y="94" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 16] per slot</text>
+  <text x="568" y="94" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 16] per slot</text>
   <text x="780" y="78" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Temp LDS</text>
-  <text x="780" y="94" fill="#475569" text-anchor="middle" font-size="10" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">up to 6 x 16</text>
+  <text x="780" y="94" fill="#475569" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">up to 6 x 16</text>
   <rect x="24" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
   <text x="58" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 0</text>
   <rect x="99" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
@@ -22,7 +22,7 @@
   <text x="358" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 4</text>
   <rect x="399" y="106" width="68" height="40" rx="5" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
   <text x="433" y="130" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pick 5</text>
-  <text x="246" y="164" fill="#1e40af" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Sum left -&gt; right in fixed top-6 order</text>
+  <text x="246" y="164" fill="#1e40af" text-anchor="middle" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Sum left -&gt; right in fixed top-6 order</text>
   <text x="494" y="131" fill="#0f172a" text-anchor="middle" font-size="16" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">+</text>
   <rect x="514" y="106" width="108" height="40" rx="5" fill="#ccebe7" stroke="#0d9488" stroke-width="1.1" />
   <text x="568" y="130" fill="#065f5b" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared</text>
@@ -36,14 +36,14 @@
   <text x="450" y="222" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Broadcast the same 16 BF16 values to all 4 peer buffers in HBM</text>
   <rect x="42" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
   <text x="138.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 0 peer buffer</text>
-  <text x="138.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <text x="138.0" y="280.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
   <rect x="250" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
   <text x="346.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 1 peer buffer</text>
-  <text x="346.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <text x="346.0" y="280.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
   <rect x="458" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
   <text x="554.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 2 peer buffer</text>
-  <text x="554.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <text x="554.0" y="280.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
   <rect x="666" y="236" width="192" height="60" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" />
   <text x="762.0" y="262.0" fill="#0f172a" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Rank 3 peer buffer</text>
-  <text x="762.0" y="279.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
+  <text x="762.0" y="280.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">16 BF16 values (packed)</text>
 </svg>

@@ -1,87 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="598" viewBox="0 0 900 598">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="616" viewBox="0 0 900 616">
   <title>MoE on one TP4 rank and the final All-Reduce</title>
-  <rect x="0" y="0" width="900" height="598" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-  <text x="450" y="26" fill="#0f172a" text-anchor="middle" font-size="15.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">MoE on one TP4 rank and the final All-Reduce</text>
-  <text x="450" y="44" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">TP4 shards the intermediate dim (2304 -&gt; 576/rank); both experts quantize X and SwiGLU output to MXFP8</text>
-  <line x1="24" y1="54" x2="876" y2="54" stroke="#cbd5e1" stroke-width="1" />
+  <rect x="0" y="0" width="900" height="616" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">MoE on one TP4 rank and the final All-Reduce</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">stage_xq quantizes all M rows before routing; routed experts gather R rows from x8r using the top-6 table</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
   <rect x="24" y="68" width="608" height="42" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
-  <text x="328" y="93" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">X after FFN seam RMSNorm     [M, 5120]     BF16  (replicated on all 4 ranks)</text>
+  <text x="328" y="94" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">X after FFN seam RMSNorm   [M, 5120] BF16   (same on all 4 ranks)</text>
   <line x1="168" y1="110" x2="168" y2="125" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
   <polygon fill="#065f5b" points="168,132 164.2,125.0 171.8,125.0" />
-  <rect x="24" y="132" width="288" height="50" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
-  <text x="168.0" y="153.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared expert (M rows)</text>
-  <text x="168.0" y="170.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Quantize X -&gt; [M, 5120]  MXFP8</text>
-  <line x1="168" y1="182" x2="168" y2="195" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#065f5b" points="168,202 164.2,195.0 171.8,195.0" />
-  <rect x="24" y="202" width="288" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
-  <text x="168.0" y="225.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up  (MXFP8)</text>
-  <text x="168.0" y="242.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120] x [576, 5120]^T  -&gt;  FP32 [M, 576]</text>
-  <line x1="168" y1="260" x2="168" y2="273" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#065f5b" points="168,280 164.2,273.0 171.8,273.0" />
-  <rect x="24" y="280" width="288" height="54" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
-  <text x="168.0" y="303.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU  [M, 576]</text>
-  <text x="168.0" y="320.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Clamp, BF16 round, quantize to MXFP8</text>
-  <line x1="168" y1="330" x2="168" y2="343" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#065f5b" points="168,350 164.2,343.0 171.8,343.0" />
-  <rect x="24" y="350" width="288" height="54" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
-  <text x="168.0" y="373.0" fill="#065f5b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down  (MXFP8)</text>
-  <text x="168.0" y="390.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 576] x [5120, 576]^T  -&gt;  partial [M, 5120]</text>
   <line x1="488" y1="110" x2="488" y2="125" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
   <polygon fill="#1e40af" points="488,132 484.2,125.0 491.8,125.0" />
-  <rect x="344" y="132" width="288" height="50" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
-  <text x="488.0" y="153.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">One routed expert (R rows)</text>
-  <text x="488.0" y="170.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Quantize X -&gt; [R, 5120]  MXFP8</text>
-  <line x1="488" y1="182" x2="488" y2="195" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="488,202 484.2,195.0 491.8,195.0" />
-  <rect x="344" y="202" width="288" height="54" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
-  <text x="488.0" y="225.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up  (MXFP4)</text>
-  <text x="488.0" y="242.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[R, 5120] x [576, 5120]^T  -&gt;  FP32 [R, 576]</text>
-  <line x1="488" y1="260" x2="488" y2="273" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="488,280 484.2,273.0 491.8,273.0" />
-  <rect x="344" y="280" width="288" height="54" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
-  <text x="488.0" y="303.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU  [R, 576]</text>
-  <text x="488.0" y="320.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Clamp, BF16 round, quantize to MXFP8</text>
-  <line x1="488" y1="330" x2="488" y2="343" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="488,350 484.2,343.0 491.8,343.0" />
-  <rect x="344" y="350" width="288" height="54" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
-  <text x="488.0" y="373.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down  (MXFP4)</text>
-  <text x="488.0" y="390.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[R, 576] x [5120, 576]^T  -&gt;  partial [R, 5120]</text>
+  <rect x="24" y="132" width="288" height="48" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="152.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Quantize X -&gt; x8 (all M rows)</text>
+  <text x="168.0" y="170.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120] MXFP8 (normal order)</text>
+  <rect x="344" y="132" width="288" height="48" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="152.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Quantize X -&gt; x8r (all M rows)</text>
+  <text x="488.0" y="170.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120] MXFP8 (even/odd order)</text>
+  <line x1="168" y1="180" x2="168" y2="193" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,200 164.2,193.0 171.8,193.0" />
+  <rect x="24" y="200" width="288" height="46" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="219.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Shared expert (M rows)</text>
+  <text x="168.0" y="237.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Reads all M rows from x8</text>
+  <line x1="168" y1="246" x2="168" y2="257" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,264 164.2,257.0 171.8,257.0" />
+  <rect x="24" y="264" width="288" height="48" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="284.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up  (MXFP8)</text>
+  <text x="168.0" y="302.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 5120] × [576, 5120]^T -&gt; [M, 576]</text>
+  <line x1="168" y1="312" x2="168" y2="323" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,330 164.2,323.0 171.8,323.0" />
+  <rect x="24" y="330" width="288" height="48" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="350.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU  [M, 576]</text>
+  <text x="168.0" y="368.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Clamp, BF16 round, quantize MXFP8</text>
+  <line x1="168" y1="378" x2="168" y2="389" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,396 164.2,389.0 171.8,389.0" />
+  <rect x="24" y="396" width="288" height="48" rx="6" fill="#ffffff" stroke="#0d9488" stroke-width="1.4" />
+  <text x="168.0" y="416.0" fill="#065f5b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down  (MXFP8)</text>
+  <text x="168.0" y="434.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 576] × [5120, 576]^T -&gt; [M, 5120]</text>
+  <line x1="488" y1="180" x2="488" y2="193" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,200 484.2,193.0 491.8,193.0" />
+  <rect x="344" y="200" width="288" height="46" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="219.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gather R rows from x8r</text>
+  <text x="488.0" y="237.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Indexed by sorted route table</text>
+  <line x1="488" y1="246" x2="488" y2="257" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,264 484.2,257.0 491.8,257.0" />
+  <rect x="344" y="264" width="288" height="48" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="284.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Gate and up  (MXFP4)</text>
+  <text x="488.0" y="302.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[R, 5120] × [576, 5120]^T -&gt; [R, 576]</text>
+  <line x1="488" y1="312" x2="488" y2="323" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,330 484.2,323.0 491.8,323.0" />
+  <rect x="344" y="330" width="288" height="48" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="350.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">SwiGLU  [R, 576]</text>
+  <text x="488.0" y="368.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Clamp, BF16 round, quantize MXFP8</text>
+  <line x1="488" y1="378" x2="488" y2="389" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,396 484.2,389.0 491.8,389.0" />
+  <rect x="344" y="396" width="288" height="48" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.4" />
+  <text x="488.0" y="416.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Down  (MXFP4)</text>
+  <text x="488.0" y="434.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[R, 576] × [5120, 576]^T -&gt; [R, 5120]</text>
   <line x1="632" y1="89" x2="669" y2="89" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
   <polygon fill="#92400e" points="676,89 669.0,92.8 669.0,85.2" />
   <rect x="676" y="68" width="200" height="42" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
-  <text x="776.0" y="85.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Router</text>
-  <text x="776.0" y="102.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Scores  [M, 384]</text>
-  <line x1="776" y1="110" x2="776" y2="125" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#92400e" points="776,132 772.2,125.0 779.8,125.0" />
-  <rect x="676" y="132" width="200" height="50" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
-  <text x="776.0" y="153.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Top-6 per token</text>
-  <text x="776.0" y="170.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Expert IDs  [M, 6]</text>
-  <line x1="676" y1="157" x2="639" y2="157" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
-  <polygon fill="#92400e" points="632,157 639.0,153.2 639.0,160.8" />
-  <line x1="776" y1="182" x2="776" y2="259" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
-  <polygon fill="#92400e" points="776,266 772.2,259.0 779.8,259.0" />
-  <rect x="676" y="266" width="200" height="48" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
-  <text x="776.0" y="286.0" fill="#92400e" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routing weights</text>
-  <text x="776.0" y="303.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 6]  (FP32)</text>
-  <line x1="776" y1="314" x2="776" y2="419" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
-  <polygon fill="#92400e" points="776,426 772.2,419.0 779.8,419.0" />
-  <line x1="488" y1="404" x2="488" y2="419" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="488,426 484.2,419.0 491.8,419.0" />
-  <rect x="344" y="426" width="532" height="48" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
-  <text x="610.0" y="446.0" fill="#1e40af" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Weighted sum of 6 routed outputs per token</text>
-  <text x="610.0" y="463.0" fill="#475569" text-anchor="middle" font-size="10.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Combine 6M routed rows in top-6 order -&gt; [M, 5120] partial sum</text>
-  <line x1="168" y1="404" x2="168" y2="489" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#065f5b" points="168,496 164.2,489.0 171.8,489.0" />
-  <line x1="488" y1="474" x2="488" y2="489" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#1e40af" points="488,496 484.2,489.0 491.8,489.0" />
-  <rect x="24" y="496" width="608" height="38" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
-  <text x="328" y="520" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Add shared + routed on this rank     [M, 5120]</text>
-  <line x1="328" y1="534" x2="328" y2="543" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#0f172a" points="328,550 324.2,543.0 331.8,543.0" />
-  <rect x="24" y="550" width="608" height="36" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1.4" />
-  <text x="328" y="572" fill="#ffffff" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">TP4 All-Reduce  (rank 0 -&gt; 3 FP32 sum, round to BF16)</text>
-  <line x1="632" y1="568" x2="669" y2="568" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="none" />
-  <polygon fill="#0f172a" points="676,568 669.0,571.8 669.0,564.2" />
-  <rect x="676" y="550" width="200" height="36" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
-  <text x="776.0" y="572.5" fill="#0f172a" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Output  [M, 5120]</text>
+  <text x="776.0" y="85.0" fill="#92400e" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Router</text>
+  <text x="776.0" y="103.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">BF16 X -&gt; scores [M, 384]</text>
+  <line x1="776" y1="110" x2="776" y2="191" stroke="#92400e" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#92400e" points="776,198 772.2,191.0 779.8,191.0" />
+  <rect x="676" y="198" width="200" height="50" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="776.0" y="219.0" fill="#92400e" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Top-6 route table</text>
+  <text x="776.0" y="237.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Expert IDs + sort order</text>
+  <line x1="676" y1="223" x2="639" y2="223" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
+  <polygon fill="#92400e" points="632,223 639.0,219.2 639.0,226.8" />
+  <line x1="776" y1="248" x2="776" y2="287" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
+  <polygon fill="#92400e" points="776,294 772.2,287.0 779.8,287.0" />
+  <rect x="676" y="294" width="200" height="48" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.4" />
+  <text x="776.0" y="314.0" fill="#92400e" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Routing weights</text>
+  <text x="776.0" y="332.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">[M, 6]  (FP32)</text>
+  <line x1="776" y1="342" x2="776" y2="455" stroke="#92400e" stroke-width="1.5" stroke-dasharray="4 3" />
+  <polygon fill="#92400e" points="776,462 772.2,455.0 779.8,455.0" />
+  <line x1="488" y1="444" x2="488" y2="455" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,462 484.2,455.0 491.8,455.0" />
+  <rect x="344" y="462" width="532" height="46" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="610.0" y="481.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Weighted sum of 6 routed outputs per token</text>
+  <text x="610.0" y="499.0" fill="#475569" text-anchor="middle" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Combine 6M rows in top-6 order -&gt; [M, 5120] partial sum</text>
+  <line x1="168" y1="444" x2="168" y2="517" stroke="#065f5b" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#065f5b" points="168,524 164.2,517.0 171.8,517.0" />
+  <line x1="488" y1="508" x2="488" y2="517" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="488,524 484.2,517.0 491.8,517.0" />
+  <rect x="24" y="524" width="608" height="36" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="328" y="547" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Add shared + routed on this rank   [M, 5120]</text>
+  <line x1="328" y1="560" x2="328" y2="567" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#0f172a" points="328,574 324.2,567.0 331.8,567.0" />
+  <rect x="24" y="574" width="608" height="34" rx="6" fill="#0f172a" stroke="#0f172a" stroke-width="1.4" />
+  <text x="328" y="596" fill="#ffffff" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">TP4 All-Reduce   (rank 0 -&gt; 3 FP32 sum, round to BF16)</text>
+  <line x1="632" y1="591" x2="669" y2="591" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#0f172a" points="676,591 669.0,594.8 669.0,587.2" />
+  <rect x="676" y="574" width="200" height="34" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.4" />
+  <text x="776.0" y="595.5" fill="#0f172a" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Output  [M, 5120]</text>
 </svg>

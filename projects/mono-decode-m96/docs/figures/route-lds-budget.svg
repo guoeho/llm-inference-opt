@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="374" viewBox="0 0 900 374">
+  <title>M96 routing in LDS per workgroup</title>
+  <rect x="0" y="0" width="900" height="374" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="450" y="27" fill="#0f172a" text-anchor="middle" font-size="16.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">M96 routing in LDS per workgroup</text>
+  <text x="450" y="46" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">The bitmaps already use the reduction buffer. Only the expert-to-slot map moves out of the route table at M81.</text>
+  <line x1="24" y1="56" x2="876" y2="56" stroke="#cbd5e1" stroke-width="1" />
+  <text x="24" y="81" fill="#0f172a" text-anchor="start" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1    Reduction buffer during the build</text>
+  <text x="876" y="81" fill="#1e40af" text-anchor="end" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">6,400 B used out of 8,192 B</text>
+  <text x="64" y="112" fill="#1e293b" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Prefix sums</text>
+  <text x="64" y="130" fill="#475569" text-anchor="middle" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">256 B</text>
+  <line x1="106" y1="119" x2="116" y2="119" stroke="#475569" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#475569" points="123,119 116.0,122.8 116.0,115.2" />
+  <rect x="123.0" y="94" width="23.53125" height="50" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.1" />
+  <rect x="146.53125" y="94" width="423.5625" height="50" rx="3" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.1" />
+  <text x="358.3125" y="114" fill="#1e40af" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Token bitmaps for 384 experts</text>
+  <text x="358.3125" y="133" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">4,608 B</text>
+  <rect x="570.09375" y="94" width="141.1875" height="50" rx="3" fill="#fce8c5" stroke="#d97706" stroke-width="1.1" />
+  <text x="640.6875" y="114" fill="#92400e" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Expert ID to slot</text>
+  <text x="640.6875" y="133" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,536 B</text>
+  <rect x="711.28125" y="94" width="164.71875" height="50" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="793.640625" y="114" fill="#475569" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Unused</text>
+  <text x="793.640625" y="133" fill="#1e293b" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">1,792 B</text>
+  <line x1="450" y1="144" x2="450" y2="169" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="none" />
+  <polygon fill="#1e40af" points="450,176 446.2,169.0 453.8,169.0" />
+  <text x="466" y="164" fill="#475569" text-anchor="start" font-size="12" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="400">Workgroup barrier</text>
+  <rect x="123" y="177" width="753" height="35" rx="6" fill="#d8e6fb" stroke="#2563eb" stroke-width="1.4" />
+  <text x="499.5" y="199.0" fill="#1e40af" text-anchor="middle" font-size="12.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Same addresses reused for routed gate/up (6,144 B), then shared down (8,192 B)</text>
+  <line x1="24" y1="230" x2="876" y2="230" stroke="#cbd5e1" stroke-width="1" />
+  <text x="24" y="256" fill="#0f172a" text-anchor="start" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">2    Route table kept through down</text>
+  <text x="876" y="256" fill="#065f5b" text-anchor="end" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">17,296 B to 9,808 B</text>
+  <rect x="24" y="270" width="252" height="57" rx="6" fill="#fce8c5" stroke="#d97706" stroke-width="1.2" />
+  <text x="150" y="292" fill="#92400e" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Move the expert-to-slot map</text>
+  <text x="150" y="314" fill="#92400e" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">1,536 B</text>
+  <rect x="324" y="270" width="252" height="57" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2" />
+  <text x="450" y="292" fill="#0f172a" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Drop the pick-to-slot map</text>
+  <text x="450" y="314" fill="#0f172a" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">2,304 B</text>
+  <text x="300" y="305" fill="#1e293b" text-anchor="middle" font-size="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">+</text>
+  <rect x="624" y="270" width="252" height="57" rx="6" fill="#ccebe7" stroke="#0d9488" stroke-width="1.2" />
+  <text x="750" y="292" fill="#065f5b" text-anchor="middle" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Pack four index arrays</text>
+  <text x="750" y="314" fill="#065f5b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">3,648 B</text>
+  <text x="600" y="305" fill="#1e293b" text-anchor="middle" font-size="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">+</text>
+  <text x="450" y="354" fill="#065f5b" text-anchor="middle" font-size="14" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Arial, sans-serif" font-weight="700">Total saved in the route table = 7,488 B</text>
+</svg>
